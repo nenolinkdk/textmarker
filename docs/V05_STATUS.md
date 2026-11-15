@@ -255,3 +255,9 @@ Frisk build fra commit `10f8a8bb819ec6c204af3e70fa309c0e5aa66c75`: `dist-text-to
 Regressionstests dækker Settings- og Projektworkflow-navigation. Fuld suite: `130 passed` (1 lokal `.pytest_cache`-advarsel).
 
 Frisk build fra commit `e1ae2243be71fe1d02f79afd00a1d85c2e28ea01`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.932.484 bytes, SHA-256 `BCA01B9630E01362A4FC054AFC79EA0259481671B35881BFD307DD4FC828BC37`. Pakket processtart bestået i fire sekunder uden traceback. Visuel Windows-GUI og Microsoft Word er `NOT TESTED`.
+
+## Fase I.7.7F — adskilte moduloversigter og arbejdsområder
+
+Indstillinger og Projektworkflow bruger nu hver en lokal `QStackedWidget` med to eksklusive sider. Moduloversigten viser kun introduktion, input/output, trin og handlinger. Arbejdsområdet viser modulnavn, `Tilbage til oversigt` og de eksisterende formularer. `Åbn modul` skifter siden i hovedpanelet; det scroller ikke længere til en formular, der allerede er synlig. Qt-regressionstests måler den faktiske sidevisning før og efter skift samt tilbage-navigation.
+
+Verifikation: `130 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra commit `8a9d7fdbccfb01aa97e4f8b0227c5f8636f04164`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.933.032 bytes, SHA-256 `7EDD04C4F51A608EB972003D4D96266284DB40038088A6385B174BF7939ADA96`. Pakket processtart bestået i fire sekunder uden traceback. Manuel visuel Windows-GUI og Microsoft Word er `NOT TESTED`.
