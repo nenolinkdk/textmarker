@@ -247,3 +247,11 @@ Nye GUI-regressionstests dækker tomtilstand, import af fem poster, synlig liste
 Git-diagnose: TextMarker bruger `https://github.com/nenolinkdk/textmarker.git` som både fetch- og push-remote, Git Credential Manager er konfigureret som helper, og Git er `2.56.1.windows.1`. Den præcise push-fejl var `fatal: unable to access 'https://github.com/nenolinkdk/textmarker.git/': Failed to connect to github.com:443 after 53 ms: Could not connect to server`. `Test-NetConnection github.com -Port 443` fejlede også. Et Nenologi-checkout var ikke tilgængeligt under den delte Codex-workspace, så remote-/transportforskel dér kunne ikke verificeres; der er derfor ikke belæg for at konkludere, at credentials er årsagen. Fejlen er konkret netværksadgang fra dette Codex-miljø til GitHub over HTTPS.
 
 Frisk build fra commit `10f8a8bb819ec6c204af3e70fa309c0e5aa66c75`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.931.717 bytes, SHA-256 `47BB1FB01A6B157FB365D7690A7C6FF3297341D997BF1E7AD0BE2D974987BE51`. Pakket processtart bestået i fire sekunder uden traceback. Manuel Windows GUI og Microsoft Word er `NOT TESTED`.
+
+## Fase I.7.7E — konsekvent modulnavigation
+
+Årsagen til den funktionsløse `Åbn modul` i Indstillinger var, at Settings-introduktionen blev oprettet uden callback. Projektworkflowets indlejrede introduktion havde samme svaghed. Begge bruger nu den samme navigationsmodel: oversigten viser formål og vejledning, mens `Åbn modul` aktiverer det konkrete arbejdsområde. Settings fokuserer Projektindstillinger og viser en tydelig overskrift; Projektworkflow fokuserer den scrollbare formular og viser arbejdsområdets funktion i hjælpepanelet. De øvrige moduler, der har separate arbejdsvinduer, fortsætter med at åbne/genbruge disse vinduer.
+
+Regressionstests dækker Settings- og Projektworkflow-navigation. Fuld suite: `130 passed` (1 lokal `.pytest_cache`-advarsel).
+
+Frisk build fra commit `e1ae2243be71fe1d02f79afd00a1d85c2e28ea01`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.932.484 bytes, SHA-256 `BCA01B9630E01362A4FC054AFC79EA0259481671B35881BFD307DD4FC828BC37`. Pakket processtart bestået i fire sekunder uden traceback. Visuel Windows-GUI og Microsoft Word er `NOT TESTED`.
