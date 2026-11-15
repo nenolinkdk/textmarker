@@ -26,3 +26,6 @@ File Inventory conserve les chemins locaux et indique les fichiers manquants. Te
 
 Les schémas CSV invalides sont refusés. Chaque résultat automatique exige une vérification linguistique et l’ouverture finale dans Word reste un contrôle manuel.
 Couleurs de Text Marker : le TXT peut utiliser `expression%couleur` et le CSV la colonne `color`. Sans couleur, `yellow` est utilisé. Utilisez `%%` pour un signe pourcentage littéral.
+## Terminologie
+
+Ouvrez Terminologie, cliquez sur **Charger les termes d’exemple**, vérifiez les cinq entrées, sélectionnez un concept, modifiez ou ajoutez des termes, importez éventuellement votre propre CSV et exportez. Charger les termes d’exemple utilise directement le CSV intégré ; Importer CSV concerne un fichier externe avec aperçu et mappage. Les dix colonnes canonical sont `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` et `project_id`.

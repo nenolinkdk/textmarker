@@ -26,3 +26,6 @@ File Inventory speichert lokale Pfade und kennzeichnet fehlende Dateien. Termino
 
 Ungültige oder gemischte CSV-Schemata werden abgelehnt. Automatische Treffer müssen linguistisch geprüft werden. Die Word-Reparatur- und Formatprüfung ist ein manueller Akzeptanzschritt.
 Text-Marker-Farben: TXT kann `Ausdruck%Farbe` verwenden, CSV die Spalte `color`. Ohne Farbe wird `yellow` verwendet. Für ein wörtliches Prozentzeichen verwenden Sie `%%`.
+## Terminologie
+
+Öffnen Sie Terminologie, klicken Sie auf **Beispielbegriffe laden**, prüfen Sie fünf Einträge, wählen Sie ein Konzept, bearbeiten oder ergänzen Sie Begriffe, importieren Sie bei Bedarf eine eigene CSV und exportieren Sie. Beispielbegriffe laden verwendet die gebündelte CSV direkt; CSV importieren gilt für eine externe Datei mit Vorschau und Zuordnung. Die zehn canonical-Spalten sind `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` und `project_id`.

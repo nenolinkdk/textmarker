@@ -28,3 +28,6 @@ File Inventory lagrer filstier og kan åpne eller gjenbruke filer, men er ingen 
 
 Blandede eller ugyldige CSV-skjema avvises. Manglende input, eksisterende output og kansellering skal ikke gi ufullstendige publiserte filer. Åpne DOCX i Word for siste kontroll av reparasjonsvarsel og formatering. All behandling foregår lokalt.
 Text Marker-farger: TXT kan bruke `uttrykk%farge`, og CSV bruker kolonnen `color`. Uten farge brukes `yellow`. Bruk `%%` for et bokstavelig prosenttegn.
+## Terminologi
+
+Åpne Terminologi, klikk **Last inn eksempeltermer**, kontroller fem poster, velg et konsept, rediger eller legg til termer, importer eventuelt din egen CSV og eksporter. Last inn eksempeltermer bruker den medfølgende CSV-filen direkte; Importer CSV gjelder en ekstern fil med forhåndsvisning og kolonnemapping. De ti canonical-kolonnene er `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` og `project_id`.

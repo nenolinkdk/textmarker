@@ -39,3 +39,6 @@ Skapa eller välj ett projekt, ange arbetsmapp och välj språkpar. Text Marker 
 
 Felaktiga eller blandade CSV-scheman avvisas. Saknade filer, befintliga outputfiler och avbrutna körningar publicerar inte ofullständiga resultat. DOCX bör öppnas i Microsoft Word för manuell kontroll av reparationsvarningar och formatering. All behandling är lokal.
 Text Marker-färger: TXT kan använda `uttryck%färg` och CSV använder kolumnen `color`. Utan färg används `yellow`. Använd `%%` för ett bokstavligt procenttecken.
+## Terminologi
+
+Öppna Terminologi, klicka på **Läs in exempeltermer**, kontrollera fem poster, välj ett koncept, redigera eller lägg till termer, importera vid behov en egen CSV och exportera. Läs in exempeltermer använder den bundlade CSV-filen direkt; Importera CSV gäller en extern fil med förhandsgranskning och mappning. De tio canonical-kolumnerna är `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` och `project_id`.

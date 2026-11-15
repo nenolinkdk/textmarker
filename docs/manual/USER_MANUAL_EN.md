@@ -32,3 +32,6 @@ Use unique output names, confirm that rule packs match the project pair, and rem
 
 TBX, TMX and XLIFF are not supported. Rule coverage is pack-dependent. Microsoft Word repair-warning verification remains a manual acceptance step.
 Text Marker colors: TXT may use `expression%color`, while CSV uses the `color` column. Without a color, `yellow` is used. Use `%%` for a literal percent sign.
+## Terminology
+
+Open Terminology, click **Load example terms**, verify five entries, select a concept, edit or add terms, optionally import your own CSV, and export. Load example terms uses the bundled CSV directly; Import CSV is for an external file with preview and mapping. The ten canonical columns are `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id`, and `project_id`.

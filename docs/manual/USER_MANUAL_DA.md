@@ -22,3 +22,6 @@ Rød, orange og gul angiver review-prioritet, ikke bekræftede oversættelsesfej
 
 Brug unikke outputnavne, kontrollér at rule packs passer til projektets sprogpar, og vær opmærksom på warnings for ikke-understøttede DOCX-strukturer. TBX, TMX og XLIFF er ikke implementeret. Microsoft Word-verifikation er stadig manuel.
 Text Marker-farver: TXT kan bruge `udtryk%farve`, og CSV bruger kolonnen `color`. Uden farve bruges `yellow`. Brug `%%` for et bogstaveligt procenttegn. Farverne kommer fra programmets Word-palette og kontrolleres ved indlæsning.
+## Terminologi
+
+Åbn Terminologi, klik **Indlæs eksempeltermer**, kontrollér fem eksempelposter, vælg et begreb, redigér eller tilføj egne termer, importér eventuelt egen CSV, og eksportér. Indlæs eksempeltermer bruger den bundtede CSV direkte; Importér CSV er til en ekstern fil med preview og mapping. De ti canonical kolonner er `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` og `project_id`.
