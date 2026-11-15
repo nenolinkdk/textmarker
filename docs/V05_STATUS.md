@@ -219,3 +219,5 @@ Feltkrav og faktisk adfærd: `concept_id` er obligatorisk og skal være stabilt 
 Import læser UTF-8/UTF-8 med BOM og detekterer komma eller semikolon. Eksport bruger UTF-8 med BOM, komma og den faste kolonnerækkefølge. Flere termer/synonymer forbindes ved samme `concept_id`; de flettes ikke automatisk. Importfejl rapporteres som valideringsfejl, og en fejlfuld import efterlader ikke en delvist skrevet batch. Eksempeldatafilen `data/examples/terminology_import.csv` indeholder fem gyldige poster med danske og norske termer.
 
 Automatiseret verifikation: `122 passed` (inkl. 6 nye Terminology-format-, import/eksport-, Unicode-, dublet- og guidekonsistenstests). Manuel Windows GUI, pakket Terminology-workflow og Microsoft Word er `NOT TESTED` i dette miljø.
+
+Frisk build fra commit `6d2ba1bd32710ee359725f054f730050342a828d`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.927.951 bytes, SHA-256 `0004F12F9B130EB1BABC5AE05D464C3FB9D0F862DAFE7E6B39A29435B57927CF`. Bygget med Python 3.12.14 og PyInstaller 6.11.1. Pakket processtart bestået i fire sekunder uden rapporteret traceback; visuel GUI, Terminology-workflow og Microsoft Word er `NOT TESTED`.
