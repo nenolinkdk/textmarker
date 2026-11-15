@@ -5,6 +5,7 @@ import pytest
 
 from textmarker.terminology.csv_io import (
     CANONICAL_FIELDS,
+    canonical_mapping,
     canonical_format_text,
     export_csv,
     import_csv,
@@ -29,6 +30,19 @@ def test_canonical_schema_and_example_are_exact_and_valid():
     assert len(preview.rows) >= 5
     assert validate_mapping(preview, _mapping()) == []
     assert "concept_id,term_id,language,term,definition,subject_field,source_reference,approval_status,client_id,project_id" in canonical_format_text()
+    assert canonical_mapping(preview.headers) == {field: field for field in CANONICAL_FIELDS}
+
+
+@pytest.mark.parametrize("bom,delimiter", [(False, ","), (True, ";")])
+def test_import_accepts_utf8_bom_and_supported_delimiters(tmp_path, bom, delimiter):
+    path = tmp_path / "input.csv"
+    rows = [CANONICAL_FIELDS, ('C1', 'T1', 'da', 'æ ø å', 'definition', 'teknik', 'test', 'preferred', 'client', 'project')]
+    text = '\n'.join(delimiter.join(row) for row in rows) + '\n'
+    path.write_text(text, encoding='utf-8-sig' if bom else 'utf-8')
+    repo = TerminologyRepository(tmp_path / ('bom.sqlite' if bom else 'plain.sqlite'))
+    result = import_csv(repo, path, canonical_mapping(preview_csv(path).headers))
+    assert result['rows'] == 1
+    assert repo.search()[0].term == 'æ ø å'
 
 
 def test_example_import_export_and_reimport_round_trip(tmp_path):

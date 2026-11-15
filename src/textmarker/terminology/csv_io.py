@@ -8,6 +8,11 @@ from uuid import uuid4
 from .repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES, normalize_language_tag
 
 CANONICAL_FIELDS=('concept_id','term_id','language','term','definition','subject_field','source_reference','approval_status','client_id','project_id')
+
+def canonical_mapping(headers) -> dict[str, str]:
+    """Map exact canonical headers; return only fields present in the input."""
+    available = {str(header).strip(): str(header).strip() for header in headers}
+    return {field: available[field] for field in CANONICAL_FIELDS if field in available}
 CANONICAL_FIELD_INFO=(
  ('concept_id','Stabilt begrebs-ID','obligatorisk','tekst; unik ved import','CON001','Manglende: import afvises; eksisterende ID afvises.'),
  ('term_id','Stabilt term-ID','valgfri','tekst; genereres hvis tom','TERM001','Mangler: importen genererer et term-ID.'),

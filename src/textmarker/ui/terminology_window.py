@@ -3,14 +3,17 @@ import shutil, sys
 from uuid import uuid4
 from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox
 from textmarker.terminology.repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES
-from textmarker.terminology.csv_io import CANONICAL_FIELDS, canonical_format_text, MappingProfileStore, export_csv, import_csv, preview_csv
+from textmarker.terminology.csv_io import CANONICAL_FIELDS, canonical_format_text, canonical_mapping, MappingProfileStore, export_csv, import_csv, preview_csv
 from textmarker.ui.ui_texts import localize_widget_tree, message
 
 class CsvMappingDialog(QDialog):
     def __init__(self,preview,profiles,parent=None):
         super().__init__(parent); self.setWindowTitle('Map CSV-kolonner'); self.mapping={}; form=QFormLayout(self); options=['(ingen)']+list(preview.headers); self.boxes={}
+        automatic = canonical_mapping(preview.headers)
         for field in CANONICAL_FIELDS:
-            box=QComboBox(); box.addItems(options); box.setProperty('help_id','terminology.column-mapping'); self.boxes[field]=box; form.addRow(field,box)
+            box=QComboBox(); box.addItems(options); box.setProperty('help_id','terminology.column-mapping'); self.boxes[field]=box
+            if field in automatic: box.setCurrentText(automatic[field])
+            form.addRow(field,box)
         self.profiles=profiles; self.profile=QComboBox(); self.profile.addItem('(ingen)'); self.profile.addItems(profiles.list()); self.load_profile=QPushButton('Brug profil'); self.save_profile=QPushButton('Gem profil'); self.delete_profile=QPushButton('Slet profil'); row=QHBoxLayout(); [row.addWidget(x) for x in (self.profile,self.load_profile,self.save_profile,self.delete_profile)]; form.addRow('Mapping profile',row); self.load_profile.clicked.connect(self.use_profile); self.save_profile.clicked.connect(self.save); self.delete_profile.clicked.connect(self.delete)
         self.language=QLineEdit(); self.generate=QCheckBox('Generér nye concept IDs'); form.addRow('Standard language (valgfri)',self.language); form.addRow(self.generate); buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel); form.addRow(buttons); buttons.accepted.connect(self.accept); buttons.rejected.connect(self.reject)
     def result(self): return ({k:v.currentText() for k,v in self.boxes.items() if v.currentText()!='(ingen)'},self.language.text().strip() or None,self.generate.isChecked())
@@ -81,7 +84,10 @@ class TerminologyWindow(QMainWindow):
             mapping,language,generate=dialog.result(); errors=[]
             if not mapping.get('concept_id') and not generate: errors.append('Map concept_id eller vælg generering af IDs')
             if not mapping.get('term'): errors.append('term skal mappes')
-            if errors: raise ValueError('; '.join(errors))
+            if errors:
+                if not mapping.get('concept_id') and not generate:
+                    raise ValueError('Programmet kunne ikke finde kolonnen med begrebs-ID. Kontrollér CSV-filens kolonneoverskrifter, eller vælg kolonnen manuelt.')
+                raise ValueError('Programmet kunne ikke finde kolonnen med termer. Kontrollér CSV-filens kolonneoverskrifter, eller vælg kolonnen manuelt.')
             result=import_csv(self.repo,path,mapping,language,generate); self.refresh(); QMessageBox.information(self,'Import færdig',message('import_summary',**result))
         except Exception as exc: QMessageBox.critical(self,message('import_failed'),message('import_failed')+'\n'+str(exc))
     def export_file(self):
