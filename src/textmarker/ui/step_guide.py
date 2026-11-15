@@ -20,7 +20,7 @@ _MODULE_GUIDE = {
     "Language Interference Scanner": ("Vælg dokument og regler", "Klik på Vælg… ved Kilde-DOCX og Regler (CSV), og vælg en DOCX samt DA-interference-regler med RED, ORANGE eller YELLOW.", "Eksempel: da_interference_rules.csv.", "Begge filer er valgt, og kategorifiltrene kan bruges."),
     "Word Index": ("Vælg dokument og sprog", "Klik på Vælg… ved Input, vælg DOCX eller TXT, vælg Dansk eller Norsk bokmål, og markér Stopord efter behov.", "Eksempel: textmarker_sample.docx og den danske eller norske stopordsliste.", "Dokumentet er klar til optælling med den valgte stopordsindstilling."),
     "File Inventory": ("Find en filreference", "Skriv et filnavn i Søg, vælg en reference i listen, og klik Åbn eller Genbrug. Brug Fjern reference for kun at fjerne inventarposten.", "En manglende fil markeres, før du forsøger at åbne den.", "Den valgte eksisterende fil åbnes, eller den manglende reference vises tydeligt."),
-    "Terminology": ("Opret et concept", "Klik Nyt concept, udfyld Concept-ID, Definition og Subject field, og brug Tilføj term til at angive term, Language og Approval status.", "Importer eventuelt terminology_import.csv via Importér CSV.", "Conceptet kan søges, redigeres og eksporteres som canonical CSV."),
+    "Terminology": ("Åbn og forstå filformatet", "Åbn Terminology, klik Vis filformat, og gennemgå den faste header med de ti tekniske kolonnenavne.", "Eksempel: terminology_import.csv i CSV-eksempelbiblioteket.", "Du ved, hvilke felter importen kræver, og hvilke der er valgfrie."),
     "Glossaries & Rules": ("Importer et rule pack", "Klik Importér, vælg canonical_rule_pack.csv, kontrollér schema og language pair, og brug tabellen til at søge, redigere eller aktivere regler.", "Eksempel: canonical_rule_pack.csv.", "Et valideret rule pack vises med stabile IDs og regelantal."),
     "Prompt Library": ("Konfigurér en prompt", "Vælg en skabelon, angiv source language, target language og domain, redigér QA criteria, og klik Preview før Gem eller Kopiér.", "Eksempel: Terminology consistency for norsk bokmål → dansk.", "Den komplette prompt vises redigerbar og kan gemmes lokalt uden AI-kald."),
     "Settings": ("Vælg arbejdskontekst", "Vælg UI-sprog, Source language, Target language, aktivt projekt og arbejdsmapper, og klik Gem.", "Brug en skrivbar projektmappe under Dokumenter.", "Indstillingerne bruges ved næste åbning uden at ændre manuskripter."),
@@ -44,6 +44,19 @@ def _concrete_steps(module, locale):
 
 
 def _steps(module, locale):
+    if module == "Terminology":
+        steps = {
+            "da": [
+                ("Åbn filformatet", "Åbn Terminology, klik Vis filformat, og gennemgå headeren med de ti tekniske kolonnenavne.", "Eksempel: terminology_import.csv fra CSV-eksempelbiblioteket.", "Du kender de obligatoriske felter concept_id, term og language."),
+                ("Gem eksemplet", "Åbn Hjælp → CSV-eksempelbibliotek, vælg Terminology, klik Gem eksempel som…, og vælg projektmappen.", "Gem som terminology_import.csv i projektmappen.", "En redigerbar kopi ligger i projektmappen; den bundtede original er uændret."),
+                ("Importér CSV", "Klik Importér CSV i Terminology, vælg den gemte fil, og kontrollér forhåndsvisningen.", "Behold komma-separatoren og UTF-8-kodningen.", "Mapping-dialogen viser CSV-kolonnerne uden at ændre kildefilen."),
+                ("Map felterne", "Map concept_id, term og language samt eventuelle definition- og statuskolonner, vælg eventuelt Standard language, og klik OK.", "Vælg Generér nye concept IDs kun for rækker uden stabile IDs.", "De validerede poster vises i Terminology; ugyldige statuser afvises før skrivning."),
+                ("Søg og redigér", "Skriv term eller concept ID i Søg term eller concept ID, vælg posten, og brug Tilføj term eller Gem concept, hvis funktionen er relevant.", "Kontrollér sprogkode, definition, fagområde og status i højre side.", "Du kan se synonymer som flere termer under samme concept ID."),
+                ("Eksportér og kontrollér", "Klik Eksportér CSV, vælg et nyt filnavn, genstart programmet, og søg efter samme term igen.", "Åbn den eksporterede fil i en teksteditor eller et regneark.", "Eksporten har samme ti kolonner og bevarer Unicode; eksisterende concept_id overskrives ikke ved import."),
+            ],
+        }
+        if locale == "da":
+            return steps[locale]
     if module in _MODULE_GUIDE:
         return _concrete_steps(module, locale)
     # The labels deliberately name the controls users see in the corresponding window.

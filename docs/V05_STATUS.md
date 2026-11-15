@@ -207,3 +207,15 @@ Ny TEST-build fra kodecommit `a7abb48dc555884aaa3135e6ea4ce83a48db3a0b`: `dist-t
 Kodecommit: `b55a29f2666d4c9ac4753e90e598748429dfde2a`. Ny TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 52.135.156 bytes, SHA-256 `60B27DC2E30E15EEA0CF9FD8BC46B408F50DBE083CE74DA69B4F33A0BEB82C28`. Pakket processtart bestået i fire sekunder uden rapporteret traceback. Manuel Windows GUI, screenshots, Microsoft Word og OnlyOffice er `NOT TESTED`.
 
 Ny TEST-build fra kodecommit `4cbea07e0badfa1676bf55c0572458859f3bf36f`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 52.098.135 bytes, SHA-256 `414E26A369FE93653695C925ED589CE600B5110B1E9D4EF3AAB6ECA944FB4933`. Processtart bestået i fire sekunder uden rapporteret traceback; window title kunne ikke aflæses i den ikke-interaktive kontrol. Manuel Windows GUI, screenshots, Microsoft Word og OnlyOffice er `NOT TESTED`.
+
+## Fase I.7.7A — transparent Terminology-CSV
+
+Terminologis canonical CSV-format er nu eksponeret i GUI’en via `Vis filformat` og i den samlede vejledning. Den faste header er:
+
+`concept_id,term_id,language,term,definition,subject_field,source_reference,approval_status,client_id,project_id`
+
+Feltkrav og faktisk adfærd: `concept_id` er obligatorisk og skal være stabilt og unikt ved import; eksisterende IDs afvises, så import ikke overskriver poster. `term_id` er valgfri og genereres, hvis den mangler. `language` er obligatorisk, medmindre brugeren angiver Standard language i mapping-dialogen, og normaliseres som sprogkode. `term` er obligatorisk og ikke-tom. `definition`, `subject_field`, `source_reference`, `client_id` og `project_id` er valgfrie tekstfelter. `approval_status` er valgfri og accepterer kun `proposed`, `preferred`, `admitted`, `needs-review`, `deprecated` eller `forbidden`. Manglende obligatoriske felter, ugyldige statuser og ugyldige mappinger afvises før database-transaktionen.
+
+Import læser UTF-8/UTF-8 med BOM og detekterer komma eller semikolon. Eksport bruger UTF-8 med BOM, komma og den faste kolonnerækkefølge. Flere termer/synonymer forbindes ved samme `concept_id`; de flettes ikke automatisk. Importfejl rapporteres som valideringsfejl, og en fejlfuld import efterlader ikke en delvist skrevet batch. Eksempeldatafilen `data/examples/terminology_import.csv` indeholder fem gyldige poster med danske og norske termer.
+
+Automatiseret verifikation: `122 passed` (inkl. 6 nye Terminology-format-, import/eksport-, Unicode-, dublet- og guidekonsistenstests). Manuel Windows GUI, pakket Terminology-workflow og Microsoft Word er `NOT TESTED` i dette miljø.

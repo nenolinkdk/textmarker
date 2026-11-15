@@ -23,6 +23,9 @@ def combined_guide_path(anchor, locale=None):
     body.append('</nav>')
     for module_anchor, module in _ANCHOR_MODULES.items():
         body.append(f'<section id="{module_anchor}"><h2>{html.escape(module)}</h2>')
+        if module == 'Terminology':
+            from textmarker.terminology.csv_io import canonical_format_text
+            body.append('<h3 id="terminology.csv-format">CSV-filformat</h3><pre>' + html.escape(canonical_format_text()) + '</pre>')
         for index, (title, instruction, example, expected) in enumerate(_steps(module, locale)):
             troubleshooting = _troubleshooting(module, index, locale)
             body.append(f'<article id="{module_anchor}.step-{index+1}"><h3>{index+1}. {html.escape(title)}</h3><p><strong>{html.escape(instruction)}</strong></p><p><b>{labels[0]}:</b> {html.escape(example)}</p><p><b>{labels[1]}:</b> {html.escape(expected)}</p><p><b>{labels[2]}:</b> {html.escape(troubleshooting)}</p></article>')
@@ -62,6 +65,6 @@ class HelpLinks(QWidget):
     def __init__(self, anchors, parent=None):
         super().__init__(parent); row=QHBoxLayout(self); row.setContentsMargins(0,0,0,0)
         anchor = anchors[0][1] if anchors else 'help.overview'
-        button=QPushButton(ui('guide_combined')); button.setProperty('help_id', anchor); button.clicked.connect(lambda _,a=anchor:self.open_anchor(a)); row.addWidget(button)
+        button=QPushButton(ui('guide')); button.setProperty('help_id', anchor); button.clicked.connect(lambda _,a=anchor:self.open_anchor(a)); row.addWidget(button)
     def open_anchor(self, anchor):
         open_help_anchor(anchor,self)

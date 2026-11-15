@@ -8,6 +8,35 @@ from uuid import uuid4
 from .repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES, normalize_language_tag
 
 CANONICAL_FIELDS=('concept_id','term_id','language','term','definition','subject_field','source_reference','approval_status','client_id','project_id')
+CANONICAL_FIELD_INFO=(
+ ('concept_id','Stabilt begrebs-ID','obligatorisk','tekst; unik ved import','CON001','Manglende: import afvises; eksisterende ID afvises.'),
+ ('term_id','Stabilt term-ID','valgfri','tekst; genereres hvis tom','TERM001','Mangler: importen genererer et term-ID.'),
+ ('language','BCP 47-sprogkode','obligatorisk*','normaliseret sprogkode, fx da, en, fr','da','Mangler uden standard language; ugyldig kode afvises.'),
+ ('term','Term eller synonym','obligatorisk','ikke-tom tekst','vedligeholdelse','Mangler: rækken afvises.'),
+ ('definition','Begrebsdefinition','valgfri','tekst','Kontrol af komponenter','Mangler: tom definition.'),
+ ('subject_field','Fagområde','valgfri','tekst','Terminologi','Mangler: tomt fagområde.'),
+ ('source_reference','Kilde/reference','valgfri','tekst eller sti','Kundens styleguide','Mangler: tom reference.'),
+ ('approval_status','Termstatus','valgfri','proposed, preferred, admitted, needs-review, deprecated eller forbidden','preferred','Ugyldig værdi: import afvises.'),
+ ('client_id','Kunde-ID','valgfri','tekst','demo','Mangler: ingen kundeassociation.'),
+ ('project_id','Projekt-ID','valgfri','tekst','demo','Mangler: ingen projektassociation.'),
+)
+
+def canonical_format_text() -> str:
+    """Return the user-facing description of the implemented CSV contract."""
+    lines = [
+        'Canonical CSV-format (fast rækkefølge, UTF-8 med BOM ved eksport, komma-separator):',
+        ','.join(CANONICAL_FIELDS),
+        '',
+        'Kolonne | Betydning | Krav | Type/tilladte værdier | Eksempel | Ved manglende/ugyldig værdi',
+    ]
+    lines.extend(' | '.join(info) for info in CANONICAL_FIELD_INFO)
+    lines += [
+        '', 'Gyldigt eksempel:', ','.join(CANONICAL_FIELDS),
+        'CON001,TERM001,da,vedligeholdelse,Kontrol af komponenter,teknik,styleguide,preferred,demo,demo',
+        '', 'Import kræver concept_id og term samt language-kolonne eller standard language. '
+        'Eksisterende concept_id afvises for at beskytte eksisterende poster.',
+    ]
+    return '\n'.join(lines)
 
 @dataclass(frozen=True)
 class CsvPreview:

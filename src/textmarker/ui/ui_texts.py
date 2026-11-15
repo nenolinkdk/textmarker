@@ -98,6 +98,7 @@ _FIXED={
  'Kopiér norsk–dansk eksempel':{'da':'Kopiér norsk–dansk eksempel','sv':'Kopiera norsk–danskt exempel','nb':'Kopier norsk–dansk eksempel','en':'Copy Norwegian–Danish example','de':'Norwegisch-dänisches Beispiel kopieren','fr':'Copier l’exemple norvégien–danois'},
  'Kopiér eksempel-DOCX':{'da':'Kopiér eksempel-DOCX','sv':'Kopiera exempel-DOCX','nb':'Kopier eksempel-DOCX','en':'Copy example DOCX','de':'Beispiel-DOCX kopieren','fr':'Copier le DOCX d’exemple'},
  'Kopiér eksempel-CSV':{'da':'Kopiér eksempel-CSV','sv':'Kopiera exempel-CSV','nb':'Kopier eksempel-CSV','en':'Copy example CSV','de':'Beispiel-CSV kopieren','fr':'Copier le CSV d’exemple'},
+ 'Vis filformat':{'da':'Vis filformat','sv':'Visa filformat','nb':'Vis filformat','en':'Show file format','de':'Dateiformat anzeigen','fr':'Afficher le format de fichier'},
  'Vejledning og tutorial':{'da':'Vejledning og tutorial','sv':'Guide och introduktion','nb':'Veiledning og tutorial','en':'Guide and tutorial','de':'Anleitung und Tutorial','fr':'Guide et tutoriel'},
  'Brugervejledning':{'da':'Brugervejledning','sv':'Användarhandbok','nb':'Brukerhåndbok','en':'User guide','de':'Benutzerhandbuch','fr':'Guide utilisateur'},
  'Klar':{'da':'Klar','sv':'Klar','nb':'Klar','en':'Ready','de':'Bereit','fr':'Prêt'},
