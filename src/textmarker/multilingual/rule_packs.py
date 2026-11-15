@@ -44,6 +44,22 @@ class RulePackStore:
             rows=list(csv.DictReader(Path(path).open(encoding='utf-8-sig'))); rules=[CanonicalRule(r['rule_pack_id'],r['rule_pack_version'],r['rule_id'],r['source_language'],r['target_language'],r['expression'],r['category'],r['severity'],r['explanation'],r['suggested_review'],r['enabled'].casefold()=='true') for r in rows]
         if not rules: raise ValueError('Rule pack er tom')
         pack=RulePack(pack_id,name,description,rules[0].source_language,rules[0].target_language,rules); self.save(pack); return pack
+    def import_example(self, path, pack_id='demo-pack'):
+        """Load bundled demonstration data without duplicating or overwriting it."""
+        schema=self.detect_schema(path)
+        if schema != 'v0.4': raise ValueError('Eksempelreglerne skal bruge canonical rule-pack-schemaet')
+        if self._path(pack_id).exists():
+            existing=self.load(pack_id)
+            incoming=self._read_canonical(path, pack_id)
+            if [(r.rule_id,r.expression,r.enabled) for r in existing.rules] != [(r.rule_id,r.expression,r.enabled) for r in incoming.rules]:
+                raise ValueError(f'Eksempel-ID-konflikt: regelpakken {pack_id} findes allerede med andre data')
+            return {'pack':existing,'added':False,'rules':len(existing.rules)}
+        pack=self.import_csv(path,pack_id,'Eksempelregler — demonstration','Bundtet demonstrationsdata; ændr ikke brugerens egne packs.')
+        return {'pack':pack,'added':True,'rules':len(pack.rules)}
+    def _read_canonical(self, path, pack_id):
+        rows=list(csv.DictReader(Path(path).open(encoding='utf-8-sig')))
+        rules=[CanonicalRule(row['rule_pack_id'],row['rule_pack_version'],row['rule_id'],row['source_language'],row['target_language'],row['expression'],row['category'],row['severity'],row['explanation'],row['suggested_review'],row['enabled'].casefold()=='true') for row in rows]
+        return RulePack(pack_id,pack_id,'',rules[0].source_language,rules[0].target_language,rules)
     def save_rules(self, pack_id, rules):
         pack=self.load(pack_id); path=self._path(pack_id); temp=path.with_suffix('.tmp')
         with temp.open('w',encoding='utf-8-sig',newline='') as f:

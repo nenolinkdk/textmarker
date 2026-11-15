@@ -29,3 +29,6 @@ Text-Marker-Farben: TXT kann `Ausdruck%Farbe` verwenden, CSV die Spalte `color`.
 ## Terminologie
 
 Öffnen Sie Terminologie, klicken Sie auf **Beispielbegriffe laden**, prüfen Sie fünf Einträge, wählen Sie ein Konzept, bearbeiten oder ergänzen Sie Begriffe, importieren Sie bei Bedarf eine eigene CSV und exportieren Sie. Beispielbegriffe laden verwendet die gebündelte CSV direkt; CSV importieren gilt für eine externe Datei mit Vorschau und Zuordnung. Die zehn canonical-Spalten sind `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` und `project_id`.
+## Glossare und Regeln
+
+Eine Regel ist ein prüfbarer Ausdruck; ein Regelpaket bündelt Regeln für ein Sprachpaar oder einen Zweck. Klicken Sie auf **Beispielregeln laden**, um fünf Demonstrationsregeln ohne Dateidialog zu laden, oder verwenden Sie **CSV importieren** für eigene Dateien. Wählen Sie Regeln für Details, aktivieren/deaktivieren Sie sie und ordnen Sie ausgewählte Pakete einem Projektprofil zu. Die Zuordnung startet keinen Scan. Die Formate für Translation Risk, Language Interference, canonical rule-pack und Glossare sind verschieden.

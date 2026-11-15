@@ -29,3 +29,6 @@ Couleurs de Text Marker : le TXT peut utiliser `expression%couleur` et le CSV la
 ## Terminologie
 
 Ouvrez Terminologie, cliquez sur **Charger les termes d’exemple**, vérifiez les cinq entrées, sélectionnez un concept, modifiez ou ajoutez des termes, importez éventuellement votre propre CSV et exportez. Charger les termes d’exemple utilise directement le CSV intégré ; Importer CSV concerne un fichier externe avec aperçu et mappage. Les dix colonnes canonical sont `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` et `project_id`.
+## Glossaires et règles
+
+Une règle est une expression vérifiable ; un pack de règles regroupe des règles pour une paire de langues ou un objectif. Cliquez sur **Charger les règles d’exemple** pour cinq règles de démonstration sans sélecteur de fichier, ou utilisez **Importer CSV** pour vos propres fichiers. Sélectionnez les règles pour voir leurs détails, activez/désactivez-les et associez les packs à un profil de projet. L’association ne lance pas d’analyse. Les formats Translation Risk, Language Interference, canonical rule-pack et glossary sont différents.

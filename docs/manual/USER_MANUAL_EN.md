@@ -35,3 +35,6 @@ Text Marker colors: TXT may use `expression%color`, while CSV uses the `color` c
 ## Terminology
 
 Open Terminology, click **Load example terms**, verify five entries, select a concept, edit or add terms, optionally import your own CSV, and export. Load example terms uses the bundled CSV directly; Import CSV is for an external file with preview and mapping. The ten canonical columns are `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id`, and `project_id`.
+## Glossaries & Rules
+
+A rule is a checkable expression; a rule pack groups rules for a language pair or purpose. Click **Load example rules** for five demonstration rules without a file dialog, or use **Import CSV** for your own files. Select rules for details, enable/disable them, and assign selected packs to a project profile. Assignment does not start scanning. Translation Risk, Language Interference, canonical rule-pack and glossary formats are different.

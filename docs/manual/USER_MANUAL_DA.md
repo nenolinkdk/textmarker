@@ -25,3 +25,6 @@ Text Marker-farver: TXT kan bruge `udtryk%farve`, og CSV bruger kolonnen `color`
 ## Terminologi
 
 Åbn Terminologi, klik **Indlæs eksempeltermer**, kontrollér fem eksempelposter, vælg et begreb, redigér eller tilføj egne termer, importér eventuelt egen CSV, og eksportér. Indlæs eksempeltermer bruger den bundtede CSV direkte; Importér CSV er til en ekstern fil med preview og mapping. De ti canonical kolonner er `concept_id`, `term_id`, `language`, `term`, `definition`, `subject_field`, `source_reference`, `approval_status`, `client_id` og `project_id`.
+## Ordlister og regler
+
+En regel er et kontrollerbart udtryk; en regelpakke samler regler til et sprogpar eller formål. Klik **Indlæs eksempelregler** for fem demonstrationsregler uden filvælger, eller brug **Importér CSV** til egne filer. Vælg regler for detaljer, aktivér/deaktivér dem, og tilknyt valgte regelpakker til en projektprofil. Tilknytning starter ikke scanning. Translation Risk-, Language Interference-, canonical rule-pack- og glossary-formater er forskellige.
