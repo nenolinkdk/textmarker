@@ -41,13 +41,13 @@ class AppShell(QMainWindow):
     def _build_pages(self):
         dash=ModuleIntroduction('Dashboard',self.translator.locale,lambda:self.nav.setCurrentRow(10),parent=self); self.pages.addWidget(dash)
         settings=QWidget(); form=QFormLayout(settings); self.ui_language=QComboBox(); [self.ui_language.addItem(language_name(x.code,self.translator.locale),x.code) for x in LANGUAGES.values()]; self.ui_language.setCurrentIndex(self.ui_language.findData(self.translator.locale)); self.ui_language.currentIndexChanged.connect(self.sync_language_from_settings); self.source_language=QComboBox(); self.target_language=QComboBox(); [c.addItem(language_name(x.code,self.translator.locale),x.code) for x in LANGUAGES.values() for c in (self.source_language,self.target_language)]; self.source_language.setCurrentText(language_name('en',self.translator.locale)); self.target_language.setCurrentText(language_name('da',self.translator.locale)); self.project_name=QLineEdit('Lokalt projekt'); self.project_dir=QLineEdit(str(Path.home())); save=QPushButton('Gem projekt'); save.clicked.connect(self.save_project); form.addRow('UI-sprog',self.ui_language); form.addRow('Kildesprog',self.source_language); form.addRow('Målsprog',self.target_language); form.addRow('Projektnavn',self.project_name); form.addRow('Projektmappe',self.project_dir); form.addRow('',save); self.pages.addWidget(settings)
-        workflow_page=QWidget(); wl=QVBoxLayout(workflow_page); wl.addWidget(ModuleIntroduction('Project Workflow',self.translator.locale,parent=self)); workflow=ProjectWorkflow(); self.workflow=workflow; workflow_scroll=QScrollArea(); workflow_scroll.setWidgetResizable(True); workflow_scroll.setWidget(workflow); wl.addWidget(workflow_scroll); self.workflow_scroll=workflow_scroll; self.pages.addWidget(workflow_page)
+        workflow_page=QWidget(); wl=QVBoxLayout(workflow_page); workflow=ProjectWorkflow(); self.workflow=workflow; self.workflow_intro=ModuleIntroduction('Project Workflow',self.translator.locale,lambda:self.focus_workflow(),parent=self); wl.addWidget(self.workflow_intro); workflow_scroll=QScrollArea(); workflow_scroll.setWidgetResizable(True); workflow_scroll.setWidget(workflow); wl.addWidget(workflow_scroll); self.workflow_scroll=workflow_scroll; self.pages.addWidget(workflow_page)
         for name in ['Text Marker','Translation Risk Scanner','Language Interference Scanner','Word Index','File Inventory']:
             page=ModuleIntroduction(name,self.translator.locale,lambda n=name:self.open_module(self.factories[n]),parent=self); self.pages.addWidget(page)
         page=ModuleIntroduction('Terminology',self.translator.locale,lambda:self.open_module(TerminologyWindow),parent=self); self.pages.addWidget(page)
         for name,factory in [('Glossaries & Rules',RulePackWindow),('Prompt Library',PromptLibraryWindow)]:
             page=ModuleIntroduction(name,self.translator.locale,lambda f=factory:self.open_module(f),parent=self); self.pages.addWidget(page)
-        page=QWidget(); l=QVBoxLayout(page); l.addWidget(ModuleIntroduction('Settings',self.translator.locale,parent=self)); form=QFormLayout(); form.addRow('UI-sprog',self.ui_language); form.addRow('Kildesprog',self.source_language); form.addRow('Målsprog',self.target_language); form.addRow('Projektnavn',self.project_name); form.addRow('Projektmappe',self.project_dir); form.addRow('',save); l.addLayout(form); self.pages.addWidget(page)
+        page=QWidget(); l=QVBoxLayout(page); self.settings_intro=ModuleIntroduction('Settings',self.translator.locale,lambda:self.focus_settings(),parent=self); l.addWidget(self.settings_intro); self.settings_form=QFormLayout(); self.settings_form.addRow(QLabel('<b>Projektindstillinger</b>')); self.settings_form.addRow('UI-sprog',self.ui_language); self.settings_form.addRow('Kildesprog',self.source_language); self.settings_form.addRow('Målsprog',self.target_language); self.settings_form.addRow('Projektnavn',self.project_name); self.settings_form.addRow('Projektmappe',self.project_dir); self.settings_form.addRow('',save); l.addLayout(self.settings_form); self.pages.addWidget(page)
         page=ModuleIntroduction('Help',self.translator.locale,lambda:self.open_module(CsvExampleLibraryWindow),parent=self); self.pages.addWidget(page)
     def select_page(self,row):
         if row<0: return
@@ -66,6 +66,15 @@ class AppShell(QMainWindow):
             introduction.refresh(self.translator.locale)
     def sync_language_from_settings(self):
         self.ui_language_header.setCurrentIndex(self.ui_language_header.findData(self.ui_language.currentData()))
+    def focus_settings(self):
+        self.nav.setCurrentRow(10)
+        self.project_name.setFocus()
+        self.context.setText(f'{self.nav.item(10).text()}\n\nProjektindstillinger\nUI-sprog, kilde- og målsprog, projektnavn og projektmappe gemmes lokalt.')
+    def focus_workflow(self):
+        self.nav.setCurrentRow(1)
+        self.workflow.setFocus()
+        self.workflow_scroll.ensureWidgetVisible(self.workflow)
+        self.context.setText(f'{self.nav.item(1).text()}\n\nArbejdsområde\nOpret projekt, importér rule packs, vælg input-DOCX og start scanning.')
     def save_project(self):
         path=Path(self.project_dir.text())/'nenolink-project.json'; profile=ProjectProfile('default',self.project_name.text(),self.source_language.currentData(),self.target_language.currentData(),{'default':self.project_dir.text(),'source':self.project_dir.text(),'target':self.project_dir.text()},[],[],{}); ProjectStore(path).save(profile); self.context.setText(f'Projekt gemt: {path}')
     def open_module(self,factory):
