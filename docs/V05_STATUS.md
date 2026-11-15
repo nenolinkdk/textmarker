@@ -237,3 +237,13 @@ Verifikation: `124 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra c
 Importen accepterer fortsat UTF-8 med og uden BOM samt komma- og semikolonseparator. Den bundtede Terminology-eksempel-CSV importeres nu direkte med alle fem poster. Flere termer med samme `concept_id` i én import samles som flere termposter under samme concept; genimport af et allerede eksisterende `concept_id` afvises fortsat for at forhindre overskrivning.
 
 Verifikation: `126 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra commit `14be2c417af07ff92a803bd86e5ade0d21ec4aba`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.930.525 bytes, SHA-256 `E9DB962C56156433D5A6EF437E4DD9D87A6E74BA150220C779EF727CD1C787B7`. Pakket processtart bestået i fire sekunder uden traceback. Manuel Windows GUI og Microsoft Word er `NOT TESTED`.
+
+## Fase I.7.7D — synlig Terminology-import
+
+Den tidligere brugerforvirring skyldtes, at `Hent eksempel-CSV` kun kopierede filen til disk, mens listen i Terminology ikke viste en forklaring ved tom database eller filterresultat. Efter import genindlæses data nu, filtrene nulstilles, første concept vælges, og en status viser de faktiske antal. En tom database viser `Ingen termer endnu...`; en skjult filtrering viser `Ingen resultater...` med knappen `Vis alle`. Projektfeltet bruges som eksplicit `project_id`-filter, men ændrer ikke det valgfrie CSV-felt.
+
+Nye GUI-regressionstests dækker tomtilstand, import af fem poster, synlig liste, åbning af termer, filter-nulstilling og fastholdelse efter databasegenindlæsning. Fuld suite: `128 passed` (1 lokal `.pytest_cache`-advarsel).
+
+Git-diagnose: TextMarker bruger `https://github.com/nenolinkdk/textmarker.git` som både fetch- og push-remote, Git Credential Manager er konfigureret som helper, og Git er `2.56.1.windows.1`. Den præcise push-fejl var `fatal: unable to access 'https://github.com/nenolinkdk/textmarker.git/': Failed to connect to github.com:443 after 53 ms: Could not connect to server`. `Test-NetConnection github.com -Port 443` fejlede også. Et Nenologi-checkout var ikke tilgængeligt under den delte Codex-workspace, så remote-/transportforskel dér kunne ikke verificeres; der er derfor ikke belæg for at konkludere, at credentials er årsagen. Fejlen er konkret netværksadgang fra dette Codex-miljø til GitHub over HTTPS.
+
+Frisk build fra commit `10f8a8bb819ec6c204af3e70fa309c0e5aa66c75`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.931.717 bytes, SHA-256 `47BB1FB01A6B157FB365D7690A7C6FF3297341D997BF1E7AD0BE2D974987BE51`. Pakket processtart bestået i fire sekunder uden traceback. Manuel Windows GUI og Microsoft Word er `NOT TESTED`.
