@@ -221,3 +221,11 @@ Import læser UTF-8/UTF-8 med BOM og detekterer komma eller semikolon. Eksport b
 Automatiseret verifikation: `122 passed` (inkl. 6 nye Terminology-format-, import/eksport-, Unicode-, dublet- og guidekonsistenstests). Manuel Windows GUI, pakket Terminology-workflow og Microsoft Word er `NOT TESTED` i dette miljø.
 
 Frisk build fra commit `6d2ba1bd32710ee359725f054f730050342a828d`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.927.951 bytes, SHA-256 `0004F12F9B130EB1BABC5AE05D464C3FB9D0F862DAFE7E6B39A29435B57927CF`. Bygget med Python 3.12.14 og PyInstaller 6.11.1. Pakket processtart bestået i fire sekunder uden rapporteret traceback; visuel GUI, Terminology-workflow og Microsoft Word er `NOT TESTED`.
+
+## Fase I.7.7B — forenklet Terminology og Projektworkflow
+
+Terminology viser nu en valgfri projektkontekst, en direkte `Hent eksempel-CSV`-knap ved siden af importen og tydelige handlinger for manuel oprettelse, import, eksport og `Vis filformat`. Projektkonteksten ændrer ikke canonical CSV-kravene; `project_id` er fortsat valgfri ved import. Projektworkflow er opdelt visuelt i Projektoplysninger, Sprog og dokument, Regelpakker, Kør analyse samt Resultater og rapporter med konkrete hjælpetekster.
+
+Den samlede Terminology-manual viser de ti canonical felter i en responsiv HTML-tabel med overskrifter, celleombrydning og skiftevis rækkevis baggrund. Eksempel-CSV’en kan gemmes direkte fra Terminology-vinduet, og den bundtede original ændres ikke.
+
+Verifikation: `124 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra commit `dabd12470f054dc45afffb3e950f9e554b9f72bc`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.930.028 bytes, SHA-256 `55B6D054A8151AC905C5A174B99099A2BC9B6132A2B40EE5F701BD7947BA9A72`. Pakket processtart bestået i fire sekunder uden rapporteret traceback. Visuel GUI, Terminology-workflow og Microsoft Word er `NOT TESTED`.
