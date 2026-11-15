@@ -17,15 +17,16 @@ def combined_guide_path(anchor, locale=None):
     locale = locale or current_locale()
     titles = {'da':'Samlet vejledning','sv':'Samlad guide','nb':'Samlet veiledning','en':'Combined guide','de':'Gesamtanleitung','fr':'Guide complet'}
     labels = {'da':('Eksempel','Forventet resultat','Fejlfinding'),'sv':('Exempel','Förväntat resultat','Felsökning'),'nb':('Eksempel','Forventet resultat','Feilsøking'),'en':('Example','Expected result','Troubleshooting'),'de':('Beispiel','Erwartetes Ergebnis','Fehlerbehebung'),'fr':('Exemple','Résultat attendu','Dépannage')}[locale if locale in titles else 'en']
-    body = [f'<!doctype html><meta charset="utf-8"><title>{html.escape(titles.get(locale, titles["en"]))}</title><style>body{{font:16px system-ui;line-height:1.55;max-width:900px;margin:2rem auto;padding:0 1rem}}nav{{background:#eef3f7;padding:1rem;position:sticky;top:0}}nav a{{margin-right:1rem}}article{{margin-bottom:2rem}}code{{background:#eee;padding:.1rem .25rem}}</style><h1>{html.escape(titles.get(locale, titles["en"]))}</h1><nav>']
+    body = [f'<!doctype html><meta charset="utf-8"><title>{html.escape(titles.get(locale, titles["en"]))}</title><style>body{{font:16px system-ui;line-height:1.55;max-width:900px;margin:2rem auto;padding:0 1rem}}nav{{background:#eef3f7;padding:1rem;position:sticky;top:0}}nav a{{margin-right:1rem}}article{{margin-bottom:2rem}}code{{background:#eee;padding:.1rem .25rem;overflow-wrap:anywhere}}.table-wrap{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;table-layout:fixed}}th,td{{border:1px solid #cbd5e1;padding:.45rem;vertical-align:top;overflow-wrap:anywhere}}th{{background:#dbeafe;text-align:left}}tbody tr:nth-child(even){{background:#f8fafc}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;padding:1rem}}</style><h1>{html.escape(titles.get(locale, titles["en"]))}</h1><nav>']
     for module_anchor, module in _ANCHOR_MODULES.items():
         body.append(f'<a href="#{module_anchor}">{html.escape(module)}</a> ')
     body.append('</nav>')
     for module_anchor, module in _ANCHOR_MODULES.items():
         body.append(f'<section id="{module_anchor}"><h2>{html.escape(module)}</h2>')
         if module == 'Terminology':
-            from textmarker.terminology.csv_io import canonical_format_text
-            body.append('<h3 id="terminology.csv-format">CSV-filformat</h3><pre>' + html.escape(canonical_format_text()) + '</pre>')
+            from textmarker.terminology.csv_io import CANONICAL_FIELD_INFO, CANONICAL_FIELDS
+            rows=''.join('<tr>' + ''.join(f'<td>{html.escape(str(cell))}</td>' for cell in info) + '</tr>' for info in CANONICAL_FIELD_INFO)
+            body.append('<h3 id="terminology.csv-format">CSV-filformat</h3><p>Fast header: <code>' + html.escape(','.join(CANONICAL_FIELDS)) + '</code></p><div class="table-wrap"><table><thead><tr><th>Kolonne</th><th>Betydning</th><th>Krav</th><th>Type/tilladte værdier</th><th>Eksempel</th><th>Ved fejl</th></tr></thead><tbody>' + rows + '</tbody></table></div>')
         for index, (title, instruction, example, expected) in enumerate(_steps(module, locale)):
             troubleshooting = _troubleshooting(module, index, locale)
             body.append(f'<article id="{module_anchor}.step-{index+1}"><h3>{index+1}. {html.escape(title)}</h3><p><strong>{html.escape(instruction)}</strong></p><p><b>{labels[0]}:</b> {html.escape(example)}</p><p><b>{labels[1]}:</b> {html.escape(expected)}</p><p><b>{labels[2]}:</b> {html.escape(troubleshooting)}</p></article>')
