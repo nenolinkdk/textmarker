@@ -213,6 +213,27 @@ class TerminologyRepository:
                 item=TermEntry(term.term_id,term.concept_id,language,term.term,term.status,term.source_reference,term.grammatical_info,term.created_at or now,term.updated_at or now)
                 conn.execute('INSERT INTO term_entries VALUES(?,?,?,?,?,?,?,?,?,?)',(item.term_id,item.concept_id,item.language,item.term,item.term.casefold(),item.status,item.source_reference,item.grammatical_info,item.created_at,item.updated_at))
 
+    def import_example_batch(self, concepts: Iterable[Concept], terms: Iterable[TermEntry]) -> dict:
+        """Insert missing example rows atomically; never overwrite user data."""
+        concepts, terms = list(concepts), list(terms); added_concepts = added_terms = 0
+        with self._connect() as conn:
+            for concept in concepts:
+                row = conn.execute('SELECT * FROM concepts WHERE concept_id=?', (concept.concept_id,)).fetchone()
+                expected = {'concept_id': concept.concept_id, 'definition': concept.definition, 'subject_field': concept.subject_field, 'notes': concept.notes, 'client_id': concept.client_id, 'project_id': concept.project_id, 'source_reference': concept.source_reference}
+                if row:
+                    if any(dict(row).get(k) != v for k,v in expected.items()): raise ValueError(f'Eksempel-ID-konflikt: {concept.concept_id} er allerede optaget af andre data')
+                else:
+                    now=_now(); conn.execute('INSERT INTO concepts(concept_id,definition,subject_field,notes,client_id,project_id,source_reference,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)', (concept.concept_id,concept.definition,concept.subject_field,concept.notes,concept.client_id,concept.project_id,concept.source_reference,concept.created_at or now,concept.updated_at or now)); added_concepts += 1
+            for term in terms:
+                language=normalize_language_tag(term.language); row=conn.execute('SELECT * FROM term_entries WHERE term_id=?',(term.term_id,)).fetchone()
+                expected=(term.term_id,term.concept_id,language,term.term,term.term.casefold(),term.status,term.source_reference,term.grammatical_info)
+                if row:
+                    actual=tuple(row[k] for k in ('term_id','concept_id','language','term','normalized_term','status','source_reference','grammatical_info'))
+                    if actual != expected: raise ValueError(f'Eksempel-ID-konflikt: {term.term_id} er allerede optaget af andre data')
+                else:
+                    now=_now(); conn.execute('INSERT INTO term_entries VALUES(?,?,?,?,?,?,?,?,?,?)',(term.term_id,term.concept_id,language,term.term,term.term.casefold(),term.status,term.source_reference,term.grammatical_info,term.created_at or now,term.updated_at or now)); added_terms += 1
+        return {'concepts':len(concepts),'terms':len(terms),'added_concepts':added_concepts,'added_terms':added_terms,'existing':added_concepts==0 and added_terms==0}
+
     def get_term(self, term_id: str) -> TermEntry:
         with self._connect() as conn: row = conn.execute('SELECT term_id,concept_id,language,term,status,source_reference,grammatical_info,created_at,updated_at FROM term_entries WHERE term_id=?',(term_id,)).fetchone()
         if not row: raise KeyError(term_id)

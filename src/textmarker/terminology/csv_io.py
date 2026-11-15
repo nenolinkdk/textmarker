@@ -107,6 +107,14 @@ def import_csv(repo: TerminologyRepository, path: str|Path, mapping: dict[str,st
     repo.import_batch(concepts.values(), terms)
     return {'rows':len(preview.rows),'concepts':len(concepts),'terms':len(terms),'encoding':preview.encoding,'delimiter':preview.delimiter}
 
+def import_bundled_examples(repo: TerminologyRepository, path: str|Path) -> dict:
+    preview=preview_csv(path); missing=[f for f in CANONICAL_FIELDS if f not in preview.headers]
+    if missing: raise ValueError('Eksempel-CSV mangler canonical kolonner: '+', '.join(missing))
+    concepts={}; terms=[]
+    for row in preview.rows:
+        cid=row['concept_id']; concepts.setdefault(cid,Concept(cid,row.get('definition',''),row.get('subject_field',''),client_id=row.get('client_id') or None,project_id=row.get('project_id') or None,source_reference=row.get('source_reference') or None)); terms.append(TermEntry(row['term_id'],cid,row['language'],row['term'],row.get('approval_status') or 'proposed',source_reference=row.get('source_reference') or None))
+    return repo.import_example_batch(concepts.values(),terms)
+
 def export_csv(repo: TerminologyRepository, destination: str|Path, **filters) -> Path:
     destination=Path(destination)
     if destination.exists(): raise FileExistsError(destination)
