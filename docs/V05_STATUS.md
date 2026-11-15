@@ -229,3 +229,11 @@ Terminology viser nu en valgfri projektkontekst, en direkte `Hent eksempel-CSV`-
 Den samlede Terminology-manual viser de ti canonical felter i en responsiv HTML-tabel med overskrifter, celleombrydning og skiftevis rækkevis baggrund. Eksempel-CSV’en kan gemmes direkte fra Terminology-vinduet, og den bundtede original ændres ikke.
 
 Verifikation: `124 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra commit `dabd12470f054dc45afffb3e950f9e554b9f72bc`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.930.028 bytes, SHA-256 `55B6D054A8151AC905C5A174B99099A2BC9B6132A2B40EE5F701BD7947BA9A72`. Pakket processtart bestået i fire sekunder uden rapporteret traceback. Visuel GUI, Terminology-workflow og Microsoft Word er `NOT TESTED`.
+
+## Fase I.7.7C — automatisk mapping af Terminology-eksempel
+
+Årsagen til acceptancetestfejlen var, at `CsvMappingDialog` altid startede alle feltvælgere på `(ingen)`, selv når headeren allerede var den kendte canonical Terminology-header. Derfor blev `concept_id` og `term` ikke sendt videre til valideringen. Dialogen mappes nu automatisk på eksakte canonical kolonnenavne og viser mappingen, som brugeren fortsat kan kontrollere eller ændre. CSV-filer med andre headers bruger fortsat manuel mapping.
+
+Importen accepterer fortsat UTF-8 med og uden BOM samt komma- og semikolonseparator. Den bundtede Terminology-eksempel-CSV importeres nu direkte med alle fem poster. Flere termer med samme `concept_id` i én import samles som flere termposter under samme concept; genimport af et allerede eksisterende `concept_id` afvises fortsat for at forhindre overskrivning.
+
+Verifikation: `126 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra commit `14be2c417af07ff92a803bd86e5ade0d21ec4aba`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.930.525 bytes, SHA-256 `E9DB962C56156433D5A6EF437E4DD9D87A6E74BA150220C779EF727CD1C787B7`. Pakket processtart bestået i fire sekunder uden traceback. Manuel Windows GUI og Microsoft Word er `NOT TESTED`.
