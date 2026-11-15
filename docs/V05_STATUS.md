@@ -1,5 +1,19 @@
 # Nenolink Text Tools v0.5 status
 
+## Phase I.7.7L documentation increment
+
+- The existing single combined HTML guide remains the source for all 12 modules and now documents the actual Terminology workflow in Danish, English, French, Swedish, Norwegian Bokmål and German.
+- Terminology guidance covers concepts, terms, translations, synonyms, `Hello`/`Hej`, direct example loading, new concepts, adding terms, definitions, subject fields, statuses, project links, CSV import/export and the complete ten-column canonical schema.
+- Module introductions and right-side contextual help use the same localized workflow vocabulary; internal CSV field names, database fields and IDs remain unchanged.
+- Regression coverage verifies that all six generated HTML guides open, contain the six-language Terminology workflow and preserve the canonical CSV description. English and French are checked for Danish workflow fragments.
+
+## Phase I.7.7M terminology dialog increment
+
+- The new-concept dialog labels its required first field `Begreb`; the value is still stored as the first term under the generated concept and term IDs.
+- The add-term dialog shows a read-only `Valgt begreb`, its readable term and concept-ID tooltip, and labels the input `Ny term`. Its action is localized as `Tilføj term`/`Add term` and equivalent six-language labels.
+- The selected concept ID is captured before the dialog opens, so filtering or selection changes cannot attach the new term to a different concept. After saving, the new term is selected and visible.
+- Full regression suite after the increment: **142 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
+
 ## Phase B — terminology data model and persistence
 
 - Branch: `feature/text-tools-v0.5`

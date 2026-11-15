@@ -9,12 +9,21 @@ from textmarker.terminology.fsm import TerminologyFSM, TerminologyState
 from textmarker.ui.ui_texts import localize_widget_tree, message, current_locale
 
 class ConceptTermDialog(QDialog):
-    def __init__(self, parent=None, existing_concept=None):
+    def __init__(self, parent=None, existing_concept=None, concept_label=None):
         super().__init__(parent); self.existing_concept=existing_concept; self.setWindowTitle('Opret nyt begreb' if existing_concept is None else 'Tilføj term til valgt begreb'); form=QFormLayout(self)
         self.term=QLineEdit(); self.language=QLineEdit('da'); self.definition=QPlainTextEdit(); self.definition.setMinimumHeight(80); self.subject=QLineEdit(); self.status=QComboBox(); [self.status.addItem(x,x) for x in sorted(TERM_STATUSES)]
-        form.addRow('Term',self.term); form.addRow('Sprog',self.language)
+        if existing_concept is None:
+            form.addRow('Begreb',self.term)
+        else:
+            heading=QLabel('Valgt begreb'); value=QLabel(concept_label or str(existing_concept)); value.setToolTip(str(existing_concept)); value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse); form.addRow(heading,value); form.addRow('Ny term',self.term)
+        form.addRow('Sprog',self.language)
         if existing_concept is None: form.addRow('Definition',self.definition); form.addRow('Fagområde',self.subject); form.addRow('Projekt',QLineEdit())
-        form.addRow('Status',self.status); buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel); form.addRow(buttons); buttons.accepted.connect(self._accept); buttons.rejected.connect(self.reject)
+        form.addRow('Status',self.status)
+        if existing_concept is None:
+            buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel)
+        else:
+            buttons=QDialogButtonBox(); add_button=buttons.addButton('Tilføj term',QDialogButtonBox.ButtonRole.AcceptRole); cancel_button=buttons.addButton('Annullér',QDialogButtonBox.ButtonRole.RejectRole)
+        form.addRow(buttons); buttons.accepted.connect(self._accept); buttons.rejected.connect(self.reject); localize_widget_tree(self)
     def _accept(self):
         if not self.term.text().strip() or not self.language.text().strip(): QMessageBox.warning(self,'Manglende oplysninger','Term og sprog er obligatoriske.'); return
         self.accept()
@@ -113,11 +122,13 @@ class TerminologyWindow(QMainWindow):
         for i in range(self.concepts.count()):
             if self.concepts.item(i).data(Qt.ItemDataRole.UserRole)==concept_id: self.concepts.setCurrentRow(i); return
     def add(self):
-        if not self.current: QMessageBox.warning(self,'Intet begreb valgt','Vælg først et begreb.'); return
-        dialog=ConceptTermDialog(self,self.current)
+        if not self.current: QMessageBox.warning(self,'Intet begreb valgt','Vælg først et begreb i listen.'); return
+        concept_id=self.current
+        concept=self.repo.get_concept(concept_id); entries=self.repo.terms_for_concept(concept_id); label=entries[0].term if entries else concept_id
+        dialog=ConceptTermDialog(self,concept_id,label)
         if dialog.exec()!=QDialog.DialogCode.Accepted: return
         try:
-            self.fsm.transition(TerminologyState.EDITING); self.fsm.transition(TerminologyState.SAVING); term_id='term_'+uuid4().hex; self.repo.add_term(TermEntry(term_id,self.current,dialog.language.text(),dialog.term.text(),dialog.status.currentData())); self.fsm.transition(TerminologyState.READY); self.refresh(self.current); self._select_concept(self.current); self.terms.setCurrentRow(next((i for i in range(self.terms.count()) if self.terms.item(i).data(Qt.ItemDataRole.UserRole)==term_id),0)); self.count_status.setText(f'Term tilføjet: {dialog.term.text()} [{dialog.language.text()}].')
+            self.fsm.transition(TerminologyState.EDITING); self.fsm.transition(TerminologyState.SAVING); term_id='term_'+uuid4().hex; self.repo.add_term(TermEntry(term_id,concept_id,dialog.language.text(),dialog.term.text(),dialog.status.currentData())); self.fsm.transition(TerminologyState.READY); self.refresh(concept_id); self._select_concept(concept_id); self.terms.setCurrentRow(next((i for i in range(self.terms.count()) if self.terms.item(i).data(Qt.ItemDataRole.UserRole)==term_id),0)); self.count_status.setText(f'Term tilføjet: {dialog.term.text()} [{dialog.language.text()}].')
         except Exception as exc:
             if self.fsm.state in (TerminologyState.EDITING,TerminologyState.SAVING): self.fsm.transition(TerminologyState.ERROR)
             QMessageBox.critical(self,'Term kunne ikke gemmes',str(exc))
