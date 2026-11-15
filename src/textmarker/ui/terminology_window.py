@@ -1,11 +1,23 @@
 from pathlib import Path
 import shutil, sys
 from uuid import uuid4
-from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox
 from textmarker.terminology.repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES
 from textmarker.terminology.csv_io import CANONICAL_FIELDS, canonical_format_text, canonical_mapping, MappingProfileStore, export_csv, import_csv, preview_csv, import_bundled_examples
 from textmarker.terminology.fsm import TerminologyFSM, TerminologyState
-from textmarker.ui.ui_texts import localize_widget_tree, message
+from textmarker.ui.ui_texts import localize_widget_tree, message, current_locale
+
+class ConceptTermDialog(QDialog):
+    def __init__(self, parent=None, existing_concept=None):
+        super().__init__(parent); self.existing_concept=existing_concept; self.setWindowTitle('Opret nyt begreb' if existing_concept is None else 'Tilføj term til valgt begreb'); form=QFormLayout(self)
+        self.term=QLineEdit(); self.language=QLineEdit('da'); self.definition=QLineEdit(); self.subject=QLineEdit(); self.status=QComboBox(); [self.status.addItem(x,x) for x in sorted(TERM_STATUSES)]
+        form.addRow('Term',self.term); form.addRow('Sprog',self.language)
+        if existing_concept is None: form.addRow('Definition',self.definition); form.addRow('Fagområde',self.subject); form.addRow('Projekt',QLineEdit())
+        form.addRow('Status',self.status); buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel); form.addRow(buttons); buttons.accepted.connect(self._accept); buttons.rejected.connect(self.reject)
+    def _accept(self):
+        if not self.term.text().strip() or not self.language.text().strip(): QMessageBox.warning(self,'Manglende oplysninger','Term og sprog er obligatoriske.'); return
+        self.accept()
 
 class CsvMappingDialog(QDialog):
     def __init__(self,preview,profiles,parent=None):
@@ -37,10 +49,10 @@ class TerminologyWindow(QMainWindow):
         super().__init__(); self.setWindowTitle('Terminology'); self.resize(850,600); self.repo=TerminologyRepository(database or Path.home()/'.nenolink'/'terminology.sqlite'); self.profile_store=MappingProfileStore(Path.home()/'.nenolink'/'mapping_profiles.json'); self.current=None; self.fsm=TerminologyFSM()
         self.project_context=QLineEdit(); self.project_context.setPlaceholderText('Valgfri projektkontekst'); self.search=QLineEdit(); self.search.setPlaceholderText('Søg term eller concept ID'); self.language=QLineEdit(); self.subject=QLineEdit(); self.status_filter=QComboBox(); self.status_filter.addItem('Alle',''); [self.status_filter.addItem(x,x) for x in sorted(TERM_STATUSES)]
         self.concepts=QListWidget(); self.terms=QListWidget(); self.empty_state=QLabel(); self.count_status=QLabel(); self.definition=QLineEdit(); self.subject_edit=QLineEdit(); self.term=QLineEdit(); self.term_language=QLineEdit('da'); self.term_status=QComboBox(); [self.term_status.addItem(x,x) for x in sorted(TERM_STATUSES)]
-        self.add_concept=QPushButton('Tilføj term manuelt'); self.save_concept=QPushButton('Gem concept'); self.delete_concept=QPushButton('Slet concept'); self.add_term=QPushButton('Tilføj term'); self.remove_term=QPushButton('Fjern term'); self.import_button=QPushButton('Importér CSV'); self.example_button=QPushButton('Indlæs eksempeltermer'); self.export_button=QPushButton('Eksportér CSV'); self.format_button=QPushButton('Vis filformat'); self.format_button.setProperty('help_id','terminology.csv-format')
+        self.add_concept=QPushButton('Opret nyt begreb'); self.save_concept=QPushButton('Gem begreb'); self.delete_concept=QPushButton('Slet begreb'); self.add_term=QPushButton('Tilføj term til valgt begreb'); self.remove_term=QPushButton('Fjern term'); self.import_button=QPushButton('Importér CSV'); self.example_button=QPushButton('Indlæs eksempeltermer'); self.export_button=QPushButton('Eksportér CSV'); self.format_button=QPushButton('Vis filformat'); self.format_button.setProperty('help_id','terminology.csv-format')
         self.show_all=QPushButton('Vis alle'); top=QHBoxLayout(); top.addWidget(self.project_context); top.addWidget(self.search); top.addWidget(self.language); top.addWidget(self.subject); top.addWidget(self.status_filter); top.addWidget(self.show_all)
         left=QVBoxLayout(); left.addWidget(QLabel('<b>Projekt</b> — valgfri kontekst for søgning og genbrug')); left.addLayout(top); left.addWidget(self.count_status); left.addWidget(self.empty_state); left.addWidget(self.concepts); left.addWidget(self.add_concept); right=QFormLayout(); right.addRow(QLabel('<b>Begrebsoplysninger</b>')); right.addRow('Definition',self.definition); right.addRow('Subject field',self.subject_edit); right.addRow(QLabel('<b>Termer og oversættelser</b>')); right.addRow('Term',self.term); right.addRow('Sprog',self.term_language); right.addRow('Status',self.term_status); buttons=QHBoxLayout(); [buttons.addWidget(x) for x in (self.save_concept,self.delete_concept,self.add_term,self.remove_term)]; right.addRow(QLabel('<b>Handlinger</b>')); right.addRow(buttons); right.addRow(self.terms); bottom=QHBoxLayout(); bottom.addWidget(self.import_button); bottom.addWidget(self.example_button); bottom.addWidget(self.export_button); bottom.addWidget(self.format_button); layout=QVBoxLayout(); columns=QHBoxLayout(); l=QWidget(); l.setLayout(left); r=QWidget(); r.setLayout(right); columns.addWidget(l); columns.addWidget(r); layout.addLayout(columns); layout.addLayout(bottom); root=QWidget(); root.setLayout(layout); self.setCentralWidget(root); localize_widget_tree(self)
-        self.search.textChanged.connect(self.refresh); self.language.textChanged.connect(self.refresh); self.subject.textChanged.connect(self.refresh); self.project_context.textChanged.connect(self.refresh); self.status_filter.currentIndexChanged.connect(self.refresh); self.show_all.clicked.connect(self.clear_filters); self.concepts.currentRowChanged.connect(self.select); self.add_concept.clicked.connect(self.create); self.save_concept.clicked.connect(self.save); self.delete_concept.clicked.connect(self.delete); self.add_term.clicked.connect(self.add); self.remove_term.clicked.connect(self.remove); self.import_button.clicked.connect(self.import_file); self.example_button.clicked.connect(self.load_examples); self.export_button.clicked.connect(self.export_file); self.format_button.clicked.connect(self.show_format); self.refresh()
+        self.search.textChanged.connect(self.refresh); self.language.textChanged.connect(self.refresh); self.subject.textChanged.connect(self.refresh); self.project_context.textChanged.connect(self.refresh); self.status_filter.currentIndexChanged.connect(self.refresh); self.show_all.clicked.connect(self.clear_filters); self.concepts.currentRowChanged.connect(self.select); self.terms.currentRowChanged.connect(self.select_term); self.add_concept.clicked.connect(self.create); self.save_concept.clicked.connect(self.save); self.delete_concept.clicked.connect(self.delete); self.add_term.clicked.connect(self.add); self.remove_term.clicked.connect(self.remove); self.import_button.clicked.connect(self.import_file); self.example_button.clicked.connect(self.load_examples); self.export_button.clicked.connect(self.export_file); self.format_button.clicked.connect(self.show_format); self.refresh()
     def save_example(self):
         source=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'examples'/'terminology_import.csv'
         target=QFileDialog.getSaveFileName(self,'Gem eksempel-CSV','terminology_import.csv','CSV (*.csv)')[0]
@@ -63,31 +75,51 @@ class TerminologyWindow(QMainWindow):
     def clear_filters(self):
         for widget in (self.project_context,self.search,self.language,self.subject): widget.clear()
         self.status_filter.setCurrentIndex(0); self.refresh()
-    def refresh(self):
+    def refresh(self, preferred_concept=None):
         self.concepts.clear(); seen=[]
         for term in self.repo.search(expression=self.search.text(),language=self.language.text() or None,subject=self.subject.text() or None,status=self.status_filter.currentData() or None,project_id=self.project_context.text().strip() or None):
-            if term.concept_id not in seen: seen.append(term.concept_id); self.concepts.addItem(term.concept_id)
+            if term.concept_id not in seen:
+                seen.append(term.concept_id); entries=self.repo.terms_for_concept(term.concept_id); label=next((x.term for x in entries if x.language==current_locale()), entries[0].term if entries else term.concept_id); item=QListWidgetItem(f'{label} — {term.concept_id}'); item.setData(Qt.ItemDataRole.UserRole,term.concept_id); self.concepts.addItem(item)
         total=len(self.repo.search())
         self.count_status.setText(f'{len(seen)} begreber / {len(self.repo.search(concept_id=None))} termer' if seen else '')
         self.empty_state.setText('' if seen else ('Ingen termer endnu. Indlæs eksempeltermer, importér din egen CSV-fil, eller opret en term manuelt.' if total == 0 else 'Ingen resultater med de valgte filtre. Klik Vis alle for at nulstille filtrene.'))
         self.empty_state.setVisible(not seen)
     def select(self,index):
         if index<0: return
-        self.current=self.concepts.item(index).text(); concept=self.repo.get_concept(self.current); self.definition.setText(concept.definition); self.subject_edit.setText(concept.subject_field); self.terms.clear(); [self.terms.addItem(f'{t.term} [{t.language}] — {t.status}') for t in self.repo.terms_for_concept(self.current)]
+        self.current=self.concepts.item(index).data(Qt.ItemDataRole.UserRole); concept=self.repo.get_concept(self.current); self.definition.setText(concept.definition); self.subject_edit.setText(concept.subject_field); self.terms.clear(); entries=self.repo.terms_for_concept(self.current)
+        for t in entries:
+            item=QListWidgetItem(f'{t.term} [{t.language}] — {t.status}'); item.setData(Qt.ItemDataRole.UserRole,t.term_id); self.terms.addItem(item)
+        if entries: self.terms.setCurrentRow(0)
+    def select_term(self,index):
+        if index<0 or not self.current: return
+        try:
+            t=self.repo.get_term(self.terms.item(index).data(Qt.ItemDataRole.UserRole)); self.term.setText(t.term); self.term_language.setText(t.language); self.term_status.setCurrentIndex(self.term_status.findData(t.status))
+        except KeyError: pass
     def create(self):
-        cid,ok=QInputDialog.getText(self,'Nyt concept','Stabilt concept ID:');
-        if ok and cid:
-            try: self.repo.create_concept(Concept(cid)); self.refresh()
-            except Exception as exc: QMessageBox.warning(self,message('concept_error'),message('concept_error')+'\n'+str(exc))
+        dialog=ConceptTermDialog(self)
+        if dialog.exec()!=QDialog.DialogCode.Accepted: return
+        try:
+            self.fsm.transition(TerminologyState.EDITING); self.fsm.transition(TerminologyState.SAVING); cid='concept_'+uuid4().hex; tid='term_'+uuid4().hex; self.repo.create_concept(Concept(cid,definition=dialog.definition.text(),subject_field=dialog.subject.text())); self.repo.add_term(TermEntry(tid,cid,dialog.language.text(),dialog.term.text(),dialog.status.currentData())); self.fsm.transition(TerminologyState.READY); self.clear_filters(); self.refresh(cid); self._select_concept(cid); self.count_status.setText(f'Oprettet begreb {dialog.term.text()} med term {dialog.term.text()} ({dialog.language.text()}).')
+        except Exception as exc:
+            if self.fsm.state in (TerminologyState.EDITING,TerminologyState.SAVING): self.fsm.transition(TerminologyState.ERROR)
+            QMessageBox.critical(self,'Begreb kunne ikke oprettes',str(exc))
     def save(self):
         if not self.current: return
         c=self.repo.get_concept(self.current); self.repo.update_concept(Concept(c.concept_id,self.definition.text(),self.subject_edit.text(),c.notes,c.client_id,c.project_id,c.source_reference,c.created_at,c.updated_at)); self.refresh()
     def delete(self):
         if self.current and QMessageBox.question(self,'Bekræft','Slet valgt concept og alle termer?')==QMessageBox.StandardButton.Yes: self.repo.delete_concept(self.current); self.current=None; self.refresh()
+    def _select_concept(self, concept_id):
+        for i in range(self.concepts.count()):
+            if self.concepts.item(i).data(Qt.ItemDataRole.UserRole)==concept_id: self.concepts.setCurrentRow(i); return
     def add(self):
-        if not self.current: return
-        try: self.repo.add_term(TermEntry('term_'+uuid4().hex,self.current,self.term_language.text(),self.term.text(),self.term_status.currentData())); self.select(self.concepts.currentRow())
-        except Exception as exc: QMessageBox.warning(self,message('term_error'),message('term_error')+'\n'+str(exc))
+        if not self.current: QMessageBox.warning(self,'Intet begreb valgt','Vælg først et begreb.'); return
+        dialog=ConceptTermDialog(self,self.current)
+        if dialog.exec()!=QDialog.DialogCode.Accepted: return
+        try:
+            self.fsm.transition(TerminologyState.EDITING); self.fsm.transition(TerminologyState.SAVING); term_id='term_'+uuid4().hex; self.repo.add_term(TermEntry(term_id,self.current,dialog.language.text(),dialog.term.text(),dialog.status.currentData())); self.fsm.transition(TerminologyState.READY); self.refresh(self.current); self._select_concept(self.current); self.terms.setCurrentRow(next((i for i in range(self.terms.count()) if self.terms.item(i).data(Qt.ItemDataRole.UserRole)==term_id),0)); self.count_status.setText(f'Term tilføjet: {dialog.term.text()} [{dialog.language.text()}].')
+        except Exception as exc:
+            if self.fsm.state in (TerminologyState.EDITING,TerminologyState.SAVING): self.fsm.transition(TerminologyState.ERROR)
+            QMessageBox.critical(self,'Term kunne ikke gemmes',str(exc))
     def remove(self):
         if not self.current or not self.terms.currentItem(): return
         if QMessageBox.question(self,'Bekræft','Fjern valgt term?')!=QMessageBox.StandardButton.Yes: return

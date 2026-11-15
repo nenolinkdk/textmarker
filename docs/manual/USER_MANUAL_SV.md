@@ -45,3 +45,4 @@ Text Marker-färger: TXT kan använda `uttryck%färg` och CSV använder kolumnen
 ## Ordlistor och regler
 
 En regel är ett kontrollerbart uttryck; ett regelpaket samlar regler för ett språkpar eller syfte. Klicka **Läs in exempelregler** för fem demonstrationsregler utan fildialog, eller använd **Importera CSV** för egna filer. Välj regler för detaljer, aktivera/inaktivera dem och koppla valda paket till en projektprofil. Kopplingen startar inte en skanning. Formaten för Translation Risk, Language Interference, canonical rule-pack och glossary skiljer sig åt.
+Ett koncept samlar den gemensamma betydelsen; en term är en konkret benämning; en översättning är termen på ett annat språk; en synonym är en alternativ term på samma språk. Exempel: konceptet ”hälsning” har `Hello` på engelska och `Hej` på danska.

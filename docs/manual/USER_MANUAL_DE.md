@@ -32,3 +32,4 @@ Text-Marker-Farben: TXT kann `Ausdruck%Farbe` verwenden, CSV die Spalte `color`.
 ## Glossare und Regeln
 
 Eine Regel ist ein prüfbarer Ausdruck; ein Regelpaket bündelt Regeln für ein Sprachpaar oder einen Zweck. Klicken Sie auf **Beispielregeln laden**, um fünf Demonstrationsregeln ohne Dateidialog zu laden, oder verwenden Sie **CSV importieren** für eigene Dateien. Wählen Sie Regeln für Details, aktivieren/deaktivieren Sie sie und ordnen Sie ausgewählte Pakete einem Projektprofil zu. Die Zuordnung startet keinen Scan. Die Formate für Translation Risk, Language Interference, canonical rule-pack und Glossare sind verschieden.
+Ein Konzept enthält die gemeinsame Bedeutung; ein Begriff ist eine konkrete Bezeichnung; eine Übersetzung ist die Bezeichnung in einer anderen Sprache; ein Synonym ist eine alternative Bezeichnung in derselben Sprache. Beispiel: Das Konzept „Gruß“ hat `Hello` auf Englisch und `Hej` auf Dänisch.

@@ -28,3 +28,4 @@ Text Marker-farver: TXT kan bruge `udtryk%farve`, og CSV bruger kolonnen `color`
 ## Ordlister og regler
 
 En regel er et kontrollerbart udtryk; en regelpakke samler regler til et sprogpar eller formål. Klik **Indlæs eksempelregler** for fem demonstrationsregler uden filvælger, eller brug **Importér CSV** til egne filer. Vælg regler for detaljer, aktivér/deaktivér dem, og tilknyt valgte regelpakker til en projektprofil. Tilknytning starter ikke scanning. Translation Risk-, Language Interference-, canonical rule-pack- og glossary-formater er forskellige.
+Et begreb samler betydningen; en term er en konkret betegnelse; en oversættelse er termen på et andet sprog; et synonym er en alternativ term på samme sprog. Eksempel: begrebet “hilsen” har `Hello` på engelsk og `Hej` på dansk.
