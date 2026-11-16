@@ -24,6 +24,7 @@ class SetResult:
     conflicts: tuple[dict, ...]
     source_counts: dict[str, int]
     operation: str
+    source_map: dict[tuple[str,str], tuple[str,...]]
 
 def _key(language: str, term: str) -> tuple[str, str]:
     return normalize_language_tag(language), unicodedata.normalize('NFC', term.strip()).casefold()
@@ -47,14 +48,15 @@ def compare_sets(files: list[str | Path], operation: str = 'union') -> SetResult
     by_source={str(Path(path).name): rows for path,rows in zip(files,loaded)}
     keyed={name: {_key(row.language,row.term): row for row in rows} for name,rows in by_source.items()}
     keys=set().union(*(set(items) for items in keyed.values())) if operation == 'union' else set.intersection(*(set(items) for items in keyed.values()))
-    result=[]; conflicts=[]
+    result=[]; conflicts=[]; source_map={}
     for key in sorted(keys):
         values=[items[key] for items in keyed.values() if key in items]
+        source_map[key]=tuple(v.source for v in values)
         result.extend(values[:1])
         definitions={v.definition for v in values if v.definition}; statuses={v.status for v in values if v.status}
         if len(definitions)>1: conflicts.append({'term':values[0].term,'language':values[0].language,'sources':[v.source for v in values],'values':[v.definition for v in values],'type':'definition'})
         if len(statuses)>1: conflicts.append({'term':values[0].term,'language':values[0].language,'sources':[v.source for v in values],'values':[v.status for v in values],'type':'status'})
-    return SetResult(tuple(result),tuple(conflicts),{name:len(rows) for name,rows in by_source.items()},operation)
+    return SetResult(tuple(result),tuple(conflicts),{name:len(rows) for name,rows in by_source.items()},operation,source_map)
 
 def export_set_result(result: SetResult, destination: str | Path) -> Path:
     destination=Path(destination)
@@ -63,6 +65,6 @@ def export_set_result(result: SetResult, destination: str | Path) -> Path:
         writer=csv.DictWriter(handle,fieldnames=('term','language','sources','source_count','definition','status','conflicts'))
         writer.writeheader(); conflict_keys={(c['language'],_key(c['language'],c['term'])[1]) for c in result.conflicts}
         for row in result.rows:
-            sources=[r.source for r in result.rows if _key(r.language,r.term)==_key(row.language,row.term)]
+            sources=result.source_map.get(_key(row.language,row.term),(row.source,))
             writer.writerow({'term':row.term,'language':row.language,'sources':';'.join(sorted(set(sources))),'source_count':len(set(sources)),'definition':row.definition,'status':row.status,'conflicts':'yes' if (row.language,_key(row.language,row.term)[1]) in conflict_keys else ''})
     return destination

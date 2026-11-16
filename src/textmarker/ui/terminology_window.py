@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil, sys
 from uuid import uuid4
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox, QSizePolicy
+from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox, QSizePolicy, QTableWidget, QTableWidgetItem
 from textmarker.terminology.repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES
 from textmarker.terminology.csv_io import CANONICAL_FIELDS, canonical_format_text, canonical_mapping, MappingProfileStore, export_csv, import_csv, preview_csv, import_bundled_examples
 from textmarker.terminology.sets import compare_sets, export_set_result
@@ -60,7 +60,7 @@ class TerminologySetDialog(QDialog):
         layout=QVBoxLayout(self); layout.addWidget(QLabel('Projekt')); self.project=QLineEdit(); self.project.setPlaceholderText('Valgfrit projektnavn'); layout.addWidget(self.project)
         self.list=QListWidget(); layout.addWidget(self.list); actions=QHBoxLayout(); self.add_file=QPushButton('Tilføj CSV'); self.example=QPushButton('Indlæs eksempelsæt'); self.remove=QPushButton('Fjern'); [actions.addWidget(x) for x in (self.add_file,self.example,self.remove)]; layout.addLayout(actions)
         self.operation=QComboBox(); self.operation.addItem('Foreningsmængde (A ∪ B ∪ C)','union'); self.operation.addItem('Fællesmængde (A ∩ B ∩ C)','intersection'); layout.addWidget(self.operation)
-        self.status=QLabel('Vælg én til fem canonical CSV-filer.'); layout.addWidget(self.status); self.compare=QPushButton('Sammenlign glossarer'); self.export=QPushButton('Eksportér resultat'); self.export.setEnabled(False); buttons=QHBoxLayout(); buttons.addWidget(self.compare); buttons.addWidget(self.export); layout.addLayout(buttons)
+        self.status=QLabel('Vælg én til fem canonical CSV-filer.'); layout.addWidget(self.status); self.table=QTableWidget(0,7); self.table.setHorizontalHeaderLabels(['Term','Sprog','Kilder','Antal kilder','Definition','Status','Konflikt']); self.table.setSortingEnabled(True); layout.addWidget(self.table); self.compare=QPushButton('Sammenlign glossarer'); self.export=QPushButton('Eksportér resultat'); self.export.setEnabled(False); buttons=QHBoxLayout(); buttons.addWidget(self.compare); buttons.addWidget(self.export); layout.addLayout(buttons)
         self.add_file.clicked.connect(self.choose); self.example.clicked.connect(self.load_examples); self.remove.clicked.connect(self.remove_file); self.compare.clicked.connect(self.calculate); self.export.clicked.connect(self.save_result); localize_widget_tree(self)
     def choose(self):
         paths=QFileDialog.getOpenFileNames(self,'Vælg terminologi CSV','','CSV (*.csv)')[0]
@@ -80,7 +80,12 @@ class TerminologySetDialog(QDialog):
         self.compare.setEnabled(bool(self.files)); self.export.setEnabled(False)
     def calculate(self):
         try:
-            self.result_data=compare_sets(self.files,self.operation.currentData()); self.export.setEnabled(True); self.status.setText(f'{len(self.result_data.rows)} unikke termer, {len(self.result_data.conflicts)} mulige konflikter. Kilder: '+', '.join(f'{k}: {v}' for k,v in self.result_data.source_counts.items()))
+            self.result_data=compare_sets(self.files,self.operation.currentData()); self.table.setSortingEnabled(False); self.table.setRowCount(0); conflict_keys={(c['language'],c['term'].casefold()) for c in self.result_data.conflicts}
+            for row in self.result_data.rows:
+                sources=sorted(self.result_data.source_map.get((row.language,__import__('unicodedata').normalize('NFC',row.term.strip()).casefold()),(row.source,))); conflict='Ja' if (row.language,row.term.casefold()) in conflict_keys else ''
+                values=(row.term,row.language,'; '.join(sources),str(len(sources)),row.definition,row.status,conflict); index=self.table.rowCount(); self.table.insertRow(index)
+                for column,value in enumerate(values): self.table.setItem(index,column,QTableWidgetItem(value))
+            self.table.setSortingEnabled(True); self.export.setEnabled(True); self.status.setText(f'{len(self.result_data.rows)} unikke termer, {len(self.result_data.conflicts)} mulige konflikter. Kilder: '+', '.join(f'{k}: {v}' for k,v in self.result_data.source_counts.items()))
         except Exception as exc: self.result_data=None; self.export.setEnabled(False); QMessageBox.critical(self,'Terminologisæt kunne ikke beregnes',str(exc))
     def save_result(self):
         if not self.result_data: return
