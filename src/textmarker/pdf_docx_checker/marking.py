@@ -18,7 +18,7 @@ def _highlight(run, color):
 def create_marked_docx(source, destination, findings):
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve(): raise ValueError('Markeret DOCX skal gemmes som en ny fil.')
-    copy2(source, destination); doc=Document(str(destination)); marked=[]
+    copy2(source, destination); doc=Document(str(destination)); marked=[]; used_runs=set()
     for finding in findings:
         para = finding.docx_paragraph
         if not para or not (1 <= para <= len(doc.paragraphs)): continue
@@ -27,8 +27,9 @@ def create_marked_docx(source, destination, findings):
         color=COLORS.get(finding.category, COLORS['UNCERTAIN'])
         hit=False
         for run in paragraph.runs:
-            if needle and needle in run.text: _highlight(run,color); hit=True
+            if needle and needle in run.text and id(run) not in used_runs: _highlight(run,color); used_runs.add(id(run)); hit=True
         if not hit and finding.category in ('EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
-            _highlight(paragraph.runs[0], color); hit=True
+            run=paragraph.runs[0]
+            if id(run) not in used_runs: _highlight(run, color); used_runs.add(id(run)); hit=True
         if hit: marked.append(finding.finding_id)
     doc.save(str(destination)); return marked
