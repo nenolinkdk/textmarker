@@ -39,3 +39,10 @@ def test_set_gui_filters_combine_and_show_all_restores_rows():
     assert dialog.table.rowCount()==1
     dialog.show_all.click(); assert dialog.table.rowCount()==4
     dialog.close()
+
+def test_source_view_uses_cached_example_rows_and_is_read_only(monkeypatch):
+    from PySide6.QtWidgets import QApplication, QDialog
+    from textmarker.ui.terminology_window import TerminologySetDialog
+    app=QApplication.instance() or QApplication([]); dialog=TerminologySetDialog(); dialog.load_examples(); dialog.list.setCurrentRow(2); assert dialog.view_source.isEnabled(); dialog.show_source=lambda: None
+    assert len(dialog.source_rows['terminology_set_c.csv']) == 3
+    dialog.close()

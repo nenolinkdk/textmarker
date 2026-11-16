@@ -64,6 +64,8 @@ _FIXED={
  'Indlæs eksempelsæt':{'da':'Indlæs eksempelsæt','sv':'Läs in exempelset','nb':'Last inn eksempelsett','en':'Load example set','de':'Beispielsatz laden','fr':'Charger le jeu d’exemple'},
  'Sammenlign glossarer':{'da':'Sammenlign glossarer','sv':'Jämför ordlistor','nb':'Sammenlign ordlister','en':'Compare glossaries','de':'Glossare vergleichen','fr':'Comparer les glossaires'},
  'Eksportér resultat':{'da':'Eksportér resultat','sv':'Exportera resultat','nb':'Eksporter resultat','en':'Export result','de':'Ergebnis exportieren','fr':'Exporter le résultat'},
+ 'Vis kilde':{'da':'Vis kilde','sv':'Visa källa','nb':'Vis kilde','en':'View source','de':'Quelle anzeigen','fr':'Afficher la source'},
+ 'Luk':{'da':'Luk','sv':'Stäng','nb':'Lukk','en':'Close','de':'Schließen','fr':'Fermer'},
  'Start scan':{'da':'Start scan','sv':'Starta skanning','nb':'Start skanning','en':'Start scan','de':'Scan starten','fr':'Lancer l’analyse'},
  'Start scanning':{'da':'Start scanning','sv':'Starta skanning','nb':'Start skanning','en':'Start scanning','de':'Scan starten','fr':'Lancer l’analyse'},
  'Åbn resultater':{'da':'Åbn resultater','sv':'Öppna resultat','nb':'Åpne resultater','en':'Open results','de':'Ergebnisse öffnen','fr':'Ouvrir les résultats'},
