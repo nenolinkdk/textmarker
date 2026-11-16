@@ -39,3 +39,6 @@ Open Terminology, click **Load example terms**, verify five entries, select a co
 
 A rule is a checkable expression; a rule pack groups rules for a language pair or purpose. Click **Load example rules** for five demonstration rules without a file dialog, or use **Import CSV** for your own files. Select rules for details, enable/disable them, and assign selected packs to a project profile. Assignment does not start scanning. Translation Risk, Language Interference, canonical rule-pack and glossary formats are different.
 A concept stores the shared meaning; a term is a concrete designation; a translation is the term in another language; a synonym is an alternative term in the same language. Example: the concept “greeting” has `Hello` in English and `Hej` in Danish.
+## PDF–DOCX Check
+
+Choose PDF–DOCX Check in the main navigation. Select the original PDF and converted DOCX, or click Load example pair. The application analyses the files and shows missing, extra, changed and repeated text with PDF page and DOCX paragraph. Export the report as CSV or HTML.

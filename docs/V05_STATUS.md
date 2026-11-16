@@ -2,7 +2,7 @@
 
 ## Phase I.7.7L documentation increment
 
-- The existing single combined HTML guide remains the source for all 12 modules and now documents the actual Terminology workflow in Danish, English, French, Swedish, Norwegian Bokmål and German.
+- The existing single combined HTML guide remains the source for all 13 modules and now documents the actual Terminology and PDF–DOCX workflows in Danish, English, French, Swedish, Norwegian Bokmål and German.
 - Terminology guidance covers concepts, terms, translations, synonyms, `Hello`/`Hej`, direct example loading, new concepts, adding terms, definitions, subject fields, statuses, project links, CSV import/export and the complete ten-column canonical schema.
 - Module introductions and right-side contextual help use the same localized workflow vocabulary; internal CSV field names, database fields and IDs remain unchanged.
 - Regression coverage verifies that all six generated HTML guides open, contain the six-language Terminology workflow and preserve the canonical CSV description. English and French are checked for Danish workflow fragments.
@@ -325,4 +325,4 @@ Indstillinger og Projektworkflow bruger nu hver en lokal `QStackedWidget` med to
 Verifikation: `130 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra commit `8a9d7fdbccfb01aa97e4f8b0227c5f8636f04164`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.933.032 bytes, SHA-256 `7EDD04C4F51A608EB972003D4D96266284DB40038088A6385B174BF7939ADA96`. Pakket processtart bestået i fire sekunder uden traceback. Manuel visuel Windows-GUI og Microsoft Word er `NOT TESTED`.
 ## I.8A PDF–DOCX Quality Checker
 
-Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.
+Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PDF–DOCX-kontrol er nu modul 4 i hovednavigationen; de 12 eksisterende moduler er bevaret. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.

@@ -8,11 +8,11 @@ from textmarker.ui.launcher import AppShell
 
 def test_shared_launcher_has_three_distinct_routes():
     app=QApplication.instance() or QApplication([]); launcher=Launcher()
-    assert [launcher.nav.item(i).text() for i in range(2,7)]==['Tekstmarkering','Oversættelsesrisici','Sproginterferens','Ordfrekvens','Filinventar']
+    assert [launcher.nav.item(i).text() for i in range(2,7)]==['Tekstmarkering','PDF–DOCX-kontrol','Oversættelsesrisici','Sproginterferens','Ordfrekvens']
     assert WordIndexPlaceholder().windowTitle().startswith('Word Index')
 
 def test_terminology_route_is_available():
-    app=QApplication.instance() or QApplication([]); launcher=Launcher(); assert 'Terminologi' in [launcher.nav.item(i).text() for i in range(launcher.nav.count())]; launcher.select_page(7); assert launcher.pages.currentWidget() is not None; launcher.close()
+    app=QApplication.instance() or QApplication([]); launcher=Launcher(); assert launcher.nav.count()==13 and 'PDF–DOCX-kontrol' in [launcher.nav.item(i).text() for i in range(launcher.nav.count())]; launcher.select_page(8); assert launcher.pages.currentWidget() is not None; launcher.close()
 
 def test_module_introductions_cover_all_routes_and_help_targets():
     from textmarker.ui.module_introduction import MODULES, ModuleIntroduction
@@ -23,7 +23,7 @@ def test_module_introductions_cover_all_routes_and_help_targets():
 
 def test_prompt_library_route_uses_builder():
     from textmarker.ui.prompt_builder_window import PromptBuilderWindow
-    app=QApplication.instance() or QApplication([]); shell=Launcher(); shell.select_page(9); assert shell.nav.item(9).text().startswith('Promptbibliotek'); window=PromptBuilderWindow(); assert window.fsm.state.value=='SELECT_TASK'; window.close(); shell.close()
+    app=QApplication.instance() or QApplication([]); shell=Launcher(); shell.select_page(10); assert shell.nav.item(10).text().startswith('Promptbibliotek'); window=PromptBuilderWindow(); assert window.fsm.state.value=='SELECT_TASK'; window.close(); shell.close()
 
 def test_introductions_have_two_prose_paragraphs_in_all_locales():
     from textmarker.ui.module_introduction import MODULES, _PROSE
@@ -47,13 +47,13 @@ def test_da_window_controls_and_worker_cancel(tmp_path):
     worker=DAWorker(tmp_path/'missing.docx',tmp_path/'missing.csv',tmp_path,{'RED'}); worker.cancel(); assert worker.cancel_event.is_set(); window.close()
 
 def test_app_shell_navigation_localization_and_project(tmp_path):
-    app=QApplication.instance() or QApplication([]); shell=AppShell(); assert shell.nav.count()==12; shell.ui_language.setCurrentIndex(shell.ui_language.findData('fr')); assert shell.translator.locale=='fr' and shell.ui_language_header.currentData()=='fr'; shell.source_language.setCurrentIndex(shell.source_language.findData('en')); shell.target_language.setCurrentIndex(shell.target_language.findData('da')); shell.project_dir.setText(str(tmp_path)); shell.save_project(); assert (tmp_path/'nenolink-project.json').exists(); shell.close()
+    app=QApplication.instance() or QApplication([]); shell=AppShell(); assert shell.nav.count()==13; shell.ui_language.setCurrentIndex(shell.ui_language.findData('fr')); assert shell.translator.locale=='fr' and shell.ui_language_header.currentData()=='fr'; shell.source_language.setCurrentIndex(shell.source_language.findData('en')); shell.target_language.setCurrentIndex(shell.target_language.findData('da')); shell.project_dir.setText(str(tmp_path)); shell.save_project(); assert (tmp_path/'nenolink-project.json').exists(); shell.close()
 
 def test_phase_d_workspace_sections_are_functional():
     app=QApplication.instance() or QApplication([]); QSettings('Nenolink','TextTools').setValue('ui_locale','da'); shell=AppShell(); names=[shell.nav.item(i).text() for i in range(shell.nav.count())]; assert 'Ordlister og regler' in names and 'Promptbibliotek' in names; shell.select_page(0); assert 'Settings' not in shell.context.text() and 'Processing' not in shell.context.text(); shell.close()
 
 def test_shell_settings_navigation_maps_to_settings_page():
-    app=QApplication.instance() or QApplication([]); shell=AppShell(); shell.select_page(10); assert shell.pages.currentWidget() is shell.pages.widget(11) and shell.ui_language is not None; shell.close()
+    app=QApplication.instance() or QApplication([]); shell=AppShell(); shell.select_page(11); assert shell.pages.currentWidget() is shell.pages.widget(11) and shell.ui_language is not None; shell.close()
 
 def test_project_workflow_is_exposed_and_language_is_independent(tmp_path):
     app=QApplication.instance() or QApplication([]); shell=AppShell(); shell.select_page(1)
@@ -70,14 +70,14 @@ def test_help_resources_and_tutorial_lifecycle():
 def test_danish_shell_uses_danish_control_labels_and_dashboard_opens_settings():
     app=QApplication.instance() or QApplication([]); QSettings('Nenolink','TextTools').setValue('ui_locale','da'); shell=AppShell(); shell.ui_language_header.setCurrentIndex(shell.ui_language_header.findData('da'))
     assert shell.header_label.text()=='Grænsefladesprog'; assert shell.context_toggle.text()=='Skjul hjælp'
-    shell.select_page(0); page=shell.pages.currentWidget(); page.open.click(); assert shell.nav.currentRow()==10; shell.close()
+    shell.select_page(0); page=shell.pages.currentWidget(); page.open.click(); assert shell.nav.currentRow()==11; shell.close()
 
 def test_danish_to_bokmaal_and_back_updates_shell_labels():
     app=QApplication.instance() or QApplication([]); QSettings('Nenolink','TextTools').setValue('ui_locale','da'); shell=AppShell()
     shell.ui_language_header.setCurrentIndex(shell.ui_language_header.findData('nb'))
-    assert shell.translator.locale=='nb' and shell.nav.item(8).text()=='Ordlister og regler'
+    assert shell.translator.locale=='nb' and shell.nav.item(9).text()=='Ordlister og regler'
     shell.ui_language_header.setCurrentIndex(shell.ui_language_header.findData('da'))
-    assert shell.translator.locale=='da' and shell.nav.item(8).text()=='Ordlister og regler' and shell.context_toggle.text()=='Skjul hjælp'
+    assert shell.translator.locale=='da' and shell.nav.item(9).text()=='Ordlister og regler' and shell.context_toggle.text()=='Skjul hjælp'
     shell.close()
 
 def test_help_anchor_is_a_fragment_on_bundled_html_file():
@@ -93,7 +93,7 @@ def test_shell_navigation_and_context_are_localized_for_all_supported_locales():
     help_labels={'da':'Skjul hjælp','sv':'Dölj hjälp','nb':'Skjul hjelp','en':'Hide help','de':'Hilfe ausblenden','fr':'Masquer l’aide'}
     for locale in expected:
         shell.ui_language_header.setCurrentIndex(shell.ui_language_header.findData(locale))
-        assert shell.nav.item(8).text()==expected[locale]
+        assert shell.nav.item(9).text()==expected[locale]
         assert shell.context_toggle.text()==help_labels[locale]
         assert shell.header_label.text()
     shell.close()
@@ -147,8 +147,8 @@ def test_module_introductions_have_compact_cards_and_numbered_steps_in_all_local
 def test_context_help_is_module_specific_and_module_windows_are_reused(tmp_path):
     from textmarker.ui.launcher import AppShell
     app=QApplication.instance() or QApplication([]); QSettings('Nenolink','TextTools').setValue('ui_locale','da'); shell=AppShell()
-    shell.select_page(3); assert 'DOCX' in shell.context.text() and 'risik' in shell.context.text().lower()
-    shell.open_module(shell.factories['Translation Risk Scanner']); first=shell.modules['RiskWindow']; first.source.setText(str(tmp_path/'input.docx')); shell.select_page(4); shell.select_page(3); shell.open_module(shell.factories['Translation Risk Scanner']); assert shell.modules['RiskWindow'] is first and first.source.text().endswith('input.docx'); shell.close()
+    shell.select_page(4); assert 'DOCX' in shell.context.text() and 'risik' in shell.context.text().lower()
+    shell.open_module(shell.factories['Translation Risk Scanner']); first=shell.modules['RiskWindow']; first.source.setText(str(tmp_path/'input.docx')); shell.select_page(4); shell.open_module(shell.factories['Translation Risk Scanner']); assert shell.modules['RiskWindow'] is first and first.source.text().endswith('input.docx'); shell.close()
 
 def test_all_localized_manual_sources_and_tutorials_exist():
     from pathlib import Path

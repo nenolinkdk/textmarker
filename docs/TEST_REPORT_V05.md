@@ -20,7 +20,7 @@
 
 ## C. Funktionelle tests
 
-De 12 moduler er dækket af eksisterende modul-, launcher-, guide- og integrationstests. De vigtigste områder er:
+De 13 moduler er dækket af eksisterende modul-, launcher-, guide- og integrationstests. De vigtigste områder er:
 
 1. Dashboard og Help: navigation, modulruter og samlet manual.
 2. Project Workflow: projektprofil, sprogpar, rule packs, scanning og outputreferencer.

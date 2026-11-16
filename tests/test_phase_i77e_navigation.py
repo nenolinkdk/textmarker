@@ -8,7 +8,7 @@ def test_settings_open_module_activates_project_settings_workspace(monkeypatch):
     shell = AppShell()
     shell.show()
     app.processEvents()
-    shell.select_page(10)
+    shell.select_page(11)
     assert shell.settings_stack.currentIndex() == 0
     assert shell.settings_intro.isVisible()
     assert not shell.settings_stack.widget(1).isVisible()

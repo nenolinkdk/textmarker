@@ -33,3 +33,6 @@ Ouvrez Terminologie, cliquez sur **Charger les termes d’exemple**, vérifiez l
 
 Une règle est une expression vérifiable ; un pack de règles regroupe des règles pour une paire de langues ou un objectif. Cliquez sur **Charger les règles d’exemple** pour cinq règles de démonstration sans sélecteur de fichier, ou utilisez **Importer CSV** pour vos propres fichiers. Sélectionnez les règles pour voir leurs détails, activez/désactivez-les et associez les packs à un profil de projet. L’association ne lance pas d’analyse. Les formats Translation Risk, Language Interference, canonical rule-pack et glossary sont différents.
 Un concept porte le sens commun ; un terme est une désignation concrète ; une traduction est le terme dans une autre langue ; un synonyme est un autre terme dans la même langue. Exemple : le concept « salutation » comporte `Hello` en anglais et `Hej` en danois.
+## Contrôle PDF–DOCX
+
+Choisissez Contrôle PDF–DOCX dans la navigation principale. Sélectionnez le PDF original et le DOCX converti, ou cliquez sur Charger la paire d’exemple. L’application signale les textes manquants, ajoutés, modifiés ou répétés avec la page PDF et le paragraphe DOCX. Exportez le rapport en CSV ou HTML.

@@ -35,3 +35,6 @@ Text Marker-farger: TXT kan bruke `uttrykk%farge`, og CSV bruker kolonnen `color
 
 En regel er et kontrollerbart uttrykk; en regelpakke samler regler for et språkpar eller formål. Klikk **Last inn eksempelregler** for fem demonstrasjonsregler uten fildialog, eller bruk **Importer CSV** for egne filer. Velg regler for detaljer, aktiver/deaktiver dem og knytt valgte pakker til en prosjektprofil. Tilknytningen starter ikke skanning. Formatene for Translation Risk, Language Interference, canonical rule-pack og glossary er forskjellige.
 Et konsept samler den felles betydningen; en term er en konkret betegnelse; en oversettelse er termen på et annet språk; et synonym er en alternativ term på samme språk. Eksempel: konseptet «hilsen» har `Hello` på engelsk og `Hej` på dansk.
+## PDF–DOCX-kontroll
+
+Velg PDF–DOCX-kontroll i hovednavigasjonen. Velg original-PDF og konvertert DOCX, eller klikk Last inn eksempelpar. Programmet viser manglende, ekstra, endret og gjentatt tekst med PDF-side og DOCX-avsnitt. Eksporter rapporten som CSV eller HTML.
