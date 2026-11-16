@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil, sys
 from uuid import uuid4
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QBrush
+from PySide6.QtGui import QColor, QBrush, QPalette
 from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox, QSizePolicy, QTableWidget, QTableWidgetItem
 from textmarker.terminology.repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES
 from textmarker.terminology.csv_io import CANONICAL_FIELDS, canonical_format_text, canonical_mapping, MappingProfileStore, export_csv, import_csv, preview_csv, import_bundled_examples
@@ -62,14 +62,14 @@ class TerminologySetDialog(QDialog):
         self.list=QListWidget(); layout.addWidget(self.list); actions=QHBoxLayout(); self.add_file=QPushButton('Tilføj CSV'); self.example=QPushButton('Indlæs eksempelsæt'); self.remove=QPushButton('Fjern'); [actions.addWidget(x) for x in (self.add_file,self.example,self.remove)]; layout.addLayout(actions)
         self.operation=QComboBox(); self.operation.addItem('Foreningsmængde (A ∪ B ∪ C)','union'); self.operation.addItem('Fællesmængde (A ∩ B ∩ C)','intersection'); layout.addWidget(self.operation)
         self.status=QLabel('Vælg én til fem canonical CSV-filer.'); layout.addWidget(self.status); filters=QHBoxLayout(); self.language_filter=QComboBox(); self.language_filter.addItem('Alle sprog',''); self.source_filter=QComboBox(); self.source_filter.addItem('Alle kilder',''); self.conflicts_only=QCheckBox('Kun konflikter'); self.show_all=QPushButton('Vis alle'); [filters.addWidget(x) for x in (self.language_filter,self.source_filter,self.conflicts_only,self.show_all)]; layout.addLayout(filters); self.visible_count=QLabel('0 synlige / 0 i resultat'); layout.addWidget(self.visible_count); self.table=QTableWidget(0,7); self.table.setHorizontalHeaderLabels(['Term','Sprog','Kilder','Antal kilder','Definition','Status','Konflikt']); self.table.setSortingEnabled(True); self.table.setAlternatingRowColors(True); layout.addWidget(self.table); self.compare=QPushButton('Sammenlign glossarer'); self.export=QPushButton('Eksportér resultat'); self.export.setEnabled(False); buttons=QHBoxLayout(); buttons.addWidget(self.compare); buttons.addWidget(self.export); layout.addLayout(buttons)
-        self.add_file.clicked.connect(self.choose); self.example.clicked.connect(self.load_examples); self.remove.clicked.connect(self.remove_file); self.compare.clicked.connect(self.calculate); self.export.clicked.connect(self.save_result); self.language_filter.currentIndexChanged.connect(self.apply_filters); self.source_filter.currentIndexChanged.connect(self.apply_filters); self.conflicts_only.toggled.connect(self.apply_filters); self.show_all.clicked.connect(self.clear_filters); localize_widget_tree(self)
+        self.add_file.clicked.connect(self.choose); self.example.clicked.connect(self.load_examples); self.remove.clicked.connect(self.remove_file); self.compare.clicked.connect(self.calculate); self.export.clicked.connect(self.save_result); self.operation.currentIndexChanged.connect(lambda _: self.calculate() if self.files else None); self.language_filter.currentIndexChanged.connect(self.apply_filters); self.source_filter.currentIndexChanged.connect(self.apply_filters); self.conflicts_only.toggled.connect(self.apply_filters); self.show_all.clicked.connect(self.clear_filters); localize_widget_tree(self)
     def choose(self):
         paths=QFileDialog.getOpenFileNames(self,'Vælg terminologi CSV','','CSV (*.csv)')[0]
         for path in paths:
             if path not in self.files and len(self.files)<5: self.files.append(path)
         self.refresh_files()
     def load_examples(self):
-        root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'examples'; self.files=[str(root/name) for name in ('terminology_set_a.csv','terminology_set_b.csv','terminology_set_c.csv')]; self.refresh_files()
+        root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'examples'; self.files=[str(root/name) for name in ('terminology_set_a.csv','terminology_set_b.csv','terminology_set_c.csv')]; self.operation.setCurrentIndex(0); self.refresh_files(); self.calculate()
     def remove_file(self):
         if self.list.currentRow()>=0: self.files.pop(self.list.currentRow()); self.refresh_files()
     def refresh_files(self):
@@ -77,7 +77,7 @@ class TerminologySetDialog(QDialog):
         for path in self.files:
             try: self.list.addItem(f'{Path(path).name} — {len(preview_csv(path).rows)} poster — gyldig')
             except Exception as exc: self.list.addItem(f'{Path(path).name} — ugyldig: {exc}')
-        self.status.setText(f'{len(self.files)}/5 kilder valgt')
+        self.status.setText(f'{len(self.files)}/5 kilder valgt — resultat afventer beregning' if self.result_data is None else f'{len(self.files)}/5 kilder valgt — resultat nulstillet')
         self.compare.setEnabled(bool(self.files)); self.export.setEnabled(False)
     def calculate(self):
         try:
@@ -97,10 +97,11 @@ class TerminologySetDialog(QDialog):
         self.table.setSortingEnabled(False); self.table.setRowCount(0)
         for row,sources,is_conflict in rows:
             index=self.table.rowCount(); self.table.insertRow(index); values=(row.term,row.language,'; '.join(sorted(set(sources))),str(len(set(sources))),row.definition,row.status,'Ja' if is_conflict else '')
+            dark=self.palette().color(QPalette.ColorRole.Base).lightness()<128
             for column,value in enumerate(values):
                 item=QTableWidgetItem(value); item.setToolTip(value); self.table.setItem(index,column,item)
-                if is_conflict: item.setBackground(QBrush(QColor('#f6d6ad')))
-                elif row.status in ('preferred','admitted'): item.setBackground(QBrush(QColor('#dcefdc')))
+                if is_conflict: item.setBackground(QBrush(QColor('#7a4f21' if dark else '#f6d6ad'))); item.setForeground(QBrush(QColor('#ffffff' if dark else '#202020')))
+                elif row.status in ('preferred','admitted'): item.setBackground(QBrush(QColor('#315b3b' if dark else '#dcefdc'))); item.setForeground(QBrush(QColor('#ffffff' if dark else '#202020')))
             if is_conflict:
                 details=[c for c in self.result_data.conflicts if c['language']==row.language and c['term'].casefold()==row.term.casefold()]
                 explanation='Mulig konflikt. Kontrollér manuelt: '+ ' | '.join(f"{c['type']}: {', '.join(map(str,c['values']))} ({', '.join(c['sources'])})" for c in details)
@@ -134,7 +135,7 @@ class TerminologyWindow(QMainWindow):
     def load_examples(self):
         self.fsm.transition(TerminologyState.LOADING); self.apply_state(); source=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'examples'/'terminology_import.csv'
         try:
-            result=import_bundled_examples(self.repo,source); self.clear_filters(); self.refresh(); self.concepts.setCurrentRow(0) if self.concepts.count() else None; self.fsm.transition(TerminologyState.READY); self.apply_state(); self.count_status.setText(('Eksempeltermerne findes allerede' if result['existing'] else f'Indlæst: {result["added_terms"]} termer fordelt på {result["added_concepts"]} begreber.')+f' ({result["terms"]} termer / {result["concepts"]} begreber)')
+            result=import_bundled_examples(self.repo,source); self.clear_filters(); self.refresh(); self.concepts.setCurrentRow(0) if self.concepts.count() else None; self.fsm.transition(TerminologyState.READY); self.apply_state(); self.count_status.setText((f'{result["terms"]} eksempeltermer findes allerede. Ingen dubletter oprettet.' if result['existing'] else f'Indlæst: {result["added_terms"]} termer fordelt på {result["added_concepts"]} begreber.')+f' ({result["terms"]} termer / {result["concepts"]} begreber)')
         except Exception as exc:
             self.fsm.transition(TerminologyState.ERROR); self.apply_state(); self.refresh(); QMessageBox.critical(self,'Eksempeldata kunne ikke indlæses',str(exc))
     def apply_state(self):
