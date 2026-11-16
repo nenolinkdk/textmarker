@@ -12,6 +12,10 @@ Rapporter kan eksporteres til CSV (UTF-8 med BOM) eller en lokal, HTML-escapet H
 
 Analysemodellen har deterministiske fund-ID’er, konservativ Unicode-/ligaturnormalisering og status `Ny`. Word-kommentarer er ikke implementeret i I.8A.
 
+### Word-kompatibel markering
+
+Markeringer bruger OOXML `w:shd` med `w:fill` i stedet for hex-værdier i `w:highlight`. Word accepterer kun navngivne farver i `w:highlight`; den tidligere brug af hex dér kunne udløse reparationsadvarsel. Manglende PDF-tekst indsættes aldrig som ny brødtekst og vises som manuel kontrol, hvis der ikke findes et sikkert Word-anker.
+
 ## Markeret dokument og sammenligning
 
 Efter en analyse kan **Opret markeret DOCX** gemme en ny kopi med Word-kompatible highlight-farver: rød for mulig udeladelse, orange for ændret, gul for ekstra og lilla for gentaget tekst. Original-DOCX’en overskrives ikke; manglende tekst markeres ikke som om den fandtes i dokumentet.

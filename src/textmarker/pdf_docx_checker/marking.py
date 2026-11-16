@@ -7,9 +7,13 @@ from docx.oxml.ns import qn
 COLORS = {'MISSING_TEXT':'FF6666','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
 
 def _highlight(run, color):
-    props = run._r.get_or_add_rPr(); old = props.find(qn('w:highlight'))
-    if old is not None: props.remove(old)
-    node = OxmlElement('w:highlight'); node.set(qn('w:val'), color); props.append(node)
+    props = run._r.get_or_add_rPr()
+    for tag in ('w:highlight','w:shd'):
+        old = props.find(qn(tag))
+        if old is not None: props.remove(old)
+    # w:highlight accepts only named Word colors.  Use the OOXML shading
+    # element for the six-digit pastel colors used by the UI.
+    node = OxmlElement('w:shd'); node.set(qn('w:val'), 'clear'); node.set(qn('w:color'), 'auto'); node.set(qn('w:fill'), color); props.append(node)
 
 def create_marked_docx(source, destination, findings):
     source, destination = Path(source), Path(destination)
@@ -24,5 +28,7 @@ def create_marked_docx(source, destination, findings):
         hit=False
         for run in paragraph.runs:
             if needle and needle in run.text: _highlight(run,color); hit=True
+        if not hit and finding.category in ('EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
+            _highlight(paragraph.runs[0], color); hit=True
         if hit: marked.append(finding.finding_id)
     doc.save(str(destination)); return marked

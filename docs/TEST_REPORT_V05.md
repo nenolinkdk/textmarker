@@ -79,6 +79,8 @@ De nye deterministiske modeltests og den faktiske eksempelpar-test bestod. Hele 
 
 I.8B tilføjede OOXML-markeringstesten; den kontrollerer, at en ny DOCX har `w:highlight`, at originalen er byte-identisk, og at outputtet er et læsbart ZIP-baseret DOCX.
 
+I.8B2-regression: den tidligere ugyldige hex-værdi i `w:highlight` er erstattet af `w:shd/w:fill`. `document.xml`, relationships og `[Content_Types].xml` parses med lxml; eksempeloutputtet indeholder synlig shading, og original-DOCX’en er byte-identisk. Manuel åbning i Microsoft Word uden reparationsdialog afventer stadig.
+
 ### Begrænsninger
 
 OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 liste-moduler er bevaret; PDF-DOCX-kontrollen har en selvstændig launcherknap, så den ikke åbnes via Indstillinger eller kun via Hjælp.

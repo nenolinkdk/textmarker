@@ -328,3 +328,5 @@ Verifikation: `130 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra c
 Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PDF–DOCX-kontrol er nu modul 4 i hovednavigationen; de 12 eksisterende moduler er bevaret. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.
 
 I.8B tilføjer ny markeret DOCX-outputfil med OOXML-highlight og separat PDF/DOCX-visning. Originalfilerne ændres ikke; Word-kommentarer og automatisk rettelse er fortsat uden for scope.
+
+I.8B2 rettede Word-reparationsfejlen: hex-farver blev flyttet fra ugyldig `w:highlight` til gyldig `w:shd/w:fill`. Outputtet valideres nu strukturelt før levering.
