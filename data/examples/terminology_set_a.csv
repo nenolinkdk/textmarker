@@ -1,0 +1,4 @@
+concept_id,term_id,language,term,definition,subject_field,source_reference,approval_status,client_id,project_id
+SET-A-001,SET-A-T001,en,Hello,Greeting,communication,glossary-a,preferred,,demo
+SET-A-002,SET-A-T002,da,Hej,Greeting,communication,glossary-a,preferred,,demo
+SET-A-003,SET-A-T003,sv,Underhåll,Maintenance,technical,glossary-a,preferred,,demo

@@ -1,0 +1,4 @@
+concept_id,term_id,language,term,definition,subject_field,source_reference,approval_status,client_id,project_id
+SET-B-001,SET-B-T001,en,Hello,Informal greeting,communication,glossary-b,admitted,,demo
+SET-B-002,SET-B-T002,da,Hej,Greeting,communication,glossary-b,preferred,,demo
+SET-B-003,SET-B-T003,nb,Vedlikehold,Maintenance,technical,glossary-b,preferred,,demo

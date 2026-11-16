@@ -14,6 +14,14 @@
 - The selected concept ID is captured before the dialog opens, so filtering or selection changes cannot attach the new term to a different concept. After saving, the new term is selected and visible.
 - Full regression suite after the increment: **142 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
 
+## Phase I.7.8 terminology sets
+
+- Added a separate read-only terminology-set comparison layer for one to five canonical UTF-8 CSV files, including BOM and comma/semicolon input.
+- Added union and intersection operations with normalized language/term keys, preserved source spelling, source counts and conflict reporting for differing definitions or statuses.
+- Added the Terminologisæt workflow and three bundled example glossaries. Example loading is idempotent and never imports into or modifies the permanent terminology database.
+- Result export is a separate traceability CSV; canonical database schema and existing CSV import/export remain unchanged. Invalid files, more than five sources and existing output files are rejected safely.
+- Regression suite after I.7.8 implementation: **146 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
+
 ## Phase B — terminology data model and persistence
 
 - Branch: `feature/text-tools-v0.5`

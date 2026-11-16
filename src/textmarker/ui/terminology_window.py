@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox, QSizePolicy
 from textmarker.terminology.repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES
 from textmarker.terminology.csv_io import CANONICAL_FIELDS, canonical_format_text, canonical_mapping, MappingProfileStore, export_csv, import_csv, preview_csv, import_bundled_examples
+from textmarker.terminology.sets import compare_sets, export_set_result
 from textmarker.terminology.fsm import TerminologyFSM, TerminologyState
 from textmarker.ui.ui_texts import localize_widget_tree, message, current_locale
 
@@ -53,16 +54,53 @@ class CsvMappingDialog(QDialog):
     def delete(self):
         if self.profile.currentText()!='(ingen)' and QMessageBox.question(self,message('confirm'),message('mapping_delete_confirm'))==QMessageBox.StandardButton.Yes: self.profiles.delete(self.profile.currentText()); self.profile.removeItem(self.profile.currentIndex())
 
+class TerminologySetDialog(QDialog):
+    def __init__(self,parent=None):
+        super().__init__(parent); self.setWindowTitle('Terminologisæt'); self.resize(760,500); self.files=[]; self.result_data=None
+        layout=QVBoxLayout(self); layout.addWidget(QLabel('Projekt')); self.project=QLineEdit(); self.project.setPlaceholderText('Valgfrit projektnavn'); layout.addWidget(self.project)
+        self.list=QListWidget(); layout.addWidget(self.list); actions=QHBoxLayout(); self.add_file=QPushButton('Tilføj CSV'); self.example=QPushButton('Indlæs eksempelsæt'); self.remove=QPushButton('Fjern'); [actions.addWidget(x) for x in (self.add_file,self.example,self.remove)]; layout.addLayout(actions)
+        self.operation=QComboBox(); self.operation.addItem('Foreningsmængde (A ∪ B ∪ C)','union'); self.operation.addItem('Fællesmængde (A ∩ B ∩ C)','intersection'); layout.addWidget(self.operation)
+        self.status=QLabel('Vælg én til fem canonical CSV-filer.'); layout.addWidget(self.status); self.compare=QPushButton('Sammenlign glossarer'); self.export=QPushButton('Eksportér resultat'); self.export.setEnabled(False); buttons=QHBoxLayout(); buttons.addWidget(self.compare); buttons.addWidget(self.export); layout.addLayout(buttons)
+        self.add_file.clicked.connect(self.choose); self.example.clicked.connect(self.load_examples); self.remove.clicked.connect(self.remove_file); self.compare.clicked.connect(self.calculate); self.export.clicked.connect(self.save_result); localize_widget_tree(self)
+    def choose(self):
+        paths=QFileDialog.getOpenFileNames(self,'Vælg terminologi CSV','','CSV (*.csv)')[0]
+        for path in paths:
+            if path not in self.files and len(self.files)<5: self.files.append(path)
+        self.refresh_files()
+    def load_examples(self):
+        root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'examples'; self.files=[str(root/name) for name in ('terminology_set_a.csv','terminology_set_b.csv','terminology_set_c.csv')]; self.refresh_files()
+    def remove_file(self):
+        if self.list.currentRow()>=0: self.files.pop(self.list.currentRow()); self.refresh_files()
+    def refresh_files(self):
+        self.list.clear()
+        for path in self.files:
+            try: self.list.addItem(f'{Path(path).name} — {len(preview_csv(path).rows)} poster — gyldig')
+            except Exception as exc: self.list.addItem(f'{Path(path).name} — ugyldig: {exc}')
+        self.status.setText(f'{len(self.files)}/5 kilder valgt')
+        self.compare.setEnabled(bool(self.files)); self.export.setEnabled(False)
+    def calculate(self):
+        try:
+            self.result_data=compare_sets(self.files,self.operation.currentData()); self.export.setEnabled(True); self.status.setText(f'{len(self.result_data.rows)} unikke termer, {len(self.result_data.conflicts)} mulige konflikter. Kilder: '+', '.join(f'{k}: {v}' for k,v in self.result_data.source_counts.items()))
+        except Exception as exc: self.result_data=None; self.export.setEnabled(False); QMessageBox.critical(self,'Terminologisæt kunne ikke beregnes',str(exc))
+    def save_result(self):
+        if not self.result_data: return
+        path=QFileDialog.getSaveFileName(self,'Eksportér sammenligning','','CSV (*.csv)')[0]
+        if path:
+            try: export_set_result(self.result_data,path); QMessageBox.information(self,'Eksport færdig',path)
+            except Exception as exc: QMessageBox.critical(self,'Eksport kunne ikke gennemføres',str(exc))
+
 class TerminologyWindow(QMainWindow):
     def __init__(self, database=None):
         super().__init__(); self.setWindowTitle('Terminology'); self.resize(850,600); self.repo=TerminologyRepository(database or Path.home()/'.nenolink'/'terminology.sqlite'); self.profile_store=MappingProfileStore(Path.home()/'.nenolink'/'mapping_profiles.json'); self.current=None; self.fsm=TerminologyFSM()
         self.project_context=QLineEdit(); self.project_context.setPlaceholderText('Valgfri projektkontekst'); self.search=QLineEdit(); self.search.setPlaceholderText('Søg term eller concept ID'); self.language=QLineEdit(); self.subject=QLineEdit(); self.status_filter=QComboBox(); self.status_filter.addItem('Alle',''); [self.status_filter.addItem(x,x) for x in sorted(TERM_STATUSES)]
         self.concepts=QListWidget(); self.terms=QListWidget(); self.empty_state=QLabel(); self.count_status=QLabel(); self.definition=QPlainTextEdit(); self.definition.setMinimumHeight(80); self.subject_edit=QLineEdit(); self.term=QLineEdit(); self.term_language=QLineEdit('da'); self.term_status=QComboBox(); [self.term_status.addItem(x,x) for x in sorted(TERM_STATUSES)]
         self.add_concept=QPushButton('+ Nyt begreb'); self.add_concept.setSizePolicy(QSizePolicy.Policy.Maximum,QSizePolicy.Policy.Fixed); self.save_concept=QPushButton('Gem begreb'); self.delete_concept=QPushButton('Slet begreb'); self.add_term=QPushButton('+ Tilføj term'); self.add_term.setSizePolicy(QSizePolicy.Policy.Maximum,QSizePolicy.Policy.Fixed); self.remove_term=QPushButton('Fjern term'); self.import_button=QPushButton('Importér CSV'); self.example_button=QPushButton('Indlæs eksempeltermer'); self.export_button=QPushButton('Eksportér CSV'); self.format_button=QPushButton('Vis filformat'); self.format_button.setProperty('help_id','terminology.csv-format')
-        self.show_all=QPushButton('Vis alle'); top=QHBoxLayout(); top.addWidget(self.project_context); top.addWidget(self.search); top.addWidget(self.language); top.addWidget(self.subject); top.addWidget(self.status_filter); top.addWidget(self.show_all)
+        self.show_all=QPushButton('Vis alle'); self.sets_button=QPushButton('Terminologisæt'); top=QHBoxLayout(); top.addWidget(self.project_context); top.addWidget(self.search); top.addWidget(self.language); top.addWidget(self.subject); top.addWidget(self.status_filter); top.addWidget(self.show_all); top.addWidget(self.sets_button)
         left=QVBoxLayout(); left.addWidget(QLabel('<b>Projekt</b> — valgfri kontekst for søgning og genbrug')); left.addLayout(top); left.addWidget(self.count_status); left.addWidget(self.empty_state); left.addWidget(self.concepts,1); left.addWidget(self.add_concept,0)
         right=QFormLayout(); right.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow); right.addRow(QLabel('<b>Begrebsoplysninger</b>')); right.addRow('Definition',self.definition); right.addRow('Subject field',self.subject_edit); right.addRow(QLabel('<b>Termer og oversættelser</b>')); right.addRow('Term',self.term); right.addRow('Sprog',self.term_language); right.addRow('Status',self.term_status); term_actions=QHBoxLayout(); term_actions.addWidget(self.add_term,0); term_actions.addWidget(self.remove_term,0); term_actions.addStretch(1); right.addRow('',term_actions); self.terms.setMinimumHeight(150); self.terms.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Expanding); right.addRow(self.terms); buttons=QHBoxLayout(); [buttons.addWidget(x) for x in (self.save_concept,self.delete_concept)]; right.addRow(QLabel('<b>Begrebshandlinger</b>')); right.addRow(buttons); bottom=QHBoxLayout(); bottom.addWidget(self.import_button); bottom.addWidget(self.example_button); bottom.addWidget(self.export_button); bottom.addWidget(self.format_button); layout=QVBoxLayout(); columns=QHBoxLayout(); l=QWidget(); l.setLayout(left); r=QWidget(); r.setLayout(right); columns.addWidget(l,1); columns.addWidget(r,2); layout.addLayout(columns); layout.addLayout(bottom); root=QWidget(); root.setLayout(layout); self.setCentralWidget(root); localize_widget_tree(self)
-        self.search.textChanged.connect(self.refresh); self.language.textChanged.connect(self.refresh); self.subject.textChanged.connect(self.refresh); self.project_context.textChanged.connect(self.refresh); self.status_filter.currentIndexChanged.connect(self.refresh); self.show_all.clicked.connect(self.clear_filters); self.concepts.currentRowChanged.connect(self.select); self.terms.currentRowChanged.connect(self.select_term); self.add_concept.clicked.connect(self.create); self.save_concept.clicked.connect(self.save); self.delete_concept.clicked.connect(self.delete); self.add_term.clicked.connect(self.add); self.remove_term.clicked.connect(self.remove); self.import_button.clicked.connect(self.import_file); self.example_button.clicked.connect(self.load_examples); self.export_button.clicked.connect(self.export_file); self.format_button.clicked.connect(self.show_format); self.refresh()
+        self.search.textChanged.connect(self.refresh); self.language.textChanged.connect(self.refresh); self.subject.textChanged.connect(self.refresh); self.project_context.textChanged.connect(self.refresh); self.status_filter.currentIndexChanged.connect(self.refresh); self.show_all.clicked.connect(self.clear_filters); self.sets_button.clicked.connect(self.open_sets); self.concepts.currentRowChanged.connect(self.select); self.terms.currentRowChanged.connect(self.select_term); self.add_concept.clicked.connect(self.create); self.save_concept.clicked.connect(self.save); self.delete_concept.clicked.connect(self.delete); self.add_term.clicked.connect(self.add); self.remove_term.clicked.connect(self.remove); self.import_button.clicked.connect(self.import_file); self.example_button.clicked.connect(self.load_examples); self.export_button.clicked.connect(self.export_file); self.format_button.clicked.connect(self.show_format); self.refresh()
+    def open_sets(self):
+        dialog=TerminologySetDialog(self); dialog.exec()
     def save_example(self):
         source=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'examples'/'terminology_import.csv'
         target=QFileDialog.getSaveFileName(self,'Gem eksempel-CSV','terminology_import.csv','CSV (*.csv)')[0]
