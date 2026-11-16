@@ -67,3 +67,16 @@ Regressionerne kontrollerer blandt andet eksisterende import/eksport, canonical 
 | I.7.9D layout/læsbare værdier | Ja | Ja | Ikke fuldt manuelt gennemgået i begge temaer | Afventer manuel godkendelse |
 
 Historiske resultater er markeret som tidligere rapporterede og er ikke genfremsat som nye manuelle tests.
+## I.8A PDF–DOCX Quality Checker (2026-11-16)
+
+### Testgrundlag
+
+Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.
+
+### Resultat
+
+De fire nye deterministiske modeltests bestod: identisk tekst, ændret tekst, gentaget afsnit og normalisering. Windows-smoke-test, manuel GUI-test og EXE-build for I.8A afventer installation af PyMuPDF og et Windows-testkørsel med eksempelfiler.
+
+### Begrænsninger
+
+OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 hovedmoduler er bevaret; PDF-DOCX-kontrollen åbnes fra Hjælpens modulhandling, så navigationstabellen ikke ændres.
