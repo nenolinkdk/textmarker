@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QBrush, QPalette
 from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QDialog, QCheckBox
@@ -11,7 +12,7 @@ class ComparisonWindow(QDialog):
         super().__init__(parent); self.setWindowTitle('Filsammenligning'); self.resize(1050,650); self.file_a=file_a; self.file_b=file_b; self.summary=None
         layout=QVBoxLayout(self); self.kind=QComboBox(); self.kind.addItem('Terminologi','terminology'); self.kind.addItem('Regler','rules'); self.kind.addItem('Ordliste','wordlist'); layout.addWidget(self.kind)
         row=QHBoxLayout(); self.a_label=QLabel('Fil A: ikke valgt'); self.b_label=QLabel('Fil B: ikke valgt'); self.choose_a=QPushButton('Vælg fil A'); self.choose_b=QPushButton('Vælg fil B'); self.examples=QPushButton('Indlæs eksempelpar'); self.compare=QPushButton('Sammenlign filer'); [row.addWidget(x) for x in (self.a_label,self.choose_a,self.b_label,self.choose_b,self.examples,self.compare)]; layout.addLayout(row)
-        self.status_filter=QComboBox(); self.status_filter.addItems(['Alle','ADDED','REMOVED','MODIFIED','UNCHANGED','AMBIGUOUS']); self.search=QLineEdit(); self.search.setPlaceholderText('Søg i post eller identitet'); self.visible=QLabel('0 synlige / 0 i resultat'); filters=QHBoxLayout(); [filters.addWidget(x) for x in (self.status_filter,self.search,self.visible)]; layout.addLayout(filters)
+        self.status_filter=QComboBox(); self.status_filter.addItems(['Alle','ADDED','REMOVED','MODIFIED','UNCHANGED','AMBIGUOUS']); self.search=QLineEdit(); self.search.setPlaceholderText('Søg i post eller identitet'); self.visible=QLabel('0 synlige / 0 i resultat'); self.summary_label=QLabel('Filer valgt — sammenligning afventer'); filters=QHBoxLayout(); [filters.addWidget(x) for x in (self.status_filter,self.search,self.visible)]; layout.addWidget(self.summary_label); layout.addLayout(filters)
         self.table=QTableWidget(0,6); self.table.setHorizontalHeaderLabels(['Status','Post','Fil A','Fil B','Ændrede felter','Bemærkning']); self.table.setSortingEnabled(True); layout.addWidget(self.table)
         bottom=QHBoxLayout(); self.csv=QPushButton('Eksportér CSV-rapport'); self.html=QPushButton('Eksportér HTML-rapport'); self.close_button=QPushButton('Luk'); [bottom.addWidget(x) for x in (self.csv,self.html,self.close_button)]; layout.addLayout(bottom); self.csv.setEnabled(False); self.html.setEnabled(False)
         self.choose_a.clicked.connect(lambda: self.choose('a')); self.choose_b.clicked.connect(lambda: self.choose('b')); self.examples.clicked.connect(self.load_examples); self.compare.clicked.connect(self.calculate); self.status_filter.currentTextChanged.connect(self.refresh_table); self.search.textChanged.connect(self.refresh_table); self.csv.clicked.connect(self.save_csv); self.html.clicked.connect(self.save_html); self.close_button.clicked.connect(self.accept)
@@ -24,12 +25,12 @@ class ComparisonWindow(QDialog):
         path=QFileDialog.getOpenFileName(self,'Vælg CSV','','CSV (*.csv)')[0]
         if path: self.set_file(side,path)
     def load_examples(self):
-        root=Path(__file__).resolve().parents[3]/'data'/'comparison_examples'; names={'terminology':('terminology_a.csv','terminology_b.csv'),'rules':('rules_a.csv','rules_b.csv'),'wordlist':('wordlist_a.csv','wordlist_b.csv')}[self.kind.currentData()]; self.set_file('a',root/names[0]); self.set_file('b',root/names[1]); self.calculate()
-    def invalidate(self): self.summary=None; self.csv.setEnabled(False); self.html.setEnabled(False); self.visible.setText('0 synlige / 0 i resultat')
+        root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'comparison_examples'; names={'terminology':('terminology_a.csv','terminology_b.csv'),'rules':('rules_a.csv','rules_b.csv'),'wordlist':('wordlist_a.csv','wordlist_b.csv')}[self.kind.currentData()]; self.set_file('a',root/names[0]); self.set_file('b',root/names[1]); self.calculate()
+    def invalidate(self): self.summary=None; self.csv.setEnabled(False); self.html.setEnabled(False); self.visible.setText('0 synlige / 0 i resultat'); self.summary_label.setText('Filer valgt — sammenligning afventer')
     def calculate(self):
         if not self.file_a or not self.file_b: return
-        try: self.summary=compare_csv_files(self.file_a,self.file_b,self.kind.currentData()); self.csv.setEnabled(True); self.html.setEnabled(True); self.refresh_table()
-        except Exception as exc: self.invalidate(); self.status_filter.setToolTip(str(exc))
+        try: self.summary=compare_csv_files(self.file_a,self.file_b,self.kind.currentData()); self.csv.setEnabled(True); self.html.setEnabled(True); self.summary_label.setText(f'Filer valideret og sammenligning gennemført — tilføjet {self.summary.added}, fjernet {self.summary.removed}, ændret {self.summary.modified}, uændret {self.summary.unchanged}, kræver kontrol {self.summary.ambiguous}'); self.refresh_table()
+        except Exception as exc: self.invalidate(); self.summary_label.setText(f'Fejl under indlæsning eller sammenligning: {exc}'); self.status_filter.setToolTip(str(exc))
     def refresh_table(self):
         if not self.summary: return
         wanted=self.status_filter.currentText(); query=self.search.text().casefold(); rows=[]

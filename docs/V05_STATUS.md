@@ -43,6 +43,12 @@
 - Filsammenligning now exposes **Indlæs eksempelpar**. Selecting Terminology, Regler or Ordliste loads the matching pair from `data/comparison_examples/` without a file dialog and calculates the result immediately.
 - The two filenames, row counts, colored result table and CSV/HTML export remain available. The example files are bundled as data and are never imported into the permanent terminology database.
 
+## I.7.9C navigation and example loading
+
+- Filsammenligning is now available from the relevant Word Index and Glossaries & Rules module introductions while preserving the selected navigation row; Terminology retains its in-module action.
+- Example-pair loading uses the packaged-resource root (`sys._MEIPASS` when frozen), validates all three file types, calculates immediately, reports counts/status and enables export only after success.
+- Navigation, automatic example loading and result-table population are covered by GUI regression tests. Full suite: **156 passed, 0 failed**, with one PytestCacheWarning.
+
 ## Documentation and test-report policy
 
 - The single generated six-language HTML manual remains the user-facing documentation source for all 12 modules, including Terminologisæt and Filsammenligning.

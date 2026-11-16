@@ -13,10 +13,10 @@
 
 ## B. Testoversigt
 
-- Automatiserede tests: **154 bestået, 0 fejlet, 0 oversprunget**.
+- Automatiserede tests: **156 bestået, 0 fejlet, 0 oversprunget**.
 - Kendt advarsel: én `PytestCacheWarning` på grund af manglende adgang til `.pytest_cache`; den påvirker ikke testresultaterne.
 - Windows smoke-test: bestået med exit code 0; output var `QtCore OK; QtWidgets OK; main window OK`.
-- Manuel GUI-brugeraccept: I.7.9B blev manuelt gennemgået tidligere; den automatiske rapportering her dokumenterer ikke en ny fuld seks-sprogs click-through efter seneste dokumentationsændring.
+- Manuel GUI-brugeraccept: I.7.9B blev manuelt gennemgået tidligere; I.7.9C har automatiseret navigation og klik på eksempelpar, men en ny fuld seks-sprogs click-through er ikke dokumenteret her.
 
 ## C. Funktionelle tests
 
@@ -63,5 +63,6 @@ Regressionerne kontrollerer blandt andet eksisterende import/eksport, canonical 
 | I.7.8 Terminologisæt | Ja | Ja | Ja, tidligere rapporteret | Godkendt tidligere |
 | I.7.9A sammenligningsmotor | Ja | Ja | Ikke relevant som GUI-fase | Automatiseret godkendt |
 | I.7.9B GUI/rapporter | Ja | Ja | Delvist tidligere rapporteret; ny fuld click-through afventer | Afventer endelig manuel godkendelse |
+| I.7.9C navigation/eksempelpar | Ja | Ja | Ikke fuldt manuelt gennemgået | Afventer manuel godkendelse |
 
 Historiske resultater er markeret som tidligere rapporterede og er ikke genfremsat som nye manuelle tests.
