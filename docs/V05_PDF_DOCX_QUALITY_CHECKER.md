@@ -11,3 +11,9 @@ Rapporter kan eksporteres til CSV (UTF-8 med BOM) eller en lokal, HTML-escapet H
 ## Testgrundlag
 
 Analysemodellen har deterministiske fund-ID’er, konservativ Unicode-/ligaturnormalisering og status `Ny`. Word-kommentarer er ikke implementeret i I.8A.
+
+## Markeret dokument og sammenligning
+
+Efter en analyse kan **Opret markeret DOCX** gemme en ny kopi med Word-kompatible highlight-farver: rød for mulig udeladelse, orange for ændret, gul for ekstra og lilla for gentaget tekst. Original-DOCX’en overskrives ikke; manglende tekst markeres ikke som om den fandtes i dokumentet.
+
+**Sammenlign dokumenter** åbner et separat vindue med en faktisk PDF-side i venstre panel og en tydeligt tekstbaseret DOCX-visning i højre panel. PDF-side, DOCX-afsnit, zoom og funduddrag vises separat, fordi Word-layout og PDF-sider ikke nødvendigvis svarer én-til-én. Usikre placeringer skal kontrolleres manuelt.

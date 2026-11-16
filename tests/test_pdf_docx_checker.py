@@ -3,6 +3,9 @@ from textmarker.pdf_docx_checker.analyzer import analyze_documents
 from textmarker.pdf_docx_checker.text import normalize
 from pathlib import Path
 from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
+from textmarker.pdf_docx_checker.marking import create_marked_docx
+from docx import Document
+from zipfile import ZipFile
 
 def snap(name, values, page=False):
     return DocumentSnapshot(name, tuple(Segment(i,v,i+1) for i,v in enumerate(values)), len(values) if page else 0, len(values))
@@ -30,3 +33,10 @@ def test_bundled_example_pair_matches_manifest_categories():
     assert pdf.page_count == 3 and docx.paragraph_count == 7
     assert {item.category for item in findings} == {'MISSING_TEXT','EXTRA_TEXT','CHANGED_TEXT','REPEATED_TEXT'}
     assert {item.pdf_page for item in findings if item.pdf_page} >= {1,2}
+
+def test_marked_docx_is_new_valid_ooxml_and_preserves_source(tmp_path):
+    root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; source=root/'pdf_docx_example_converted.docx'; target=tmp_path/'marked.docx'
+    original=source.read_bytes(); docx=extract_docx(source); findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),docx)
+    marked=create_marked_docx(source,target,findings)
+    assert target.exists() and source.read_bytes()==original and isinstance(marked,list)
+    with ZipFile(target) as archive: assert 'word/document.xml' in archive.namelist() and b'w:highlight' in archive.read('word/document.xml')

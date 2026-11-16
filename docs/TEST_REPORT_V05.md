@@ -75,7 +75,9 @@ Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden
 
 ### Resultat
 
-De fire nye deterministiske modeltests og den faktiske eksempelpar-test bestod. Hele suiten bestod med 163 tests og én kendt pytest-cache-advarsel. Windows-processmoke-test bestod i 8 sekunder, og GUI-testen med **Indlæs eksempelpar** gav 4 fund.
+De nye deterministiske modeltests og den faktiske eksempelpar-test bestod. Hele suiten bestod med 164 tests og to kendte pytest-advarsler. Windows-processmoke-test bestod i 8 sekunder, og GUI-testen med **Indlæs eksempelpar** gav 4 fund.
+
+I.8B tilføjede OOXML-markeringstesten; den kontrollerer, at en ny DOCX har `w:highlight`, at originalen er byte-identisk, og at outputtet er et læsbart ZIP-baseret DOCX.
 
 ### Begrænsninger
 
