@@ -1,0 +1,5 @@
+rule_pack_id,rule_pack_version,rule_id,source_language,target_language,expression,category,severity,explanation,suggested_review,enabled
+pack,1,R1,nb,da,aktuell,ORANGE,medium,Check updated term,Review,true
+pack,1,R2,nb,da,eventuell,YELLOW,medium,Check context,Review,true
+pack,1,R5,nb,da,ny,RED,high,New rule,Review,true
+pack,1,R4,nb,da,vedlikehold,RED,high,Check term,Review,true

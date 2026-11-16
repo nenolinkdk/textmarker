@@ -1,0 +1,5 @@
+expression,category,color,enabled,language,frequency
+hello,general,yellow,true,en,12
+term,work,green,true,en,5
+æble,food,blue,true,da,3
+ny,work,cyan,true,sv,1

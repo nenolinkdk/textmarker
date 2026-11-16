@@ -22,6 +22,14 @@
 - Result export is a separate traceability CSV; canonical database schema and existing CSV import/export remain unchanged. Invalid files, more than five sources and existing output files are rejected safely.
 - Regression suite after I.7.8 implementation: **146 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
 
+## Phase I.7.9A comparison engine
+
+- Added a GUI-independent local CSV comparison engine for terminology, existing rule-pack schemas and expression/frequency word lists.
+- Results use ADDED, REMOVED, MODIFIED and UNCHANGED with deterministic normalized keys, original row values, changed fields and structured duplicate/ambiguity warnings.
+- Added reusable comparison fixtures for terminology, rules and word lists, including additions, removals, modifications, unchanged rows, Unicode and ambiguous terminology keys.
+- No GUI, HTML report, database write or canonical schema change is included in this phase; those remain scoped for I.7.9B.
+- Full regression suite: **152 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
+
 ## Phase B — terminology data model and persistence
 
 - Branch: `feature/text-tools-v0.5`

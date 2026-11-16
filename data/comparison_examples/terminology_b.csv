@@ -1,0 +1,5 @@
+concept_id,term_id,language,term,definition,subject_field,source_reference,approval_status,client_id,project_id
+C9,T9,en,Hello,Informal greeting,communication,a,preferred,,p
+C8,T8,da,Hej,Greeting,communication,a,preferred,,p
+C7,T7,da,Farve,Colour,design,a,admitted,,p
+C6,T6,nb,Vedlikehold,Maintenance,technical,a,preferred,,p

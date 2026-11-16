@@ -1,0 +1,5 @@
+concept_id,term_id,language,term,definition,subject_field,source_reference,approval_status,client_id,project_id
+C1,T1,en,Hello,Greeting,communication,a,preferred,,p
+C2,T2,da,Hej,Greeting,communication,a,preferred,,p
+C3,T3,da,Farve,Colour,design,a,admitted,,p
+C4,T4,sv,Underhåll,Maintenance,technical,a,preferred,,p
