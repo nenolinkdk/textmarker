@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
-from PySide6.QtCore import QObject, QThread, Signal, Slot
+from PySide6.QtCore import QObject, QThread, Signal, Slot, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QProgressBar, QTableWidget, QTableWidgetItem, QPlainTextEdit, QMessageBox
 from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
 from textmarker.pdf_docx_checker.analyzer import analyze_documents
@@ -21,11 +22,11 @@ class PdfDocxQualityWindow(QDialog):
     def __init__(self,parent=None):
         super().__init__(parent); self.setWindowTitle('PDF–DOCX Quality Checker'); self.resize(1100,700); self.pdf_path=None; self.docx_path=None; self.findings=[]
         root=QVBoxLayout(self); self.pdf_label=QLabel('Original PDF: ikke valgt'); self.docx_label=QLabel('Konverteret DOCX: ikke valgt');
-        row=QHBoxLayout(); self.pdf_btn=QPushButton('Vælg PDF'); self.docx_btn=QPushButton('Vælg DOCX'); self.examples_btn=QPushButton('Indlæs eksempelpar'); self.start_btn=QPushButton('Start kontrol'); self.cancel_btn=QPushButton('Annullér'); self.mark_btn=QPushButton('Opret markeret DOCX'); self.compare_btn=QPushButton('Sammenlign dokumenter'); self.csv_btn=QPushButton('Eksportér CSV'); self.html_btn=QPushButton('Eksportér HTML'); self.close_btn=QPushButton('Luk')
-        for w in (self.pdf_btn,self.docx_btn,self.examples_btn,self.start_btn,self.cancel_btn,self.mark_btn,self.compare_btn,self.csv_btn,self.html_btn,self.close_btn): row.addWidget(w)
+        row=QHBoxLayout(); self.pdf_btn=QPushButton('Vælg PDF'); self.docx_btn=QPushButton('Vælg DOCX'); self.examples_btn=QPushButton('Indlæs eksempelpar'); self.start_btn=QPushButton('Start kontrol'); self.cancel_btn=QPushButton('Annullér'); self.mark_btn=QPushButton('Opret markeret DOCX'); self.open_pdf_btn=QPushButton('Åbn original PDF'); self.open_docx_btn=QPushButton('Åbn markeret DOCX i Word'); self.open_both_btn=QPushButton('Åbn begge side om side'); self.compare_btn=QPushButton('Sammenlign dokumenter'); self.csv_btn=QPushButton('Eksportér CSV'); self.html_btn=QPushButton('Eksportér HTML'); self.close_btn=QPushButton('Luk')
+        for w in (self.pdf_btn,self.docx_btn,self.examples_btn,self.start_btn,self.cancel_btn,self.mark_btn,self.open_pdf_btn,self.open_docx_btn,self.open_both_btn,self.compare_btn,self.csv_btn,self.html_btn,self.close_btn): row.addWidget(w)
         root.addWidget(self.pdf_label); root.addWidget(self.docx_label); root.addLayout(row); self.status=QLabel('Vælg PDF og DOCX for at starte.'); self.progress=QProgressBar(); root.addWidget(self.status); root.addWidget(self.progress)
-        self.table=QTableWidget(0,5); self.table.setHorizontalHeaderLabels(['PDF-side','DOCX-afsnit','Fejltype','Uddrag','Sikkerhed']); self.table.itemSelectionChanged.connect(self.show_detail); root.addWidget(self.table); self.detail=QPlainTextEdit(); self.detail.setReadOnly(True); root.addWidget(self.detail)
-        self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.examples_btn.clicked.connect(self.load_examples); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.reject); self.mark_btn.clicked.connect(self.mark_docx); self.compare_btn.clicked.connect(self.compare_documents); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False); self.mark_btn.setEnabled(False); self.compare_btn.setEnabled(False)
+        self.table=QTableWidget(0,6); self.table.setHorizontalHeaderLabels(['PDF-side','DOCX-afsnit','Fejltype','Uddrag','Sikkerhed','Word-markering']); self.table.itemSelectionChanged.connect(self.show_detail); root.addWidget(self.table); self.detail=QPlainTextEdit(); self.detail.setReadOnly(True); root.addWidget(self.detail)
+        self.marked_path=None; self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.examples_btn.clicked.connect(self.load_examples); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.reject); self.mark_btn.clicked.connect(self.mark_docx); self.open_pdf_btn.clicked.connect(self.open_pdf); self.open_docx_btn.clicked.connect(self.open_docx); self.open_both_btn.clicked.connect(self.open_both); self.compare_btn.clicked.connect(self.compare_documents); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False); self.mark_btn.setEnabled(False); self.open_pdf_btn.setEnabled(False); self.open_docx_btn.setEnabled(False); self.open_both_btn.setEnabled(False); self.compare_btn.setEnabled(False)
     def load_examples(self):
         root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'pdf_docx_examples'
         pdf=root/'pdf_docx_example_original.pdf'; docx=root/'pdf_docx_example_converted.docx'
@@ -41,16 +42,26 @@ class PdfDocxQualityWindow(QDialog):
         if not self.pdf_path or not self.docx_path: QMessageBox.warning(self,'Mangler filer','Vælg både en PDF og en DOCX.'); return
         self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Kontrol kører…'); self.progress.setValue(10); self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(self.progress.setValue); self.worker.done.connect(self.analysis_finished); self.worker.failed.connect(self.failed); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
     def analysis_finished(self,pdf,docx,findings):
-        self.findings=findings; self.pdf_label.setText(f'Original PDF: {pdf.name} ({pdf.page_count} sider)'); self.docx_label.setText(f'Konverteret DOCX: {docx.name} ({docx.paragraph_count} afsnit)'); self.progress.setValue(100); self.status.setText(f'Kontrol gennemført: {len(findings)} fund.'); self.table.setRowCount(0)
+        self.findings=findings; self.pdf_label.setText(f'Original PDF: {pdf.name} ({pdf.page_count} sider)'); self.docx_label.setText(f'Konverteret DOCX: {docx.name} ({docx.paragraph_count} afsnit)'); self.progress.setValue(100); self.status.setText(f'Kontrol gennemført: {len(findings)} fund · markeringer oprettes først efter valg af outputfil.'); self.table.setRowCount(0)
         for f in findings:
-            r=self.table.rowCount(); self.table.insertRow(r); vals=[f.pdf_page or '',f.docx_paragraph or '',f.category,(f.pdf_excerpt or f.docx_excerpt)[:240],f.confidence]
+            r=self.table.rowCount(); self.table.insertRow(r); labels={'MISSING_TEXT':'Manglende tekst','EXTRA_TEXT':'Ekstra tekst','CHANGED_TEXT':'Ændret tekst','REPEATED_TEXT':'Gentaget tekst'}; mark='Kræver manuel kontrol' if f.category=='MISSING_TEXT' or not f.docx_paragraph else 'Ikke oprettet endnu'; vals=[f.pdf_page or '',f.docx_paragraph or '',labels.get(f.category,f.category),(f.pdf_excerpt or f.docx_excerpt)[:240],f.confidence,mark]
             for c,v in enumerate(vals): self.table.setItem(r,c,QTableWidgetItem(str(v)))
-        self.start_btn.setEnabled(True); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(True); self.html_btn.setEnabled(True); self.mark_btn.setEnabled(True); self.compare_btn.setEnabled(True)
+        self.start_btn.setEnabled(True); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(True); self.html_btn.setEnabled(True); self.mark_btn.setEnabled(True); self.open_pdf_btn.setEnabled(True); self.compare_btn.setEnabled(True)
     def mark_docx(self):
         if not self.docx_path: return
         target,_=QFileDialog.getSaveFileName(self,'Gem markeret DOCX','','DOCX (*.docx)')
         if target:
-            marked=create_marked_docx(self.docx_path,target,self.findings); self.status.setText(f'Markeret DOCX gemt: {len(marked)} fund markeret.')
+            marked=create_marked_docx(self.docx_path,target,self.findings); self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); self.status.setText(f'Markeret DOCX gemt: {len(marked)} fund markeret, {len(self.findings)-len(marked)} uden sikker Word-placering.');
+            for row in range(self.table.rowCount()): self.table.item(row,5).setText('Markeret' if self.findings[row].finding_id in marked else ('Kræver manuel kontrol' if self.findings[row].category=='MISSING_TEXT' else 'Kommentar/anker'))
+    def open_pdf(self):
+        if not self.pdf_path or not Path(self.pdf_path).exists(): QMessageBox.warning(self,'PDF mangler','Original-PDF-filen findes ikke længere.'); return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(self.pdf_path).resolve())))
+    def open_docx(self):
+        if not self.marked_path or not Path(self.marked_path).exists(): QMessageBox.information(self,'Markeret DOCX','Opret først en markeret DOCX.'); return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(self.marked_path).resolve())))
+    def open_both(self):
+        if not self.marked_path or not Path(self.marked_path).exists(): self.mark_docx();
+        if self.marked_path and Path(self.marked_path).exists(): self.open_pdf(); self.open_docx(); self.status.setText('Begge dokumenter er åbnet. Brug Windows Snap til side-om-side placering.')
     def compare_documents(self):
         if self.pdf_path and self.docx_path and self.findings: PdfDocxCompareWindow(self.pdf_path,self.docx_path,self.findings,self).exec()
     def failed(self,message): self.status.setText('Fejl under kontrol: '+message); self.start_btn.setEnabled(True); self.cancel_btn.setEnabled(False); QMessageBox.critical(self,'PDF–DOCX-kontrol',message)
