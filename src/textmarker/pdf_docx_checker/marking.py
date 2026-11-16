@@ -4,7 +4,7 @@ from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
-COLORS = {'MISSING_TEXT':'FF6666','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
+COLORS = {'MISSING_TEXT':'FF99CC','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
 
 def _highlight(run, color):
     props = run._r.get_or_add_rPr()
@@ -22,13 +22,13 @@ def create_marked_docx(source, destination, findings):
     for finding in findings:
         para = finding.docx_paragraph
         if not para or not (1 <= para <= len(doc.paragraphs)): continue
-        if finding.category in ('MISSING_TEXT',) and not finding.docx_excerpt: continue
+        if finding.category == 'MISSING_TEXT' and not finding.docx_paragraph: continue
         paragraph=doc.paragraphs[para-1]; needle=finding.docx_excerpt.strip()
         color=COLORS.get(finding.category, COLORS['UNCERTAIN'])
         hit=False
         for run in paragraph.runs:
             if needle and needle in run.text and id(run) not in used_runs: _highlight(run,color); used_runs.add(id(run)); hit=True
-        if not hit and finding.category in ('EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
+        if not hit and finding.category in ('MISSING_TEXT','EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
             run=paragraph.runs[0]
             if id(run) not in used_runs: _highlight(run, color); used_runs.add(id(run)); hit=True
         if hit: marked.append(finding.finding_id)

@@ -44,7 +44,7 @@ class PdfDocxQualityWindow(QDialog):
     def analysis_finished(self,pdf,docx,findings):
         self.findings=findings; self.pdf_label.setText(f'Original PDF: {pdf.name} ({pdf.page_count} sider)'); self.docx_label.setText(f'Konverteret DOCX: {docx.name} ({docx.paragraph_count} afsnit)'); self.progress.setValue(100); self.status.setText(f'Kontrol gennemført: {len(findings)} fund · markeringer oprettes først efter valg af outputfil.'); self.table.setRowCount(0)
         for f in findings:
-            r=self.table.rowCount(); self.table.insertRow(r); labels={'MISSING_TEXT':'Manglende tekst','EXTRA_TEXT':'Ekstra tekst','CHANGED_TEXT':'Ændret tekst','REPEATED_TEXT':'Gentaget tekst'}; mark='Kræver manuel kontrol' if f.category=='MISSING_TEXT' or not f.docx_paragraph else 'Ikke oprettet endnu'; vals=[f.pdf_page or '',f.docx_paragraph or '',labels.get(f.category,f.category),(f.pdf_excerpt or f.docx_excerpt)[:240],f.confidence,mark]
+            r=self.table.rowCount(); self.table.insertRow(r); labels={'MISSING_TEXT':'Manglende tekst','EXTRA_TEXT':'Ekstra tekst','CHANGED_TEXT':'Ændret tekst','REPEATED_TEXT':'Gentaget tekst'}; mark='Kræver manuel kontrol' if not f.docx_paragraph else 'Ikke oprettet endnu'; vals=[f.pdf_page or '',f.docx_paragraph or '',labels.get(f.category,f.category),(f.pdf_excerpt or f.docx_excerpt)[:240],f.confidence,mark]
             for c,v in enumerate(vals): self.table.setItem(r,c,QTableWidgetItem(str(v)))
         self.start_btn.setEnabled(True); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(True); self.html_btn.setEnabled(True); self.mark_btn.setEnabled(True); self.open_pdf_btn.setEnabled(True); self.compare_btn.setEnabled(True)
     def mark_docx(self):
@@ -52,7 +52,7 @@ class PdfDocxQualityWindow(QDialog):
         target,_=QFileDialog.getSaveFileName(self,'Gem markeret DOCX','','DOCX (*.docx)')
         if target:
             marked=create_marked_docx(self.docx_path,target,self.findings); self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); self.status.setText(f'Markeret DOCX gemt: {len(marked)} fund markeret, {len(self.findings)-len(marked)} uden sikker Word-placering.');
-            for row in range(self.table.rowCount()): self.table.item(row,5).setText('Markeret' if self.findings[row].finding_id in marked else ('Kræver manuel kontrol' if self.findings[row].category=='MISSING_TEXT' else 'Kommentar/anker'))
+            for row in range(self.table.rowCount()): self.table.item(row,5).setText('Pink anker uden kommentar' if self.findings[row].category=='MISSING_TEXT' and self.findings[row].finding_id in marked else ('Markeret' if self.findings[row].finding_id in marked else 'Kræver manuel kontrol'))
     def open_pdf(self):
         if not self.pdf_path or not Path(self.pdf_path).exists(): QMessageBox.warning(self,'PDF mangler','Original-PDF-filen findes ikke længere.'); return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(self.pdf_path).resolve())))

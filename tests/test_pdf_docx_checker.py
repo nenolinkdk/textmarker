@@ -39,4 +39,5 @@ def test_marked_docx_is_new_valid_ooxml_and_preserves_source(tmp_path):
     original=source.read_bytes(); docx=extract_docx(source); findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),docx)
     marked=create_marked_docx(source,target,findings)
     assert target.exists() and source.read_bytes()==original and isinstance(marked,list)
-    with ZipFile(target) as archive: assert 'word/document.xml' in archive.namelist() and b'<w:shd' in archive.read('word/document.xml')
+    with ZipFile(target) as archive:
+        xml=archive.read('word/document.xml'); assert 'word/document.xml' in archive.namelist() and b'<w:shd' in xml and b'FF99CC' in xml

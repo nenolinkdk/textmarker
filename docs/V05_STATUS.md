@@ -330,3 +330,5 @@ Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempe
 I.8B tilføjer ny markeret DOCX-outputfil med OOXML-highlight og separat PDF/DOCX-visning. Originalfilerne ændres ikke; Word-kommentarer og automatisk rettelse er fortsat uden for scope.
 
 I.8B2 rettede Word-reparationsfejlen: hex-farver blev flyttet fra ugyldig `w:highlight` til gyldig `w:shd/w:fill`. Outputtet valideres nu strukturelt før levering.
+
+I.8B3 markerer sikre `MISSING_TEXT`-fund med pink kontrolanker på det tilknyttede efterfølgende DOCX-afsnit. Manglende tekst indsættes ikke, og kommentarer er bevidst ikke delvist implementeret.

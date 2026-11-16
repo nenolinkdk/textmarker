@@ -81,6 +81,8 @@ I.8B tilføjede OOXML-markeringstesten; den kontrollerer, at en ny DOCX har `w:h
 
 I.8B2-regression: den tidligere ugyldige hex-værdi i `w:highlight` er erstattet af `w:shd/w:fill`. `document.xml`, relationships og `[Content_Types].xml` parses med lxml; eksempeloutputtet indeholder synlig shading, og original-DOCX’en er byte-identisk. Manuel åbning i Microsoft Word uden reparationsdialog afventer stadig.
 
+I.8B3: eksempelparrets manglende tekst får pink kontrolanker på DOCX-afsnit 3, mens teksten ikke indsættes. Status er “Pink anker uden kommentar”; Word-kommentarer er ikke genereret, fordi de ikke er valideret sikkert.
+
 ### Begrænsninger
 
 OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 liste-moduler er bevaret; PDF-DOCX-kontrollen har en selvstændig launcherknap, så den ikke åbnes via Indstillinger eller kun via Hjælp.
