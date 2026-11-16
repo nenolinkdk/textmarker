@@ -30,6 +30,14 @@
 - No GUI, HTML report, database write or canonical schema change is included in this phase; those remain scoped for I.7.9B.
 - Full regression suite: **152 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
 
+## Phase I.7.9B comparison GUI and reports
+
+- Added the standalone Filsammenligning window, accessible from Terminologi, with file type selection, example-pair loading, reference/new-file direction, validation status, status/search filters and complete-result export.
+- Added sortable, contrast-aware status presentation and separate CSV/HTML reports. HTML values are escaped and exports ignore active GUI filters.
+- Added Terminologisæt integration for comparing exactly two selected sources without changing the existing set result or permanent terminology database.
+- Added regression coverage for report escaping, UTF-8 BOM, filters, examples, and full-result export. GUI and report localization remains aligned with the existing six-locale catalog.
+- Full regression suite: **153 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
+
 ## Phase B — terminology data model and persistence
 
 - Branch: `feature/text-tools-v0.5`
