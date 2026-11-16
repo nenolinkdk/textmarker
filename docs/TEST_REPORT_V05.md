@@ -75,8 +75,8 @@ Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden
 
 ### Resultat
 
-De fire nye deterministiske modeltests bestod: identisk tekst, ændret tekst, gentaget afsnit og normalisering. Windows-smoke-test, manuel GUI-test og EXE-build for I.8A afventer installation af PyMuPDF og et Windows-testkørsel med eksempelfiler.
+De fire nye deterministiske modeltests og den faktiske eksempelpar-test bestod. Hele suiten bestod med 163 tests og én kendt pytest-cache-advarsel. Windows-processmoke-test bestod i 8 sekunder, og GUI-testen med **Indlæs eksempelpar** gav 4 fund.
 
 ### Begrænsninger
 
-OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 hovedmoduler er bevaret; PDF-DOCX-kontrollen åbnes fra Hjælpens modulhandling, så navigationstabellen ikke ændres.
+OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 liste-moduler er bevaret; PDF-DOCX-kontrollen har en selvstændig launcherknap, så den ikke åbnes via Indstillinger eller kun via Hjælp.

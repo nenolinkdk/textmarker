@@ -1,0 +1,25 @@
+{
+  "expected": [
+    {
+      "category": "CHANGED_TEXT",
+      "pdf_page": 2,
+      "pdf_excerpt": "Vi må af sted nu",
+      "docx_excerpt": "Vi må af sted straks"
+    },
+    {
+      "category": "REPEATED_TEXT",
+      "pdf_page": 3,
+      "pdf_excerpt": "Toget forsvandt i tågen."
+    },
+    {
+      "category": "EXTRA_TEXT",
+      "pdf_page": null,
+      "docx_excerpt": "Ekstra afsnit fra konverteringen."
+    },
+    {
+      "category": "MISSING_TEXT",
+      "pdf_page": 1,
+      "pdf_excerpt": "Et gult lys blinkede i ventesalen."
+    }
+  ]
+}

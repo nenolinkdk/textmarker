@@ -9,7 +9,8 @@ def extract_pdf(path):
     doc = fitz.open(str(path)); segments=[]
     for page_no, page in enumerate(doc, 1):
         text = page.get_text("text") or ""
-        if text.strip(): segments.append(Segment(len(segments), text.strip(), page, "page"))
+        for line in text.splitlines():
+            if line.strip(): segments.append(Segment(len(segments), line.strip(), page_no, "line"))
     if not segments:
         raise ValueError("PDF'en har ikke et brugbart tekstlag. OCR understøttes ikke i denne version.")
     return DocumentSnapshot(Path(path).name, tuple(segments), len(doc), len(segments))

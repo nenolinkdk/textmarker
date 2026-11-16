@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QProgressBar, QTableWidget, QTableWidgetItem, QPlainTextEdit, QMessageBox
 from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
@@ -18,11 +19,16 @@ class PdfDocxQualityWindow(QDialog):
     def __init__(self,parent=None):
         super().__init__(parent); self.setWindowTitle('PDF–DOCX Quality Checker'); self.resize(1100,700); self.pdf_path=None; self.docx_path=None; self.findings=[]
         root=QVBoxLayout(self); self.pdf_label=QLabel('Original PDF: ikke valgt'); self.docx_label=QLabel('Konverteret DOCX: ikke valgt');
-        row=QHBoxLayout(); self.pdf_btn=QPushButton('Vælg PDF'); self.docx_btn=QPushButton('Vælg DOCX'); self.start_btn=QPushButton('Start kontrol'); self.cancel_btn=QPushButton('Annullér'); self.csv_btn=QPushButton('Eksportér CSV'); self.html_btn=QPushButton('Eksportér HTML'); self.close_btn=QPushButton('Luk')
-        for w in (self.pdf_btn,self.docx_btn,self.start_btn,self.cancel_btn,self.csv_btn,self.html_btn,self.close_btn): row.addWidget(w)
+        row=QHBoxLayout(); self.pdf_btn=QPushButton('Vælg PDF'); self.docx_btn=QPushButton('Vælg DOCX'); self.examples_btn=QPushButton('Indlæs eksempelpar'); self.start_btn=QPushButton('Start kontrol'); self.cancel_btn=QPushButton('Annullér'); self.csv_btn=QPushButton('Eksportér CSV'); self.html_btn=QPushButton('Eksportér HTML'); self.close_btn=QPushButton('Luk')
+        for w in (self.pdf_btn,self.docx_btn,self.examples_btn,self.start_btn,self.cancel_btn,self.csv_btn,self.html_btn,self.close_btn): row.addWidget(w)
         root.addWidget(self.pdf_label); root.addWidget(self.docx_label); root.addLayout(row); self.status=QLabel('Vælg PDF og DOCX for at starte.'); self.progress=QProgressBar(); root.addWidget(self.status); root.addWidget(self.progress)
         self.table=QTableWidget(0,5); self.table.setHorizontalHeaderLabels(['PDF-side','DOCX-afsnit','Fejltype','Uddrag','Sikkerhed']); self.table.itemSelectionChanged.connect(self.show_detail); root.addWidget(self.table); self.detail=QPlainTextEdit(); self.detail.setReadOnly(True); root.addWidget(self.detail)
-        self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.reject); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False)
+        self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.examples_btn.clicked.connect(self.load_examples); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.reject); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False)
+    def load_examples(self):
+        root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'pdf_docx_examples'
+        pdf=root/'pdf_docx_example_original.pdf'; docx=root/'pdf_docx_example_converted.docx'
+        if not pdf.exists() or not docx.exists(): self.failed('Eksempelparret mangler i den pakkede installation.'); return
+        self.pdf_path=str(pdf); self.docx_path=str(docx); self.pdf_label.setText('Original PDF: '+pdf.name); self.docx_label.setText('Konverteret DOCX: '+docx.name); self.start()
     def choose_pdf(self):
         p,_=QFileDialog.getOpenFileName(self,'Vælg PDF','','PDF (*.pdf)');
         if p: self.pdf_path=p; self.pdf_label.setText(f'Original PDF: {Path(p).name}')
@@ -31,9 +37,9 @@ class PdfDocxQualityWindow(QDialog):
         if p: self.docx_path=p; self.docx_label.setText(f'Konverteret DOCX: {Path(p).name}')
     def start(self):
         if not self.pdf_path or not self.docx_path: QMessageBox.warning(self,'Mangler filer','Vælg både en PDF og en DOCX.'); return
-        self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Kontrol kører…'); self.progress.setValue(10); self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(self.progress.setValue); self.worker.done.connect(self.finished); self.worker.failed.connect(self.failed); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
-    def finished(self,pdf,docx,findings):
-        self.findings=findings; self.progress.setValue(100); self.status.setText(f'Kontrol gennemført: {len(findings)} fund. PDF {pdf.page_count} sider, DOCX {docx.paragraph_count} afsnit.'); self.table.setRowCount(0)
+        self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Kontrol kører…'); self.progress.setValue(10); self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(self.progress.setValue); self.worker.done.connect(self.analysis_finished); self.worker.failed.connect(self.failed); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
+    def analysis_finished(self,pdf,docx,findings):
+        self.findings=findings; self.pdf_label.setText(f'Original PDF: {pdf.name} ({pdf.page_count} sider)'); self.docx_label.setText(f'Konverteret DOCX: {docx.name} ({docx.paragraph_count} afsnit)'); self.progress.setValue(100); self.status.setText(f'Kontrol gennemført: {len(findings)} fund.'); self.table.setRowCount(0)
         for f in findings:
             r=self.table.rowCount(); self.table.insertRow(r); vals=[f.pdf_page or '',f.docx_paragraph or '',f.category,(f.pdf_excerpt or f.docx_excerpt)[:240],f.confidence]
             for c,v in enumerate(vals): self.table.setItem(r,c,QTableWidgetItem(str(v)))

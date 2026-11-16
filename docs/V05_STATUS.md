@@ -325,4 +325,4 @@ Indstillinger og Projektworkflow bruger nu hver en lokal `QStackedWidget` med to
 Verifikation: `130 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra commit `8a9d7fdbccfb01aa97e4f8b0227c5f8636f04164`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 51.933.032 bytes, SHA-256 `7EDD04C4F51A608EB972003D4D96266284DB40038088A6385B174BF7939ADA96`. Pakket processtart bestået i fire sekunder uden traceback. Manuel visuel Windows-GUI og Microsoft Word er `NOT TESTED`.
 ## I.8A PDF–DOCX Quality Checker
 
-Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PyMuPDF er en eksplicit runtime-afhængighed; OCR og automatisk rettelse er ikke med i v0.1. Automatiske kernetests er tilføjet. Reel Windows-GUI-accepttest af PDF/DOCX-afvigelser afventer.
+Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.
