@@ -64,5 +64,6 @@ Regressionerne kontrollerer blandt andet eksisterende import/eksport, canonical 
 | I.7.9A sammenligningsmotor | Ja | Ja | Ikke relevant som GUI-fase | Automatiseret godkendt |
 | I.7.9B GUI/rapporter | Ja | Ja | Delvist tidligere rapporteret; ny fuld click-through afventer | Afventer endelig manuel godkendelse |
 | I.7.9C navigation/eksempelpar | Ja | Ja | Ikke fuldt manuelt gennemgået | Afventer manuel godkendelse |
+| I.7.9D layout/læsbare værdier | Ja | Ja | Ikke fuldt manuelt gennemgået i begge temaer | Afventer manuel godkendelse |
 
 Historiske resultater er markeret som tidligere rapporterede og er ikke genfremsat som nye manuelle tests.

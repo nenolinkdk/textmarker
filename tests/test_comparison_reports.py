@@ -10,3 +10,4 @@ def test_reports_export_full_result_and_escape_html(tmp_path):
     assert csv_path.read_bytes().startswith(b'\xef\xbb\xbf')
     text=html_path.read_text(encoding='utf-8'); assert '&lt;A.csv' in text and 'B&amp;.csv' in text and '<script' not in text
     assert all(status in text for status in ('ADDED','REMOVED','MODIFIED','UNCHANGED'))
+    assert "{'" not in text

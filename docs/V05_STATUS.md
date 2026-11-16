@@ -49,6 +49,13 @@
 - Example-pair loading uses the packaged-resource root (`sys._MEIPASS` when frozen), validates all three file types, calculates immediately, reports counts/status and enables export only after success.
 - Navigation, automatic example loading and result-table population are covered by GUI regression tests. Full suite: **156 passed, 0 failed**, with one PytestCacheWarning.
 
+## I.7.9D layout and readable comparison values
+
+- Settings now uses an expanding workspace with wider fields, flexible form growth and preserved dark-theme compatibility.
+- File comparison now renders field-based values instead of Python dictionaries and provides a read-only side-by-side detail panel for changed fields.
+- Status colors are applied primarily to the status column, with contrast-aware text and unchanged source/report values.
+- Regression coverage verifies readable values, detail-panel read-only behavior, report escaping and flexible Settings layout.
+
 ## Documentation and test-report policy
 
 - The single generated six-language HTML manual remains the user-facing documentation source for all 12 modules, including Terminologisæt and Filsammenligning.

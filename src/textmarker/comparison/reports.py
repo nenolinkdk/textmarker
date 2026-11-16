@@ -5,8 +5,10 @@ from .engine import ComparisonSummary
 
 FIELDS=('status','identity','file_a_value','file_b_value','changed_fields','warnings')
 
+def _values(values):
+    return '\n'.join(f'{key}: {values[key]}' for key in sorted(values)) if values else '—'
 def _row(result):
-    return {'status':str(result.status.value if hasattr(result.status,'value') else result.status),'identity':' | '.join(result.key),'file_a_value':repr(result.values_a or {}),'file_b_value':repr(result.values_b or {}),'changed_fields':';'.join(result.changed_fields),'warnings':';'.join(result.warnings)}
+    return {'status':str(result.status.value if hasattr(result.status,'value') else result.status),'identity':' | '.join(result.key),'file_a_value':_values(result.values_a),'file_b_value':_values(result.values_b),'changed_fields':';'.join(result.changed_fields),'warnings':';'.join(result.warnings)}
 
 def export_csv_report(summary: ComparisonSummary, destination: str|Path) -> Path:
     destination=Path(destination)
