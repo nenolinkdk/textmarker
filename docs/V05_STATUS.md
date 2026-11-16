@@ -38,6 +38,11 @@
 - Added regression coverage for report escaping, UTF-8 BOM, filters, examples, and full-result export. GUI and report localization remains aligned with the existing six-locale catalog.
 - Full regression suite: **153 passed, 0 failed**, with one PytestCacheWarning caused by workspace cache permissions.
 
+## I.7.9B example-pair addendum
+
+- Filsammenligning now exposes **Indlæs eksempelpar**. Selecting Terminology, Regler or Ordliste loads the matching pair from `data/comparison_examples/` without a file dialog and calculates the result immediately.
+- The two filenames, row counts, colored result table and CSV/HTML export remain available. The example files are bundled as data and are never imported into the permanent terminology database.
+
 ## Phase B — terminology data model and persistence
 
 - Branch: `feature/text-tools-v0.5`

@@ -4,18 +4,20 @@ from PySide6.QtGui import QColor, QBrush, QPalette
 from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QDialog, QCheckBox
 from textmarker.comparison import compare_csv_files
 from textmarker.comparison.reports import export_csv_report, export_html_report
+from textmarker.ui.ui_texts import localize_widget_tree
 
 class ComparisonWindow(QDialog):
     def __init__(self,parent=None,file_a=None,file_b=None):
         super().__init__(parent); self.setWindowTitle('Filsammenligning'); self.resize(1050,650); self.file_a=file_a; self.file_b=file_b; self.summary=None
         layout=QVBoxLayout(self); self.kind=QComboBox(); self.kind.addItem('Terminologi','terminology'); self.kind.addItem('Regler','rules'); self.kind.addItem('Ordliste','wordlist'); layout.addWidget(self.kind)
-        row=QHBoxLayout(); self.a_label=QLabel('Fil A: ikke valgt'); self.b_label=QLabel('Fil B: ikke valgt'); self.choose_a=QPushButton('Vælg fil A'); self.choose_b=QPushButton('Vælg fil B'); self.examples=QPushButton('Indlæs eksempelfiler'); self.compare=QPushButton('Sammenlign filer'); [row.addWidget(x) for x in (self.a_label,self.choose_a,self.b_label,self.choose_b,self.examples,self.compare)]; layout.addLayout(row)
+        row=QHBoxLayout(); self.a_label=QLabel('Fil A: ikke valgt'); self.b_label=QLabel('Fil B: ikke valgt'); self.choose_a=QPushButton('Vælg fil A'); self.choose_b=QPushButton('Vælg fil B'); self.examples=QPushButton('Indlæs eksempelpar'); self.compare=QPushButton('Sammenlign filer'); [row.addWidget(x) for x in (self.a_label,self.choose_a,self.b_label,self.choose_b,self.examples,self.compare)]; layout.addLayout(row)
         self.status_filter=QComboBox(); self.status_filter.addItems(['Alle','ADDED','REMOVED','MODIFIED','UNCHANGED','AMBIGUOUS']); self.search=QLineEdit(); self.search.setPlaceholderText('Søg i post eller identitet'); self.visible=QLabel('0 synlige / 0 i resultat'); filters=QHBoxLayout(); [filters.addWidget(x) for x in (self.status_filter,self.search,self.visible)]; layout.addLayout(filters)
         self.table=QTableWidget(0,6); self.table.setHorizontalHeaderLabels(['Status','Post','Fil A','Fil B','Ændrede felter','Bemærkning']); self.table.setSortingEnabled(True); layout.addWidget(self.table)
         bottom=QHBoxLayout(); self.csv=QPushButton('Eksportér CSV-rapport'); self.html=QPushButton('Eksportér HTML-rapport'); self.close_button=QPushButton('Luk'); [bottom.addWidget(x) for x in (self.csv,self.html,self.close_button)]; layout.addLayout(bottom); self.csv.setEnabled(False); self.html.setEnabled(False)
         self.choose_a.clicked.connect(lambda: self.choose('a')); self.choose_b.clicked.connect(lambda: self.choose('b')); self.examples.clicked.connect(self.load_examples); self.compare.clicked.connect(self.calculate); self.status_filter.currentTextChanged.connect(self.refresh_table); self.search.textChanged.connect(self.refresh_table); self.csv.clicked.connect(self.save_csv); self.html.clicked.connect(self.save_html); self.close_button.clicked.connect(self.accept)
         if file_a: self.set_file('a',file_a)
         if file_b: self.set_file('b',file_b)
+        localize_widget_tree(self)
     def set_file(self,side,path):
         setattr(self,'file_'+side,str(path)); getattr(self,side+'_label').setText(f'Fil {side.upper()}: {Path(path).name}'); self.invalidate()
     def choose(self,side):

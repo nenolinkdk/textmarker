@@ -69,7 +69,7 @@ _FIXED={
  'Filsammenligning':{'da':'Filsammenligning','sv':'Filjämförelse','nb':'Sammenligning av filer','en':'File comparison','de':'Dateivergleich','fr':'Comparaison de fichiers'},
  'Vælg fil A':{'da':'Vælg fil A','sv':'Välj fil A','nb':'Velg fil A','en':'Choose file A','de':'Datei A wählen','fr':'Choisir le fichier A'},
  'Vælg fil B':{'da':'Vælg fil B','sv':'Välj fil B','nb':'Velg fil B','en':'Choose file B','de':'Datei B wählen','fr':'Choisir le fichier B'},
- 'Indlæs eksempelfiler':{'da':'Indlæs eksempelfiler','sv':'Läs in exempelfiler','nb':'Last inn eksempelfiler','en':'Load example files','de':'Beispieldateien laden','fr':'Charger les fichiers d’exemple'},
+ 'Indlæs eksempelpar':{'da':'Indlæs eksempelpar','sv':'Läs in exempelpar','nb':'Last inn eksempelpar','en':'Load example pair','de':'Beispielpaar laden','fr':'Charger la paire d’exemple'},
  'Sammenlign filer':{'da':'Sammenlign filer','sv':'Jämför filer','nb':'Sammenlign filer','en':'Compare files','de':'Dateien vergleichen','fr':'Comparer les fichiers'},
  'Start scan':{'da':'Start scan','sv':'Starta skanning','nb':'Start skanning','en':'Start scan','de':'Scan starten','fr':'Lancer l’analyse'},
  'Start scanning':{'da':'Start scanning','sv':'Starta skanning','nb':'Start skanning','en':'Start scanning','de':'Scan starten','fr':'Lancer l’analyse'},
