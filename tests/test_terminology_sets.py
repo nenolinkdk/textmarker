@@ -28,3 +28,14 @@ def test_set_export_is_separate_and_does_not_overwrite_sources(tmp_path):
     source=ROOT/'terminology_set_a.csv'; result=compare_sets([source]); destination=tmp_path/'result.csv'; export_set_result(result,destination)
     assert destination.exists() and source.read_bytes()==(ROOT/'terminology_set_a.csv').read_bytes()
     with pytest.raises(FileExistsError): export_set_result(result,destination)
+
+def test_set_gui_filters_combine_and_show_all_restores_rows():
+    from PySide6.QtWidgets import QApplication
+    app=QApplication.instance() or QApplication([])
+    from textmarker.ui.terminology_window import TerminologySetDialog
+    dialog=TerminologySetDialog(); dialog.load_examples(); dialog.operation.setCurrentIndex(0); dialog.calculate()
+    assert dialog.visible_count.text().startswith('4 synlige')
+    dialog.language_filter.setCurrentText('en'); dialog.conflicts_only.setChecked(True)
+    assert dialog.table.rowCount()==1
+    dialog.show_all.click(); assert dialog.table.rowCount()==4
+    dialog.close()

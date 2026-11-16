@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil, sys
 from uuid import uuid4
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QBrush
 from PySide6.QtWidgets import QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QLineEdit, QComboBox, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QCheckBox, QPlainTextEdit, QGroupBox, QSizePolicy, QTableWidget, QTableWidgetItem
 from textmarker.terminology.repository import Concept, TermEntry, TerminologyRepository, TERM_STATUSES
 from textmarker.terminology.csv_io import CANONICAL_FIELDS, canonical_format_text, canonical_mapping, MappingProfileStore, export_csv, import_csv, preview_csv, import_bundled_examples
@@ -60,8 +61,8 @@ class TerminologySetDialog(QDialog):
         layout=QVBoxLayout(self); layout.addWidget(QLabel('Projekt')); self.project=QLineEdit(); self.project.setPlaceholderText('Valgfrit projektnavn'); layout.addWidget(self.project)
         self.list=QListWidget(); layout.addWidget(self.list); actions=QHBoxLayout(); self.add_file=QPushButton('Tilføj CSV'); self.example=QPushButton('Indlæs eksempelsæt'); self.remove=QPushButton('Fjern'); [actions.addWidget(x) for x in (self.add_file,self.example,self.remove)]; layout.addLayout(actions)
         self.operation=QComboBox(); self.operation.addItem('Foreningsmængde (A ∪ B ∪ C)','union'); self.operation.addItem('Fællesmængde (A ∩ B ∩ C)','intersection'); layout.addWidget(self.operation)
-        self.status=QLabel('Vælg én til fem canonical CSV-filer.'); layout.addWidget(self.status); self.table=QTableWidget(0,7); self.table.setHorizontalHeaderLabels(['Term','Sprog','Kilder','Antal kilder','Definition','Status','Konflikt']); self.table.setSortingEnabled(True); layout.addWidget(self.table); self.compare=QPushButton('Sammenlign glossarer'); self.export=QPushButton('Eksportér resultat'); self.export.setEnabled(False); buttons=QHBoxLayout(); buttons.addWidget(self.compare); buttons.addWidget(self.export); layout.addLayout(buttons)
-        self.add_file.clicked.connect(self.choose); self.example.clicked.connect(self.load_examples); self.remove.clicked.connect(self.remove_file); self.compare.clicked.connect(self.calculate); self.export.clicked.connect(self.save_result); localize_widget_tree(self)
+        self.status=QLabel('Vælg én til fem canonical CSV-filer.'); layout.addWidget(self.status); filters=QHBoxLayout(); self.language_filter=QComboBox(); self.language_filter.addItem('Alle sprog',''); self.source_filter=QComboBox(); self.source_filter.addItem('Alle kilder',''); self.conflicts_only=QCheckBox('Kun konflikter'); self.show_all=QPushButton('Vis alle'); [filters.addWidget(x) for x in (self.language_filter,self.source_filter,self.conflicts_only,self.show_all)]; layout.addLayout(filters); self.visible_count=QLabel('0 synlige / 0 i resultat'); layout.addWidget(self.visible_count); self.table=QTableWidget(0,7); self.table.setHorizontalHeaderLabels(['Term','Sprog','Kilder','Antal kilder','Definition','Status','Konflikt']); self.table.setSortingEnabled(True); self.table.setAlternatingRowColors(True); layout.addWidget(self.table); self.compare=QPushButton('Sammenlign glossarer'); self.export=QPushButton('Eksportér resultat'); self.export.setEnabled(False); buttons=QHBoxLayout(); buttons.addWidget(self.compare); buttons.addWidget(self.export); layout.addLayout(buttons)
+        self.add_file.clicked.connect(self.choose); self.example.clicked.connect(self.load_examples); self.remove.clicked.connect(self.remove_file); self.compare.clicked.connect(self.calculate); self.export.clicked.connect(self.save_result); self.language_filter.currentIndexChanged.connect(self.apply_filters); self.source_filter.currentIndexChanged.connect(self.apply_filters); self.conflicts_only.toggled.connect(self.apply_filters); self.show_all.clicked.connect(self.clear_filters); localize_widget_tree(self)
     def choose(self):
         paths=QFileDialog.getOpenFileNames(self,'Vælg terminologi CSV','','CSV (*.csv)')[0]
         for path in paths:
@@ -80,13 +81,31 @@ class TerminologySetDialog(QDialog):
         self.compare.setEnabled(bool(self.files)); self.export.setEnabled(False)
     def calculate(self):
         try:
-            self.result_data=compare_sets(self.files,self.operation.currentData()); self.table.setSortingEnabled(False); self.table.setRowCount(0); conflict_keys={(c['language'],c['term'].casefold()) for c in self.result_data.conflicts}
-            for row in self.result_data.rows:
-                sources=sorted(self.result_data.source_map.get((row.language,__import__('unicodedata').normalize('NFC',row.term.strip()).casefold()),(row.source,))); conflict='Ja' if (row.language,row.term.casefold()) in conflict_keys else ''
-                values=(row.term,row.language,'; '.join(sources),str(len(sources)),row.definition,row.status,conflict); index=self.table.rowCount(); self.table.insertRow(index)
-                for column,value in enumerate(values): self.table.setItem(index,column,QTableWidgetItem(value))
-            self.table.setSortingEnabled(True); self.export.setEnabled(True); self.status.setText(f'{len(self.result_data.rows)} unikke termer, {len(self.result_data.conflicts)} mulige konflikter. Kilder: '+', '.join(f'{k}: {v}' for k,v in self.result_data.source_counts.items()))
+            self.result_data=compare_sets(self.files,self.operation.currentData()); self.language_filter.clear(); self.language_filter.addItem('Alle sprog',''); self.language_filter.addItems(sorted({r.language for r in self.result_data.rows})); self.source_filter.clear(); self.source_filter.addItem('Alle kilder',''); self.source_filter.addItems(sorted(self.result_data.source_counts)); self.apply_filters(); self.export.setEnabled(True); self.status.setText(f'{len(self.result_data.rows)} unikke termer, {len(self.result_data.conflicts)} mulige konflikter. Kilder: '+', '.join(f'{k}: {v}' for k,v in self.result_data.source_counts.items()))
         except Exception as exc: self.result_data=None; self.export.setEnabled(False); QMessageBox.critical(self,'Terminologisæt kunne ikke beregnes',str(exc))
+    def clear_filters(self):
+        self.language_filter.setCurrentIndex(0); self.source_filter.setCurrentIndex(0); self.conflicts_only.setChecked(False)
+    def apply_filters(self):
+        if not self.result_data: self.visible_count.setText('0 synlige / 0 i resultat'); return
+        language=self.language_filter.currentData(); source=self.source_filter.currentData(); conflict_keys={(c['language'],c['term'].casefold()) for c in self.result_data.conflicts}; rows=[]
+        for row in self.result_data.rows:
+            key=(row.language,row.term.casefold()); sources=self.result_data.source_map.get((row.language,__import__('unicodedata').normalize('NFC',row.term.strip()).casefold()),(row.source,)); is_conflict=key in conflict_keys
+            if language and row.language!=language: continue
+            if source and source not in sources: continue
+            if self.conflicts_only.isChecked() and not is_conflict: continue
+            rows.append((row,sources,is_conflict))
+        self.table.setSortingEnabled(False); self.table.setRowCount(0)
+        for row,sources,is_conflict in rows:
+            index=self.table.rowCount(); self.table.insertRow(index); values=(row.term,row.language,'; '.join(sorted(set(sources))),str(len(set(sources))),row.definition,row.status,'Ja' if is_conflict else '')
+            for column,value in enumerate(values):
+                item=QTableWidgetItem(value); item.setToolTip(value); self.table.setItem(index,column,item)
+                if is_conflict: item.setBackground(QBrush(QColor('#f6d6ad')))
+                elif row.status in ('preferred','admitted'): item.setBackground(QBrush(QColor('#dcefdc')))
+            if is_conflict:
+                details=[c for c in self.result_data.conflicts if c['language']==row.language and c['term'].casefold()==row.term.casefold()]
+                explanation='Mulig konflikt. Kontrollér manuelt: '+ ' | '.join(f"{c['type']}: {', '.join(map(str,c['values']))} ({', '.join(c['sources'])})" for c in details)
+                for column in range(self.table.columnCount()): self.table.item(index,column).setToolTip(explanation)
+        self.table.setSortingEnabled(True); self.visible_count.setText(f'{len(rows)} synlige / {len(self.result_data.rows)} i resultat')
     def save_result(self):
         if not self.result_data: return
         path=QFileDialog.getSaveFileName(self,'Eksportér sammenligning','','CSV (*.csv)')[0]
