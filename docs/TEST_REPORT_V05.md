@@ -1,0 +1,67 @@
+# Nenolink Text Tools v0.5 — test report
+
+## A. Testgrundlag
+
+- Programversion: Nenolink Text Tools v0.5
+- Branch: `feature/text-tools-v0.5`
+- Commit: `6aa355add810e54d93169bba69266895f143f0bc` plus documentation changes in the current working phase
+- Testdato: 2026-11-16
+- Testmiljø: Windows 11 x64, `QT_QPA_PLATFORM=offscreen` for automated Qt tests
+- Python: 3.12.14 in `.clean-build-venv` for packaging; project test interpreter `.venv`
+- PySide6: 6.7.3 in the clean build environment
+- PyInstaller: 6.11.1
+
+## B. Testoversigt
+
+- Automatiserede tests: **154 bestået, 0 fejlet, 0 oversprunget**.
+- Kendt advarsel: én `PytestCacheWarning` på grund af manglende adgang til `.pytest_cache`; den påvirker ikke testresultaterne.
+- Windows smoke-test: bestået med exit code 0; output var `QtCore OK; QtWidgets OK; main window OK`.
+- Manuel GUI-brugeraccept: I.7.9B blev manuelt gennemgået tidligere; den automatiske rapportering her dokumenterer ikke en ny fuld seks-sprogs click-through efter seneste dokumentationsændring.
+
+## C. Funktionelle tests
+
+De 12 moduler er dækket af eksisterende modul-, launcher-, guide- og integrationstests. De vigtigste områder er:
+
+1. Dashboard og Help: navigation, modulruter og samlet manual.
+2. Project Workflow: projektprofil, sprogpar, rule packs, scanning og outputreferencer.
+3. Text Marker: DOCX/TXT/CSV-termlister, matching, farver og separat output.
+4. Translation Risk Scanner: CSV-validering, risikofund, DOCX-markering og rapporter.
+5. Language Interference Scanner: ni-kolonne-regler, kategorier, validering og rapporter.
+6. Word Index: frekvensberegning, stopord og CSV/TXT-output.
+7. File Inventory: lokale filreferencer, genbrug og manglende filer.
+8. Terminology: SQLite CRUD, canonical import/export, statusser, eksempeldata, idempotens og databevarelse.
+9. Glossaries & Rules: regelpakke-schemaer, import, aktivering og eksport.
+10. Prompt Library: lokale skabeloner, redigering, lagring og eksport.
+11. Settings: sprog- og projektpræferencer.
+12. Terminology sets/File comparison: union/intersection, CSV-sammenligning, statustabel, filtre, tvetydigheder og CSV/HTML-rapporter.
+
+## D. Regressionstests
+
+Regressionerne kontrollerer blandt andet eksisterende import/eksport, canonical schema, databasepersistens, seks-sprogs guides, Terminology-dialoger, Terminologisæt, Filsammenligning, eksempelpar, filteradfærd og at nye sammenligninger ikke ændrer tidligere resultater.
+
+## E. Sikkerhed og dataintegritet
+
+- Originale CSV-filer åbnes kun til læsning og overskrives ikke.
+- Terminologisæt og Filsammenligning skriver ikke til SQLite.
+- Eksport af eksisterende data afvises, hvis destinationen allerede findes.
+- Ugyldig encoding, schema, filtype, manglende felter og dubletter håndteres som strukturerede fejl/advarsler.
+- HTML-rapporter HTML-escaper alle kildeværdier.
+- GUI-filtre ændrer ikke eksportgrundlaget.
+- Fejl invaliderer resultater og deaktiverer eksport, indtil en ny sammenligning er gennemført.
+
+## F. Kendte begrænsninger
+
+- Den seneste automatiske Windows-test er en proces- og Qt-smoke-test, ikke en fuld manuel seks-sprogs brugeraccepttest.
+- Word-visualisering og Microsoft Word-baseret slutkontrol er ikke en del af offscreen-testsuiten.
+- Cache-advarslen kræver kun en skrivebar pytest-cachemappe for at forsvinde.
+
+## G. Godkendelse
+
+| Fase | Implementeret | Automatiseret testet | Manuelt testet | Status |
+|---|---|---|---|---|
+| I.7.7 Terminology | Ja | Ja | Ja, tidligere rapporteret | Godkendt tidligere |
+| I.7.8 Terminologisæt | Ja | Ja | Ja, tidligere rapporteret | Godkendt tidligere |
+| I.7.9A sammenligningsmotor | Ja | Ja | Ikke relevant som GUI-fase | Automatiseret godkendt |
+| I.7.9B GUI/rapporter | Ja | Ja | Delvist tidligere rapporteret; ny fuld click-through afventer | Afventer endelig manuel godkendelse |
+
+Historiske resultater er markeret som tidligere rapporterede og er ikke genfremsat som nye manuelle tests.

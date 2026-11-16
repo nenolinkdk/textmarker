@@ -43,6 +43,12 @@
 - Filsammenligning now exposes **Indlæs eksempelpar**. Selecting Terminology, Regler or Ordliste loads the matching pair from `data/comparison_examples/` without a file dialog and calculates the result immediately.
 - The two filenames, row counts, colored result table and CSV/HTML export remain available. The example files are bundled as data and are never imported into the permanent terminology database.
 
+## Documentation and test-report policy
+
+- The single generated six-language HTML manual remains the user-facing documentation source for all 12 modules, including Terminologisæt and Filsammenligning.
+- Technical comparison architecture is documented in `docs/V05_COMPARISON_ENGINE.md`.
+- Verification history and approval distinctions are maintained in `docs/TEST_REPORT_V05.md`; automated tests, Windows smoke-tests and manual acceptance are not conflated.
+
 ## Phase B — terminology data model and persistence
 
 - Branch: `feature/text-tools-v0.5`
