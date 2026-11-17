@@ -18,6 +18,8 @@ Markeringer bruger OOXML `w:shd` med `w:fill` i stedet for hex-værdier i `w:hig
 
 Ved en sikker udeladelse markeres den første sikre DOCX-passage efter udeladelsen med pink `w:shd` (`FF99CC`). Pink betyder et kontrolanker — ikke at den pink tekst selv mangler. Word-kommentarer genereres ikke, når de ikke kan valideres sikkert.
 
+Når kommentarmodulet kan validere OOXML sikkert, får det pink kontrolanker en ægte Word-kommentar med PDF-side og den uændrede manglende PDF-tekst. Kommentarstatus vises separat fra farvemarkeringen.
+
 ## Markeret dokument og sammenligning
 
 Efter en analyse kan **Opret markeret DOCX** gemme en ny kopi med Word-kompatible highlight-farver: rød for mulig udeladelse, orange for ændret, gul for ekstra og lilla for gentaget tekst. Original-DOCX’en overskrives ikke; manglende tekst markeres ikke som om den fandtes i dokumentet.

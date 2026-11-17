@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushBu
 from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
 from textmarker.pdf_docx_checker.analyzer import analyze_documents
 from textmarker.pdf_docx_checker.reports import export_csv, export_html
-from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, MARKED, ANCHOR_MARKED
+from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED
 from textmarker.ui.pdf_docx_compare_window import PdfDocxCompareWindow
 
 class _Worker(QObject):
@@ -53,7 +53,7 @@ class PdfDocxQualityWindow(QDialog):
         if target:
             outcomes=create_marked_docx_with_status(self.docx_path,target,self.findings); marked=[fid for fid,o in outcomes.items() if o['status'] in (MARKED,ANCHOR_MARKED)]; self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); manual=sum(o['status']=='MANUAL_REVIEW' for o in outcomes.values()); self.status.setText(f'Markeret DOCX gemt: {len(self.findings)} fund, {len(marked)} verificerede markeringer, {manual} til manuel kontrol.');
             for row in range(self.table.rowCount()):
-                outcome=outcomes[self.findings[row].finding_id]; self.table.item(row,5).setText('Pink anker uden kommentar' if outcome['status']==ANCHOR_MARKED else ('Markeret' if outcome['status']==MARKED else 'Kræver manuel kontrol'))
+                outcome=outcomes[self.findings[row].finding_id]; self.table.item(row,5).setText('Pink anker + Word-kommentar' if outcome['status']==ANCHOR_COMMENTED else ('Pink anker uden kommentar' if outcome['status']==ANCHOR_MARKED else ('Markeret' if outcome['status']==MARKED else 'Kræver manuel kontrol')))
     def open_pdf(self):
         if not self.pdf_path or not Path(self.pdf_path).exists(): QMessageBox.warning(self,'PDF mangler','Original-PDF-filen findes ikke længere.'); return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(self.pdf_path).resolve())))

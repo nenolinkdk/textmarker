@@ -5,9 +5,10 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from zipfile import ZipFile
 from lxml import etree
+from .comments import add_missing_comments, verify_comments
 
 COLORS = {'MISSING_TEXT':'FF99CC','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
-NOT_CREATED='NOT_CREATED'; MARKED='MARKED'; ANCHOR_MARKED='ANCHOR_MARKED'; MANUAL_REVIEW='MANUAL_REVIEW'; FAILED='FAILED'
+NOT_CREATED='NOT_CREATED'; MARKED='MARKED'; ANCHOR_MARKED='ANCHOR_MARKED'; ANCHOR_COMMENTED='ANCHOR_COMMENTED'; MANUAL_REVIEW='MANUAL_REVIEW'; FAILED='FAILED'
 
 def _highlight(run, color):
     props = run._r.get_or_add_rPr()
@@ -57,5 +58,14 @@ def create_marked_docx_with_status(source, destination, findings):
     except Exception as exc:
         for outcome in outcomes.values():
             if outcome['status'] in (MARKED,ANCHOR_MARKED): outcome.update(status=FAILED,reason=f'OOXML-kontrol fejlede: {exc}')
+    try:
+        comments=add_missing_comments(destination, findings, outcomes)
+        if comments and verify_comments(destination, comments):
+            for finding_id in comments: outcomes[finding_id].update(status=ANCHOR_COMMENTED, color=COLORS['MISSING_TEXT'])
+        elif comments:
+            for finding_id in comments: outcomes[finding_id].update(status=ANCHOR_MARKED, reason='Pink anker oprettet, men Word-kommentar kunne ikke verificeres.')
+    except Exception as exc:
+        for outcome in outcomes.values():
+            if outcome['status']==ANCHOR_MARKED: outcome.update(status=ANCHOR_MARKED,reason=f'Pink anker oprettet uden kommentar: {exc}')
     create_marked_docx_with_status.last_outcomes = outcomes
     return outcomes

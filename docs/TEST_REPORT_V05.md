@@ -83,6 +83,8 @@ I.8B2-regression: den tidligere ugyldige hex-værdi i `w:highlight` er erstattet
 
 I.8B3: eksempelparrets manglende tekst får pink kontrolanker på DOCX-afsnit 3, mens teksten ikke indsættes. Status er “Pink anker uden kommentar”; Word-kommentarer er ikke genereret, fordi de ikke er valideret sikkert.
 
+I.8B5: eksempelparret giver `ANCHOR_COMMENTED`; `comments.xml`, relation, content type, `commentRangeStart`, `commentRangeEnd` og `commentReference` er valideret. Den nye regressionstest kontrollerer kommentarens fulde manglende PDF-tekst.
+
 ### Begrænsninger
 
 OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 liste-moduler er bevaret; PDF-DOCX-kontrollen har en selvstændig launcherknap, så den ikke åbnes via Indstillinger eller kun via Hjælp.

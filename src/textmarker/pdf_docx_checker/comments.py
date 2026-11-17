@@ -1,0 +1,50 @@
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from zipfile import ZipFile, ZIP_DEFLATED
+from lxml import etree
+from docx.oxml.ns import qn
+
+W='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+R='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+PKG='http://schemas.openxmlformats.org/package/2006/relationships'
+COMMENTS_TYPE='http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments'
+
+def _w(tag): return f'{{{W}}}{tag}'
+
+def add_missing_comments(path, findings, outcomes, locale='da'):
+    path=Path(path); source=ZipFile(path); names=source.namelist(); document=etree.fromstring(source.read('word/document.xml'))
+    rels=etree.fromstring(source.read('word/_rels/document.xml.rels')); content=etree.fromstring(source.read('[Content_Types].xml'))
+    existing=etree.fromstring(source.read('word/comments.xml')) if 'word/comments.xml' in names else etree.Element(_w('comments'),nsmap={'w':W})
+    used={int(x.get(_w('id'))) for x in existing.findall(_w('comment')) if x.get(_w('id')) and x.get(_w('id')).lstrip('-').isdigit()}
+    next_id=max(used,default=-1)+1; paragraphs=document.xpath('.//w:body/w:p',namespaces={'w':W}); added=[]
+    texts={'da':('Mulig udeladelse fra PDF-side','Følgende tekst findes i PDF’en, men ikke i DOCX:','Kontrollér placeringen umiddelbart før det markerede afsnit.'),'en':('Possible omission from PDF page','The following text is present in the PDF but not in the DOCX:','Check the placement immediately before the marked paragraph.'),'fr':('Omission possible de la page PDF','Le texte suivant est présent dans le PDF mais pas dans le DOCX :','Vérifiez le texte immédiatement avant le paragraphe marqué.'),'sv':('Möjlig utelämning från PDF-sida','Följande text finns i PDF-filen men inte i DOCX-filen:','Kontrollera placeringen omedelbart före det markerade stycket.'),'nb':('Mulig utelatelse fra PDF-side','Følgende tekst finnes i PDF-en, men ikke i DOCX-filen:','Kontroller plasseringen rett før det markerte avsnittet.'),'de':('Mögliche Auslassung auf PDF-Seite','Der folgende Text steht in der PDF, aber nicht in der DOCX:','Prüfen Sie die Stelle unmittelbar vor dem markierten Absatz.')}
+    heading, intro, advice=texts.get(locale,texts['da'])
+    for finding in findings:
+        outcome=outcomes.get(finding.finding_id,{})
+        if finding.category!='MISSING_TEXT' or outcome.get('status')!='ANCHOR_MARKED' or not finding.docx_paragraph: continue
+        if finding.docx_paragraph>len(paragraphs): continue
+        p=paragraphs[finding.docx_paragraph-1]; run=p.find(_w('r'))
+        if run is None: continue
+        cid=next_id; next_id+=1; start=etree.Element(_w('commentRangeStart')); start.set(_w('id'),str(cid)); end=etree.Element(_w('commentRangeEnd')); end.set(_w('id'),str(cid)); ref=etree.Element(_w('r')); rpr=etree.SubElement(ref,_w('rPr')); style=etree.SubElement(rpr,_w('rStyle')); style.set(_w('val'),'CommentReference'); reference=etree.SubElement(ref,_w('commentReference')); reference.set(_w('id'),str(cid)); p.insert(p.index(run),start); p.insert(p.index(run)+1,end); p.insert(p.index(end)+1,ref)
+        comment=etree.SubElement(existing,_w('comment')); comment.set(_w('id'),str(cid)); comment.set(_w('author'),'Nenolink Text Tools'); comment.set(_w('date'),'2026-01-01T00:00:00Z'); para=etree.SubElement(comment,_w('p')); text=etree.SubElement(etree.SubElement(para,_w('r')),_w('t')); text.text=f'{heading} {finding.pdf_page}\n\n{intro}\n\n"{finding.pdf_excerpt}"\n\n{advice}'; added.append((finding.finding_id,cid))
+    if not added: source.close(); return {}
+    rel_ids={x.get('Id') for x in rels}; rid='rIdComments'; n=1
+    while rid in rel_ids: n+=1; rid=f'rIdComments{n}'
+    rel=etree.SubElement(rels,f'{{{PKG}}}Relationship'); rel.set('Id',rid); rel.set('Type',COMMENTS_TYPE); rel.set('Target','comments.xml')
+    if not any(x.get('PartName')=='/word/comments.xml' for x in content):
+        override=etree.SubElement(content,'{http://schemas.openxmlformats.org/package/2006/content-types}Override'); override.set('PartName','/word/comments.xml'); override.set('ContentType','application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml')
+    payload={'word/document.xml':etree.tostring(document,xml_declaration=True,encoding='UTF-8',standalone='yes'),'word/_rels/document.xml.rels':etree.tostring(rels,xml_declaration=True,encoding='UTF-8',standalone='yes'),'word/comments.xml':etree.tostring(existing,xml_declaration=True,encoding='UTF-8',standalone='yes'),'[Content_Types].xml':etree.tostring(content,xml_declaration=True,encoding='UTF-8',standalone='yes')}
+    source.close(); tmp=NamedTemporaryFile(delete=False,suffix='.docx',dir=str(path.parent)); tmp.close()
+    with ZipFile(tmp.name,'w',ZIP_DEFLATED) as target:
+        with ZipFile(path) as original:
+            for name in original.namelist(): target.writestr(name,payload.get(name,original.read(name)))
+        if 'word/comments.xml' not in names: target.writestr('word/comments.xml',payload['word/comments.xml'])
+    Path(tmp.name).replace(path); return dict(added)
+
+def verify_comments(path, ids):
+    if not ids: return True
+    with ZipFile(path) as archive:
+        if 'word/comments.xml' not in archive.namelist(): return False
+        comments=etree.fromstring(archive.read('word/comments.xml')); document=etree.fromstring(archive.read('word/document.xml')); rels=etree.fromstring(archive.read('word/_rels/document.xml.rels'))
+        present={x.get(_w('id')) for x in comments.findall(_w('comment'))}; refs={x.get(_w('id')) for x in document.xpath('.//w:commentReference',namespaces={'w':W})}; linked=any(x.get('Type')==COMMENTS_TYPE and x.get('Target')=='comments.xml' for x in rels)
+        return linked and all(str(cid) in present and str(cid) in refs for cid in ids.values())

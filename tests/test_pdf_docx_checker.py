@@ -4,6 +4,7 @@ from textmarker.pdf_docx_checker.text import normalize
 from pathlib import Path
 from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
 from textmarker.pdf_docx_checker.marking import create_marked_docx
+from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, ANCHOR_COMMENTED
 from docx import Document
 from zipfile import ZipFile
 
@@ -41,3 +42,15 @@ def test_marked_docx_is_new_valid_ooxml_and_preserves_source(tmp_path):
     assert target.exists() and source.read_bytes()==original and isinstance(marked,list)
     with ZipFile(target) as archive:
         xml=archive.read('word/document.xml'); assert 'word/document.xml' in archive.namelist() and b'<w:shd' in xml and b'FF99CC' in xml
+
+def test_missing_text_gets_verified_word_comment_on_pink_anchor(tmp_path):
+    root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; target=tmp_path/'commented.docx'
+    findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),extract_docx(root/'pdf_docx_example_converted.docx'))
+    outcomes=create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',target,findings)
+    missing=next(x for x in findings if x.category=='MISSING_TEXT')
+    assert outcomes[missing.finding_id]['status']==ANCHOR_COMMENTED
+    with ZipFile(target) as archive:
+        assert 'word/comments.xml' in archive.namelist()
+        assert b'Et gult lys blinkede i ventesalen.' in archive.read('word/comments.xml')
+        assert b'commentReference' in archive.read('word/document.xml')
+        assert b'comments' in archive.read('word/_rels/document.xml.rels')
