@@ -1,14 +1,14 @@
 import csv, html
 from pathlib import Path
 from .models import REPORT_FIELDS
-MARKING_FIELDS=('marking_status','marking_color','marking_location','marking_reason')
+MARKING_FIELDS=('marking_status','marking_color','marking_location','marking_reason','marker','marker_color')
 
 def export_csv(findings, path, statuses=None):
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
     with path.open('w',encoding='utf-8-sig',newline='') as stream:
         fields=REPORT_FIELDS+MARKING_FIELDS; writer=csv.DictWriter(stream,fieldnames=fields); writer.writeheader()
         for item in findings:
-            row=item.as_dict(); outcome=statuses.get(item.finding_id,{}) if statuses else {}; row.update({'marking_status':outcome.get('status',''),'marking_color':outcome.get('color',''),'marking_location':outcome.get('location',''),'marking_reason':outcome.get('reason','')}); writer.writerow({field:row.get(field,'') for field in fields})
+            row=item.as_dict(); outcome=statuses.get(item.finding_id,{}) if statuses else {}; row.update({'marking_status':outcome.get('status',''),'marking_color':outcome.get('color',''),'marking_location':outcome.get('location',''),'marking_reason':outcome.get('reason',''),'marker':outcome.get('marker',''),'marker_color':outcome.get('marker_color','')}); writer.writerow({field:row.get(field,'') for field in fields})
 
 def export_html(findings,path,pdf_name='',docx_name='',statuses=None):
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)

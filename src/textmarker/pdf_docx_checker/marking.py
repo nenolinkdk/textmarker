@@ -11,6 +11,7 @@ from .comments import add_missing_comments, verify_comments
 from .color_engine import highlight_run, WORD_HIGHLIGHT
 
 COLORS = {'MISSING_TEXT':'FF99CC','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
+MARKER_COLORS = {'MISSING_TEXT':'FF00FF','CHANGED_TEXT':'2563EB','EXTRA_TEXT':'D97706','REPEATED_TEXT':'9333EA'}
 NOT_CREATED='NOT_CREATED'; MARKED='MARKED'; ANCHOR_MARKED='ANCHOR_MARKED'; ANCHOR_COMMENTED='ANCHOR_COMMENTED'; MANUAL_REVIEW='MANUAL_REVIEW'; FAILED='FAILED'
 
 def _highlight(run, color):
@@ -123,6 +124,24 @@ def create_marked_docx_with_status(source, destination, findings, include_commen
     except Exception as exc:
         for outcome in outcomes.values():
             if outcome['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED): outcome.update(phase='ERROR',status=FAILED,reason=f'Farvefasen efter kommentarer fejlede: {exc}')
+    # COLORED_MARKERS: append a separate, short run without modifying the
+    # original text run or its formatting.
+    try:
+        marker_doc=Document(str(destination)); marker_no=1
+        for finding in findings:
+            outcome=outcomes[finding.finding_id]
+            if outcome['status'] not in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED) or finding.category not in MARKER_COLORS: continue
+            try: para_no=int(str(outcome.get('location') or '').split()[-1])
+            except ValueError: para_no=finding.docx_paragraph
+            if not para_no or not (1 <= para_no <= len(marker_doc.paragraphs)): continue
+            run=marker_doc.paragraphs[para_no-1].add_run(f' [{marker_no}]'); marker_no += 1
+            props=run._r.get_or_add_rPr(); color=OxmlElement('w:color'); color.set(qn('w:val'),MARKER_COLORS[finding.category]); props.append(color); run.bold=True
+            run._r.set('{urn:nenolink:textmarker}marker-id', finding.finding_id)
+            outcome.update(marker=f'[{marker_no-1}]', marker_color=MARKER_COLORS[finding.category])
+        marker_doc.save(str(destination))
+    except Exception as exc:
+        for outcome in outcomes.values():
+            if outcome['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED): outcome.update(reason=f'Kontrolmærke kunne ikke oprettes: {exc}')
     for outcome in outcomes.values():
         if outcome['phase']=='COLORED' or outcome['status']==ANCHOR_COMMENTED: outcome['phase']='VERIFIED'
     # Keep a sidecar diagnostic next to the exact output opened by the GUI.
