@@ -18,7 +18,7 @@ Markeringer bruger OOXML `w:shd` med `w:fill` i stedet for hex-værdier i `w:hig
 
 Ved en sikker udeladelse markeres den første sikre DOCX-passage efter udeladelsen med pink `w:shd` (`FF99CC`). Pink betyder et kontrolanker — ikke at den pink tekst selv mangler. Word-kommentarer genereres ikke, når de ikke kan valideres sikkert.
 
-Når kommentarmodulet kan validere OOXML sikkert, får det pink kontrolanker en ægte Word-kommentar med PDF-side og den uændrede manglende PDF-tekst. Kommentarstatus vises separat fra farvemarkeringen.
+Når kommentarmodulet kan validere OOXML sikkert, får det pink kontrolanker en ægte Word-kommentar med PDF-side og den uændrede manglende PDF-tekst. Kommentarstatus vises separat fra farvemarkeringen. `EXTRA_TEXT` markeres med gul `w:shd` (`FFF2CC`) på den mest specifikke ekstra passage, og får en selvstændig Word-kommentar. Ved overlap bevares øvrige fund; hvis et sikkert anker ikke kan verificeres, rapporteres `MANUAL_REVIEW`.
 
 Eksempelparrets manifest indeholder to udeladelser på forskellige PDF-sider: ventesalsteksten på side 1 og overskriften “Afrejsen” på side 3. Hver sikker udeladelse får sit eget pink anker og sin egen Word-kommentar.
 

@@ -36,13 +36,30 @@ def create_marked_docx_with_status(source, destination, findings):
             outcomes[finding.finding_id].update(status=MANUAL_REVIEW,reason='Intet sikkert efterfølgende DOCX-afsnit.')
             continue
         paragraph=doc.paragraphs[para-1]; needle=finding.docx_excerpt.strip()
+        # EXTRA_TEXT findings can share a paragraph with a repeated passage.
+        # Prefer the most specific sentence so the yellow shading lands on
+        # the extra conversion text rather than on the overlapping passage.
+        needles=[needle]
+        if finding.category == 'EXTRA_TEXT' and needle:
+            needles.extend(part.strip() for part in reversed(needle.split('. ')) if part.strip() and part.strip() != needle)
         color=COLORS.get(finding.category, COLORS['UNCERTAIN'])
         hit=False
         for run in paragraph.runs:
-            if needle and needle in run.text and id(run) not in used_runs: _highlight(run,color); used_runs.add(id(run)); hit=True
+            if any(candidate and candidate in run.text for candidate in needles) and run._r not in used_runs: _highlight(run,color); used_runs.add(run._r); hit=True
+        # Alignment can associate an extra sentence with the preceding
+        # repeated paragraph. Search the following paragraphs for the exact
+        # extra passage before falling back to a broad paragraph anchor.
+        if not hit and finding.category == 'EXTRA_TEXT':
+            for candidate_paragraph in doc.paragraphs[para:]:
+                for run in candidate_paragraph.runs:
+                    if any(candidate and candidate in run.text for candidate in needles) and run._r not in used_runs:
+                        _highlight(run, color); used_runs.add(run._r); hit=True
+                        outcomes[finding.finding_id]['location'] = f'DOCX-afsnit {doc.paragraphs.index(candidate_paragraph)+1}'
+                        break
+                if hit: break
         if not hit and finding.category in ('MISSING_TEXT','EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
             run=paragraph.runs[0]
-            if id(run) not in used_runs: _highlight(run, color); used_runs.add(id(run)); hit=True
+            if run._r not in used_runs: _highlight(run, color); used_runs.add(run._r); hit=True
         if hit:
             outcomes[finding.finding_id].update(status=ANCHOR_MARKED if finding.category=='MISSING_TEXT' else MARKED,color=color)
         else:
@@ -61,7 +78,7 @@ def create_marked_docx_with_status(source, destination, findings):
     try:
         comments=add_missing_comments(destination, findings, outcomes)
         if comments and verify_comments(destination, comments):
-            for finding_id in comments: outcomes[finding_id].update(status=ANCHOR_COMMENTED, color=COLORS['MISSING_TEXT'])
+            for finding_id in comments: outcomes[finding_id].update(status=ANCHOR_COMMENTED, color=outcomes[finding_id].get('color') or COLORS['MISSING_TEXT'])
         elif comments:
             for finding_id in comments: outcomes[finding_id].update(status=ANCHOR_MARKED, reason='Pink anker oprettet, men Word-kommentar kunne ikke verificeres.')
     except Exception as exc:

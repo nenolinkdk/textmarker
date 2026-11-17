@@ -336,3 +336,4 @@ I.8B3 markerer sikre `MISSING_TEXT`-fund med pink kontrolanker på det tilknytte
 I.8B5 tilføjer verificerede Word-kommentarer på pinke kontrolankre med `comments.xml`, relation, content type og kommentarreference. Kommentarens PDF-tekst bevares uændret.
 
 I.8B6 udvider eksempelparret og alignmenten til to selvstændige `MISSING_TEXT`-fund på side 1 og 3 med to unikke kommentarer.
+I.8B7 tilføjer verificeret gul OOXML-skygge og Word-kommentar for `EXTRA_TEXT`. Eksempelpassagen `Ekstra afsnit fra konverteringen.` søges som specifik passage, også når den deler DOCX-afsnit med et gentaget fund. Original PDF/DOCX ændres ikke; status og rapporter bruger den verificerede gemte outputfil.

@@ -53,6 +53,15 @@ def test_missing_text_gets_verified_word_comment_on_pink_anchor(tmp_path):
     with ZipFile(target) as archive:
         assert 'word/comments.xml' in archive.namelist()
         comments=archive.read('word/comments.xml'); assert b'Et gult lys blinkede i ventesalen.' in comments and b'Afrejsen' in comments
-        assert comments.count(b'<w:comment ') == 2
+        assert comments.count(b'<w:comment ') == 3
         assert b'commentReference' in archive.read('word/document.xml')
         assert b'comments' in archive.read('word/_rels/document.xml.rels')
+
+def test_extra_text_is_yellow_and_gets_its_own_verified_comment(tmp_path):
+    root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; target=tmp_path/'extra-comment.docx'
+    findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),extract_docx(root/'pdf_docx_example_converted.docx'))
+    outcomes=create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',target,findings)
+    extra=next(x for x in findings if x.category=='EXTRA_TEXT'); assert outcomes[extra.finding_id]['status']=='ANCHOR_COMMENTED'
+    with ZipFile(target) as archive:
+        assert b'FFF2CC' in archive.read('word/document.xml')
+        assert b'Mulig ekstra tekst fra PDF' in archive.read('word/comments.xml')
