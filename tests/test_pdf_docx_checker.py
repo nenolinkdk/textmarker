@@ -44,7 +44,7 @@ def test_marked_docx_is_new_valid_ooxml_and_preserves_source(tmp_path):
     marked=create_marked_docx(source,target,findings)
     assert target.exists() and source.read_bytes()==original and isinstance(marked,list)
     with ZipFile(target) as archive:
-        xml=archive.read('word/document.xml'); assert 'word/document.xml' in archive.namelist() and b'<w:highlight' in xml and b'magenta' in xml
+        xml=archive.read('word/document.xml'); assert 'word/document.xml' in archive.namelist() and b'urn:nenolink:textmarker' in xml and b'marker-id' in xml
 
 def test_missing_text_gets_verified_word_comment_on_pink_anchor(tmp_path):
     root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; target=tmp_path/'commented.docx'
@@ -68,7 +68,7 @@ def test_extra_text_is_yellow_and_gets_its_own_verified_comment(tmp_path):
         document_xml=archive.read('word/document.xml')
         # Comment insertion must preserve the earlier pink anchor while
         # adding the yellow extra-text shading to its own run.
-        assert b'w:highlight' in document_xml and b'magenta' in document_xml and b'yellow' in document_xml
+        assert b'marker-id' in document_xml and b'w:highlight' not in document_xml and b'w:shd' not in document_xml
         assert b'Mulig ekstra tekst fra PDF' in archive.read('word/comments.xml')
         assert archive.read('word/comments.xml').count(b'<w:comment ') == 3
 
@@ -80,9 +80,9 @@ def test_shading_is_on_the_intended_runs_after_comments(tmp_path):
     ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
     with ZipFile(target) as archive:
         xml=etree.fromstring(archive.read('word/document.xml'))
-    runs=[(''.join(run.xpath('.//w:t/text()',namespaces=ns)),run.xpath('./w:rPr/w:highlight/@w:val',namespaces=ns)) for run in xml.xpath('.//w:body/w:p/w:r',namespaces=ns)]
-    assert any('På perronen' in text and fill == ['magenta'] for text,fill in runs)
-    assert any('Toget forsvandt' in text and fill == ['yellow'] for text,fill in runs)
+    runs=[(''.join(run.xpath('.//w:t/text()',namespaces=ns)),run.xpath('./w:rPr/w:color/@w:val',namespaces=ns)) for run in xml.xpath('.//w:body/w:p/w:r',namespaces=ns)]
+    assert any('[' in text and fill == ['FF00FF'] for text,fill in runs)
+    assert any('[' in text and fill == ['D97706'] for text,fill in runs)
 
 def test_isolated_color_engine_applies_all_four_colors_and_priority(tmp_path):
     from docx import Document

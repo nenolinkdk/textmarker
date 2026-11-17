@@ -15,9 +15,9 @@ MARKER_COLORS = {'MISSING_TEXT':'FF00FF','CHANGED_TEXT':'2563EB','EXTRA_TEXT':'D
 NOT_CREATED='NOT_CREATED'; MARKED='MARKED'; ANCHOR_MARKED='ANCHOR_MARKED'; ANCHOR_COMMENTED='ANCHOR_COMMENTED'; MANUAL_REVIEW='MANUAL_REVIEW'; FAILED='FAILED'
 
 def _highlight(run, color):
-    # Use stable Word highlight names for permanent visible marking.
-    category = next((key for key, value in COLORS.items() if value == color), 'EXTRA_TEXT')
-    highlight_run(run, WORD_HIGHLIGHT.get(category, 'yellow'))
+    # I.8B21 standard: original text is never newly highlighted. The legacy
+    # function remains as an isolated compatibility hook only.
+    return None
 
 def create_marked_docx(source, destination, findings):
     outcomes = create_marked_docx_with_status(source, destination, findings)
@@ -46,8 +46,8 @@ def create_marked_docx_with_status(source, destination, findings, include_commen
         hit=False
         for run_index, run in enumerate(paragraph.runs):
             if any(candidate and candidate in run.text for candidate in needles) and run._r not in used_runs:
-                _highlight(run,color); used_runs.add(run._r); hit=True
-                outcomes[finding.finding_id].update(run_index=run_index, highlight=WORD_HIGHLIGHT.get(finding.category, 'yellow'))
+                used_runs.add(run._r); hit=True
+                outcomes[finding.finding_id].update(run_index=run_index)
         # Alignment can associate an extra sentence with the preceding
         # repeated paragraph. Search the following paragraphs for the exact
         # extra passage before falling back to a broad paragraph anchor.
@@ -55,15 +55,15 @@ def create_marked_docx_with_status(source, destination, findings, include_commen
             for candidate_paragraph in doc.paragraphs[para:]:
                 for run_index, run in enumerate(candidate_paragraph.runs):
                     if any(candidate and candidate in run.text for candidate in needles) and run._r not in used_runs:
-                        _highlight(run, color); used_runs.add(run._r); hit=True
-                        outcomes[finding.finding_id].update(location=f'DOCX-afsnit {doc.paragraphs.index(candidate_paragraph)+1}', run_index=run_index, highlight=WORD_HIGHLIGHT.get(finding.category, 'yellow'))
+                        used_runs.add(run._r); hit=True
+                        outcomes[finding.finding_id].update(location=f'DOCX-afsnit {doc.paragraphs.index(candidate_paragraph)+1}', run_index=run_index)
                         break
                 if hit: break
         if not hit and finding.category in ('MISSING_TEXT','EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
             run=paragraph.runs[0]
             if run._r not in used_runs:
-                _highlight(run, color); used_runs.add(run._r); hit=True
-                outcomes[finding.finding_id].update(run_index=0, highlight=WORD_HIGHLIGHT.get(finding.category, 'yellow'))
+                used_runs.add(run._r); hit=True
+                outcomes[finding.finding_id].update(run_index=0)
         if hit:
             outcomes[finding.finding_id].update(status=ANCHOR_MARKED if finding.category=='MISSING_TEXT' else MARKED,color=color)
         else:
@@ -77,7 +77,7 @@ def create_marked_docx_with_status(source, destination, findings, include_commen
             colors={node.get(qn('w:fill')) for node in xml.xpath('.//w:shd',namespaces={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'})}
             highlights={node.get(qn('w:val')) for node in xml.xpath('.//w:highlight',namespaces={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'})}
             for outcome in outcomes.values():
-                if outcome['status'] not in (MARKED,ANCHOR_MARKED) or outcome.get('run_index') is None:
+                if outcome['status'] not in (MARKED,ANCHOR_MARKED) or not outcome.get('highlight') or outcome.get('run_index') is None:
                     continue
                 try:
                     para_no=int(str(outcome['location']).split()[-1])

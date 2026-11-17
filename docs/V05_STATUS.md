@@ -343,3 +343,5 @@ I.8B11 introducerer den isolerede `color_engine` uden kommentaransvar. Den bruge
 I.8B12 skifter den isolerede farvemotor til permanente Word `w:highlight`-farver: `magenta`, `darkYellow`, `yellow` og `cyan`. Kommentarer indsættes fortsat separat, og manuel Word-godkendelse efter luk/genåbning afventer.
 I.8B13 diagnosticerer hvert fund med DOCX-afsnit, run-indeks, Word-highlight, overlapprioritet og verificeret markeringstilstand. Farvemotoren er ikke omskrevet; output genereres fortsat fra original-DOCX, og overlap forklares eksplicit som manuel kontrol.
 I.8B16 tilføjer retteversion og sikker oprydning: kontrolnoter identificeres med `QC_NOTE_<finding_id>`-bookmarks, og egne highlights markeres med et teknisk Quality Checker-attribut. Ren DOCX oprettes som ny fil; almindelig tekst i firkantede parenteser fjernes ikke.
+
+I.8B21 ændrer standardkontrolkopien til korte, nummererede kontrolmærker som separate Word-runs med farvet `w:color`. Originaltekst får ingen ny `w:highlight`/`w:shd`; eksisterende formatering bevares. Word-kommentarer er fortsat valgfrie og aktiveret som standard i GUI'en. Visuel kontrol i Microsoft Word afventer manuel accept.

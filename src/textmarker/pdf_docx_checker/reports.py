@@ -14,6 +14,7 @@ def export_html(findings,path,pdf_name='',docx_name='',statuses=None):
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
     cells=[]
     for item in findings:
-        data=item.as_dict(); outcome=statuses.get(item.finding_id,{}) if statuses else {}; data.update({'marking_status':outcome.get('status',''),'marking_color':outcome.get('color',''),'marking_location':outcome.get('location',''),'marking_reason':outcome.get('reason','')}); cells.append('<tr>'+''.join('<td>'+html.escape(str(data.get(field,'') if data.get(field) is not None else ''))+'</td>' for field in REPORT_FIELDS+MARKING_FIELDS)+'</tr>')
+        data=item.as_dict(); outcome=statuses.get(item.finding_id,{}) if statuses else {}; data.update({'marking_status':outcome.get('status',''),'marking_color':outcome.get('color',''),'marking_location':outcome.get('location',''),'marking_reason':outcome.get('reason',''),'marker':outcome.get('marker',''),'marker_color':outcome.get('marker_color','')}); cells.append('<tr>'+''.join('<td>'+html.escape(str(data.get(field,'') if data.get(field) is not None else ''))+'</td>' for field in REPORT_FIELDS+MARKING_FIELDS)+'</tr>')
     header=''.join('<th>'+html.escape(field)+'</th>' for field in REPORT_FIELDS+MARKING_FIELDS)
     path.write_text("<!doctype html><meta charset='utf-8'><title>PDF–DOCX Quality Checker</title><h1>PDF–DOCX kontrol</h1><p>"+html.escape(pdf_name)+' → '+html.escape(docx_name)+"</p><table><thead><tr>"+header+'</tr></thead><tbody>'+''.join(cells)+'</tbody></table>',encoding='utf-8')
+
