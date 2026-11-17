@@ -85,6 +85,8 @@ I.8B3: eksempelparrets manglende tekst får pink kontrolanker på DOCX-afsnit 3,
 
 I.8B5: eksempelparret giver `ANCHOR_COMMENTED`; `comments.xml`, relation, content type, `commentRangeStart`, `commentRangeEnd` og `commentReference` er valideret. Den nye regressionstest kontrollerer kommentarens fulde manglende PDF-tekst.
 
+I.8B6: eksempelparret giver to udeladelsesfund på PDF-side 1 og 3. Begge får pink anker, unik kommentar-ID og verificeret kommentarstatus; `Afrejsen` udskilles ikke længere som del af et ændret tekstfund.
+
 ### Begrænsninger
 
 OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 liste-moduler er bevaret; PDF-DOCX-kontrollen har en selvstændig launcherknap, så den ikke åbnes via Indstillinger eller kun via Hjælp.

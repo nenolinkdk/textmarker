@@ -19,7 +19,17 @@ def analyze_documents(pdf, docx):
         pi=i1 if i1 < len(p) else None; di=j1 if j1 < len(d) else None
         if tag == "delete": add("MISSING_TEXT",pi,di,pe,"", "Høj")
         elif tag == "insert": add("EXTRA_TEXT",pi,di,"",de,"Høj")
-        else: add("CHANGED_TEXT",pi,di,pe,de,"Mellem")
+        else:
+            # A replacement can contain both a genuinely changed sentence and
+            # a short PDF-only heading. Split PDF-only segments first so an
+            # omitted heading is not hidden inside CHANGED_TEXT.
+            missing_indices=[i for i in range(i1,i2) if (i2-i1>1 or j2-j1>1) and max((SequenceMatcher(a=p[i],b=d[j]).ratio() for j in range(j1,j2)),default=0.0) < 0.55]
+            for missing_i in missing_indices:
+                add("MISSING_TEXT",missing_i,di,pdf.segments[missing_i].text,de,"Høj")
+            remaining=[i for i in range(i1,i2) if i not in missing_indices]
+            if remaining:
+                pe2=" ".join(pdf.segments[i].text for i in remaining)
+                add("CHANGED_TEXT",remaining[0],di,pe2,de,"Mellem")
     seen={}
     for i, value in enumerate(d):
         if len(value) > 20 and value in seen: add("REPEATED_TEXT",None,i,"",docx.segments[i].text,"Høj","Advarsel","Kontrollér om afsnittet er gentaget")

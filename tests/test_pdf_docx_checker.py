@@ -33,7 +33,8 @@ def test_bundled_example_pair_matches_manifest_categories():
     findings=analyze_documents(pdf,docx)
     assert pdf.page_count == 3 and docx.paragraph_count == 7
     assert {item.category for item in findings} == {'MISSING_TEXT','EXTRA_TEXT','CHANGED_TEXT','REPEATED_TEXT'}
-    assert {item.pdf_page for item in findings if item.pdf_page} >= {1,2}
+    assert len([item for item in findings if item.category=='MISSING_TEXT']) == 2
+    assert {item.pdf_page for item in findings if item.pdf_page} >= {1,2,3}
 
 def test_marked_docx_is_new_valid_ooxml_and_preserves_source(tmp_path):
     root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; source=root/'pdf_docx_example_converted.docx'; target=tmp_path/'marked.docx'
@@ -47,10 +48,11 @@ def test_missing_text_gets_verified_word_comment_on_pink_anchor(tmp_path):
     root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; target=tmp_path/'commented.docx'
     findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),extract_docx(root/'pdf_docx_example_converted.docx'))
     outcomes=create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',target,findings)
-    missing=next(x for x in findings if x.category=='MISSING_TEXT')
-    assert outcomes[missing.finding_id]['status']==ANCHOR_COMMENTED
+    missing=[x for x in findings if x.category=='MISSING_TEXT']
+    assert all(outcomes[x.finding_id]['status']==ANCHOR_COMMENTED for x in missing)
     with ZipFile(target) as archive:
         assert 'word/comments.xml' in archive.namelist()
-        assert b'Et gult lys blinkede i ventesalen.' in archive.read('word/comments.xml')
+        comments=archive.read('word/comments.xml'); assert b'Et gult lys blinkede i ventesalen.' in comments and b'Afrejsen' in comments
+        assert comments.count(b'<w:comment ') == 2
         assert b'commentReference' in archive.read('word/document.xml')
         assert b'comments' in archive.read('word/_rels/document.xml.rels')

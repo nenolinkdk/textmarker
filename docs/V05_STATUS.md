@@ -334,3 +334,5 @@ I.8B2 rettede Word-reparationsfejlen: hex-farver blev flyttet fra ugyldig `w:hig
 I.8B3 markerer sikre `MISSING_TEXT`-fund med pink kontrolanker på det tilknyttede efterfølgende DOCX-afsnit. Manglende tekst indsættes ikke, og kommentarer er bevidst ikke delvist implementeret.
 
 I.8B5 tilføjer verificerede Word-kommentarer på pinke kontrolankre med `comments.xml`, relation, content type og kommentarreference. Kommentarens PDF-tekst bevares uændret.
+
+I.8B6 udvider eksempelparret og alignmenten til to selvstændige `MISSING_TEXT`-fund på side 1 og 3 med to unikke kommentarer.

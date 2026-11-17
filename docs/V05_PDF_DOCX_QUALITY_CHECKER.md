@@ -20,6 +20,8 @@ Ved en sikker udeladelse markeres den første sikre DOCX-passage efter udeladels
 
 Når kommentarmodulet kan validere OOXML sikkert, får det pink kontrolanker en ægte Word-kommentar med PDF-side og den uændrede manglende PDF-tekst. Kommentarstatus vises separat fra farvemarkeringen.
 
+Eksempelparrets manifest indeholder to udeladelser på forskellige PDF-sider: ventesalsteksten på side 1 og overskriften “Afrejsen” på side 3. Hver sikker udeladelse får sit eget pink anker og sin egen Word-kommentar.
+
 ## Markeret dokument og sammenligning
 
 Efter en analyse kan **Opret markeret DOCX** gemme en ny kopi med Word-kompatible highlight-farver: rød for mulig udeladelse, orange for ændret, gul for ekstra og lilla for gentaget tekst. Original-DOCX’en overskrives ikke; manglende tekst markeres ikke som om den fandtes i dokumentet.

@@ -20,6 +20,13 @@
       "category": "MISSING_TEXT",
       "pdf_page": 1,
       "pdf_excerpt": "Et gult lys blinkede i ventesalen."
+    },
+    {
+      "category": "MISSING_TEXT",
+      "pdf_page": 3,
+      "pdf_excerpt": "Afrejsen",
+      "docx_paragraph": 4,
+      "expected_status": "ANCHOR_COMMENTED"
     }
   ]
 }
