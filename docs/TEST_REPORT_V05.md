@@ -93,3 +93,4 @@ I.8B9/I.8B10: historisk sammenligning viste, at den tidligere fungerende metode 
 ### Begrænsninger
 
 OCR, automatisk rettelse og Word-kommentarer er ikke implementeret i v0.1. Launcherens eksisterende 12 liste-moduler er bevaret; PDF-DOCX-kontrollen har en selvstændig launcherknap, så den ikke åbnes via Indstillinger eller kun via Hjælp.
+I.8B11: den nye isolerede farvemotor testes med fire uafhængige afsnit og præcise runs. A/B/C-fixtures er genereret; A (farver alene) og B (farver + kommentarer) er XML-validerede, men ikke manuelt åbnet i Word i dette miljø. C er genereret fra det eksisterende eksempelpar.

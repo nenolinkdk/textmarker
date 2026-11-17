@@ -6,21 +6,13 @@ from docx.oxml.ns import qn
 from zipfile import ZipFile
 from lxml import etree
 from .comments import add_missing_comments, verify_comments
+from .color_engine import shade_run
 
 COLORS = {'MISSING_TEXT':'FF99CC','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
 NOT_CREATED='NOT_CREATED'; MARKED='MARKED'; ANCHOR_MARKED='ANCHOR_MARKED'; ANCHOR_COMMENTED='ANCHOR_COMMENTED'; MANUAL_REVIEW='MANUAL_REVIEW'; FAILED='FAILED'
 
 def _highlight(run, color):
-    props = run._r.get_or_add_rPr()
-    for tag in ('w:highlight','w:shd'):
-        old = props.find(qn(tag))
-        if old is not None: props.remove(old)
-    # w:highlight accepts only named Word colors.  Use the OOXML shading
-    # element for the six-digit pastel colors used by the UI.
-    # `clear` with an explicit fill is the Word-compatible shading form used
-    # by the last visually working implementation.  The fill is retained on
-    # the run itself when comment range markers are added later.
-    node = OxmlElement('w:shd'); node.set(qn('w:val'), 'clear'); node.set(qn('w:color'), 'auto'); node.set(qn('w:fill'), color); props.append(node)
+    shade_run(run, color)
 
 def create_marked_docx(source, destination, findings):
     outcomes = create_marked_docx_with_status(source, destination, findings)

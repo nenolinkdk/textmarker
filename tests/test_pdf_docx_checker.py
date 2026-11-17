@@ -7,6 +7,7 @@ from textmarker.pdf_docx_checker.marking import create_marked_docx
 from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, ANCHOR_COMMENTED
 from docx import Document
 from zipfile import ZipFile
+from textmarker.pdf_docx_checker.color_engine import apply_color_operations
 
 def snap(name, values, page=False):
     return DocumentSnapshot(name, tuple(Segment(i,v,i+1) for i,v in enumerate(values)), len(values) if page else 0, len(values))
@@ -82,3 +83,26 @@ def test_shading_is_on_the_intended_runs_after_comments(tmp_path):
     runs=[(''.join(run.xpath('.//w:t/text()',namespaces=ns)),run.xpath('./w:rPr/w:shd/@w:fill',namespaces=ns),run.xpath('./w:rPr/w:shd/@w:val',namespaces=ns)) for run in xml.xpath('.//w:body/w:p/w:r',namespaces=ns)]
     assert any('På perronen' in text and fill == ['FF99CC'] and val == ['clear'] for text,fill,val in runs)
     assert any('Toget forsvandt' in text and fill == ['FFF2CC'] and val == ['clear'] for text,fill,val in runs)
+
+def test_isolated_color_engine_applies_all_four_colors_and_priority(tmp_path):
+    from docx import Document
+    from lxml import etree
+    doc=Document()
+    for text in ('TEST PINK','TEST ORANGE','TEST GUL','TEST LILLA'):
+        doc.add_paragraph(text)
+    operations=[
+        {'finding_id':'p','paragraph':1,'text':'TEST PINK','category':'MISSING_TEXT'},
+        {'finding_id':'o','paragraph':2,'text':'TEST ORANGE','category':'CHANGED_TEXT'},
+        {'finding_id':'y','paragraph':3,'text':'TEST GUL','category':'EXTRA_TEXT'},
+        {'finding_id':'l','paragraph':4,'text':'TEST LILLA','category':'REPEATED_TEXT'},
+    ]
+    assert apply_color_operations(doc, operations) == ['p','o','y','l']
+    target=tmp_path/'isolated-colors.docx'; doc.save(target)
+    ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+    with ZipFile(target) as archive:
+        xml=etree.fromstring(archive.read('word/document.xml'))
+    expected=('FF99CC','F4B183','FFF2CC','D9B3FF')
+    for paragraph, fill in zip(xml.xpath('.//w:body/w:p',namespaces=ns), expected):
+        run=paragraph.xpath('./w:r',namespaces=ns)[0]
+        assert run.xpath('./w:rPr/w:shd/@w:fill',namespaces=ns)==[fill]
+        assert run.xpath('./w:rPr/w:shd/@w:val',namespaces=ns)==['clear']
