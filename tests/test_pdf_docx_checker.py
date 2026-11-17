@@ -80,5 +80,5 @@ def test_shading_is_on_the_intended_runs_after_comments(tmp_path):
     with ZipFile(target) as archive:
         xml=etree.fromstring(archive.read('word/document.xml'))
     runs=[(''.join(run.xpath('.//w:t/text()',namespaces=ns)),run.xpath('./w:rPr/w:shd/@w:fill',namespaces=ns),run.xpath('./w:rPr/w:shd/@w:val',namespaces=ns)) for run in xml.xpath('.//w:body/w:p/w:r',namespaces=ns)]
-    assert any('På perronen' in text and fill == ['FF99CC'] and val == ['solid'] for text,fill,val in runs)
-    assert any('Toget forsvandt' in text and fill == ['FFF2CC'] and val == ['solid'] for text,fill,val in runs)
+    assert any('På perronen' in text and fill == ['FF99CC'] and val == ['clear'] for text,fill,val in runs)
+    assert any('Toget forsvandt' in text and fill == ['FFF2CC'] and val == ['clear'] for text,fill,val in runs)

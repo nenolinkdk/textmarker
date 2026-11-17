@@ -24,6 +24,6 @@ Eksempelparrets manifest indeholder to udeladelser på forskellige PDF-sider: ve
 
 ## Markeret dokument og sammenligning
 
-Efter en analyse kan **Opret markeret DOCX** gemme en ny kopi med Word-kompatible `w:shd`-farver (`w:val="solid"`): pink for kontrolanker, orange for ændret, gul for ekstra og lilla for gentaget tekst. Word-kommentarer indsættes omkring eksisterende runs og ændrer ikke deres formatering. Ved overlap vælges én synlig farve deterministisk, mens øvrige fund bevares i resultatlisten/rapporten. Original-DOCX’en overskrives ikke; manglende tekst markeres ikke som om den fandtes i dokumentet.
+Efter en analyse kan **Opret markeret DOCX** gemme en ny kopi med Word-kompatible `w:shd`-farver (`w:val="clear"` og eksplicit `w:fill`): pink for kontrolanker, orange for ændret, gul for ekstra og lilla for gentaget tekst. Word-kommentarer indsættes omkring eksisterende runs og ændrer ikke deres formatering. Ved overlap vælges én synlig farve deterministisk, mens øvrige fund bevares i resultatlisten/rapporten. Original-DOCX’en overskrives ikke; manglende tekst markeres ikke som om den fandtes i dokumentet.
 
 **Sammenlign dokumenter** åbner et separat vindue med en faktisk PDF-side i venstre panel og en tydeligt tekstbaseret DOCX-visning i højre panel. PDF-side, DOCX-afsnit, zoom og funduddrag vises separat, fordi Word-layout og PDF-sider ikke nødvendigvis svarer én-til-én. Usikre placeringer skal kontrolleres manuelt.
