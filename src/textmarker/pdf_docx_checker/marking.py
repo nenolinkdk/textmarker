@@ -23,7 +23,7 @@ def create_marked_docx(source, destination, findings):
 def create_marked_docx_with_status(source, destination, findings):
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve(): raise ValueError('Markeret DOCX skal gemmes som en ny fil.')
-    copy2(source, destination); doc=Document(str(destination)); outcomes={f.finding_id:{'status':NOT_CREATED,'color':None,'highlight':None,'run_index':None,'overlap_priority':{'MISSING_TEXT':40,'CHANGED_TEXT':30,'EXTRA_TEXT':20,'REPEATED_TEXT':10}.get(f.category,0),'location':f'DOCX-afsnit {f.docx_paragraph}' if f.docx_paragraph else None,'reason':''} for f in findings}; used_runs=set()
+    copy2(source, destination); doc=Document(str(destination)); outcomes={f.finding_id:{'phase':'ANALYZED','status':NOT_CREATED,'color':None,'highlight':None,'run_index':None,'overlap_priority':{'MISSING_TEXT':40,'CHANGED_TEXT':30,'EXTRA_TEXT':20,'REPEATED_TEXT':10}.get(f.category,0),'location':f'DOCX-afsnit {f.docx_paragraph}' if f.docx_paragraph else None,'reason':''} for f in findings}; used_runs=set()
     for finding in findings:
         para = finding.docx_paragraph
         if not para or not (1 <= para <= len(doc.paragraphs)):
@@ -66,6 +66,8 @@ def create_marked_docx_with_status(source, destination, findings):
         else:
             outcomes[finding.finding_id].update(status=MANUAL_REVIEW,reason='Overlap: højere prioriteret fund beholdt synlig farve; dette fund er bevaret i rapporten og kræver manuel kontrol.')
     doc.save(str(destination))
+    for outcome in outcomes.values():
+        if outcome['status'] in (MARKED, ANCHOR_MARKED): outcome['phase']='COLORED'
     try:
         with ZipFile(destination) as archive:
             xml=etree.fromstring(archive.read('word/document.xml'))
@@ -94,5 +96,29 @@ def create_marked_docx_with_status(source, destination, findings):
     except Exception as exc:
         for outcome in outcomes.values():
             if outcome['status']==ANCHOR_MARKED: outcome.update(status=ANCHOR_MARKED,reason=f'Pink anker oprettet uden kommentar: {exc}')
+    # Comments are now present. Re-open the final OOXML-backed document and
+    # apply highlights last, so comment anchors cannot influence formatting.
+    try:
+        final_doc=Document(str(destination))
+        for finding in findings:
+            outcome=outcomes[finding.finding_id]
+            if outcome['status'] not in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED) or not finding.docx_paragraph:
+                continue
+            para_no=int(str(outcome['location']).split()[-1]) if outcome.get('location') else finding.docx_paragraph
+            if not (1 <= para_no <= len(final_doc.paragraphs)): continue
+            paragraph=final_doc.paragraphs[para_no-1]
+            needles=[finding.docx_excerpt.strip()] if finding.docx_excerpt.strip() else []
+            if finding.category=='EXTRA_TEXT': needles += [p.strip() for p in reversed(finding.docx_excerpt.split('. ')) if p.strip()]
+            matched=False
+            for run in paragraph.runs:
+                if (not needles and finding.category=='MISSING_TEXT' and not matched) or any(n and n in run.text for n in needles):
+                    _highlight(run, COLORS.get(finding.category, COLORS['UNCERTAIN'])); matched=True; break
+            if matched: outcome['phase']='COLORED'
+        final_doc.save(str(destination))
+    except Exception as exc:
+        for outcome in outcomes.values():
+            if outcome['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED): outcome.update(phase='ERROR',status=FAILED,reason=f'Farvefasen efter kommentarer fejlede: {exc}')
+    for outcome in outcomes.values():
+        if outcome['phase']=='COLORED' or outcome['status']==ANCHOR_COMMENTED: outcome['phase']='VERIFIED'
     create_marked_docx_with_status.last_outcomes = outcomes
     return outcomes
