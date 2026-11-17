@@ -112,7 +112,7 @@ def test_correction_notes_are_bookmarked_and_cleaning_is_safe(tmp_path):
     original=source.read_bytes(); create_correction_version(source,corrected,findings)
     assert source.read_bytes()==original
     with ZipFile(corrected) as archive:
-        xml=archive.read('word/document.xml'); assert b'QC_NOTE_' in xml and b'KONTROL' in xml
+        xml=archive.read('word/document.xml'); assert b'QC_MARK_' in xml and b'[PDFDOCX-' in xml
     assert create_clean_docx(corrected,clean) == len(findings)
     with ZipFile(clean) as archive:
         assert b'QC_NOTE_' not in archive.read('word/document.xml')
