@@ -59,6 +59,25 @@ def test_missing_text_gets_verified_word_comment_on_pink_anchor(tmp_path):
         assert b'commentReference' in archive.read('word/document.xml')
         assert b'comments' in archive.read('word/_rels/document.xml.rels')
 
+def test_word_comment_modes_filter_and_preserve_colored_markers(tmp_path):
+    root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'
+    findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),extract_docx(root/'pdf_docx_example_converted.docx'))
+    all_target=tmp_path/'all.docx'; none_target=tmp_path/'none.docx'; important_target=tmp_path/'important.docx'
+    all_outcomes=create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',all_target,findings,comment_mode='all')
+    none_outcomes=create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',none_target,findings,comment_mode='none')
+    important_outcomes=create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',important_target,findings,comment_mode='important',security_threshold='Mellem')
+    with ZipFile(all_target) as archive:
+        comments=archive.read('word/comments.xml')
+        assert all(b'['+f.finding_id.encode()+b']' in comments for f in findings if all_outcomes[f.finding_id].get('comment_id'))
+        assert b'w:highlight' not in archive.read('word/document.xml') and b'w:shd' not in archive.read('word/document.xml')
+    with ZipFile(none_target) as archive:
+        assert 'word/comments.xml' not in archive.namelist()
+        assert b'marker-id' in archive.read('word/document.xml')
+    all_count=sum(bool(x.get('comment_id')) for x in all_outcomes.values())
+    important_count=sum(bool(x.get('comment_id')) for x in important_outcomes.values())
+    assert all_count >= important_count >= 0
+    assert not any(x.get('comment_id') for x in none_outcomes.values())
+
 def test_extra_text_is_yellow_and_gets_its_own_verified_comment(tmp_path):
     root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; target=tmp_path/'extra-comment.docx'
     findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),extract_docx(root/'pdf_docx_example_converted.docx'))

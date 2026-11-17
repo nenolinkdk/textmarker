@@ -11,7 +11,7 @@ COMMENTS_TYPE='http://schemas.openxmlformats.org/officeDocument/2006/relationshi
 
 def _w(tag): return f'{{{W}}}{tag}'
 
-def add_missing_comments(path, findings, outcomes, locale='da'):
+def add_missing_comments(path, findings, outcomes, locale='da', comment_mode='all', security_threshold='Mellem'):
     path=Path(path); source=ZipFile(path); names=source.namelist(); document=etree.fromstring(source.read('word/document.xml'))
     rels=etree.fromstring(source.read('word/_rels/document.xml.rels')); content=etree.fromstring(source.read('[Content_Types].xml'))
     existing=etree.fromstring(source.read('word/comments.xml')) if 'word/comments.xml' in names else etree.Element(_w('comments'),nsmap={'w':W})
@@ -19,8 +19,11 @@ def add_missing_comments(path, findings, outcomes, locale='da'):
     next_id=max(used,default=-1)+1; paragraphs=document.xpath('.//w:body/w:p',namespaces={'w':W}); added=[]
     texts={'da':('Mulig udeladelse fra PDF-side','Følgende tekst findes i PDF’en, men ikke i DOCX:','Kontrollér placeringen umiddelbart før det markerede afsnit.'),'en':('Possible omission from PDF page','The following text is present in the PDF but not in the DOCX:','Check the placement immediately before the marked paragraph.'),'fr':('Omission possible de la page PDF','Le texte suivant est présent dans le PDF mais pas dans le DOCX :','Vérifiez le texte immédiatement avant le paragraphe marqué.'),'sv':('Möjlig utelämning från PDF-sida','Följande text finns i PDF-filen men inte i DOCX-filen:','Kontrollera placeringen omedelbart före det markerade stycket.'),'nb':('Mulig utelatelse fra PDF-side','Følgende tekst finnes i PDF-en, men ikke i DOCX-filen:','Kontroller plasseringen rett før det markerte avsnittet.'),'de':('Mögliche Auslassung auf PDF-Seite','Der folgende Text steht in der PDF, aber nicht in der DOCX:','Prüfen Sie die Stelle unmittelbar vor dem markierten Absatz.')}
     heading, intro, advice=texts.get(locale,texts['da'])
+    levels={'Lav': 0, 'Mellem': 1, 'Høj': 2}
     for finding in findings:
         outcome=outcomes.get(finding.finding_id,{})
+        if comment_mode == 'none': continue
+        if comment_mode == 'important' and levels.get(finding.confidence, 0) < levels.get(security_threshold, 1): continue
         if finding.category not in ('MISSING_TEXT','EXTRA_TEXT','CHANGED_TEXT','REPEATED_TEXT') or outcome.get('status') not in ('ANCHOR_MARKED','MARKED') or not finding.docx_paragraph: continue
         try: paragraph_no=int(str(outcome.get('location') or '').split()[-1])
         except ValueError: paragraph_no=finding.docx_paragraph
@@ -35,10 +38,11 @@ def add_missing_comments(path, findings, outcomes, locale='da'):
         if run is None: continue
         cid=next_id; next_id+=1; start=etree.Element(_w('commentRangeStart')); start.set(_w('id'),str(cid)); end=etree.Element(_w('commentRangeEnd')); end.set(_w('id'),str(cid)); ref=etree.Element(_w('r')); rpr=etree.SubElement(ref,_w('rPr')); style=etree.SubElement(rpr,_w('rStyle')); style.set(_w('val'),'CommentReference'); reference=etree.SubElement(ref,_w('commentReference')); reference.set(_w('id'),str(cid)); p.insert(p.index(run),start); p.insert(p.index(run)+1,end); p.insert(p.index(end)+1,ref)
         comment=etree.SubElement(existing,_w('comment')); comment.set(_w('id'),str(cid)); comment.set(_w('author'),'Nenolink Text Tools'); comment.set(_w('date'),'2026-01-01T00:00:00Z'); para=etree.SubElement(comment,_w('p')); text=etree.SubElement(etree.SubElement(para,_w('r')),_w('t'))
-        if finding.category=='EXTRA_TEXT': text.text='Mulig ekstra tekst fra PDF–DOCX-konverteringen. Denne tekst findes i DOCX, men blev ikke fundet i original-PDF’en. Kontrollér, om afsnittet skal slettes.'
-        elif finding.category=='CHANGED_TEXT': text.text=f'Ændret tekst. PDF-side {finding.pdf_page}: sammenlign "{finding.pdf_excerpt}" med DOCX-teksten.'
-        elif finding.category=='REPEATED_TEXT': text.text=f'Gentaget tekst. Kontrollér DOCX-afsnittet mod PDF-side {finding.pdf_page or "ukendt"} og fjern kun gentagelsen, hvis den er forkert.'
-        else: text.text=f'{heading} {finding.pdf_page}\n\n{intro}\n\n"{finding.pdf_excerpt}"\n\n{advice}'
+        prefix=f'[{finding.finding_id}] '
+        if finding.category=='EXTRA_TEXT': text.text=prefix+'Mulig ekstra tekst fra PDF–DOCX-konverteringen. Denne tekst findes i DOCX, men blev ikke fundet i original-PDF’en. Kontrollér, om afsnittet skal slettes.'
+        elif finding.category=='CHANGED_TEXT': text.text=prefix+f'Ændret tekst. PDF-side {finding.pdf_page}: sammenlign "{finding.pdf_excerpt}" med DOCX-teksten.'
+        elif finding.category=='REPEATED_TEXT': text.text=prefix+f'Gentaget tekst. Kontrollér DOCX-afsnittet mod PDF-side {finding.pdf_page or "ukendt"} og fjern kun gentagelsen, hvis den er forkert.'
+        else: text.text=prefix+f'{heading} {finding.pdf_page}\n\n{intro}\n\n"{finding.pdf_excerpt}"\n\n{advice}'
         added.append((finding.finding_id,cid))
     if not added: source.close(); return {}
     rel_ids={x.get('Id') for x in rels}; rid='rIdComments'; n=1

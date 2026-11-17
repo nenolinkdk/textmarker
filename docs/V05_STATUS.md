@@ -345,3 +345,5 @@ I.8B13 diagnosticerer hvert fund med DOCX-afsnit, run-indeks, Word-highlight, ov
 I.8B16 tilføjer retteversion og sikker oprydning: kontrolnoter identificeres med `QC_NOTE_<finding_id>`-bookmarks, og egne highlights markeres med et teknisk Quality Checker-attribut. Ren DOCX oprettes som ny fil; almindelig tekst i firkantede parenteser fjernes ikke.
 
 I.8B21 ændrer standardkontrolkopien til korte, nummererede kontrolmærker som separate Word-runs med farvet `w:color`. Originaltekst får ingen ny `w:highlight`/`w:shd`; eksisterende formatering bevares. Word-kommentarer er fortsat valgfrie og aktiveret som standard i GUI'en. Visuel kontrol i Microsoft Word afventer manuel accept.
+
+I.8B22 tilføjer valg af Word-kommentarer: alle fund, kun væsentlige fund eller ingen. Tærsklen for væsentlige fund er som standard `Mellem`. Kommentarer oprettes kun ved sikre tekst- eller afsnitsankre, og fund-ID medtages i både kontrolmærke, kommentar og rapport.
