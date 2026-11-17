@@ -44,7 +44,7 @@ def highlight_run(run, color_name):
     node = OxmlElement('w:highlight')
     node.set(qn('w:val'), color_name)
     props.append(node)
-    node.set(f'{{{QC_NS}}}generated', '1')
+    props.set(f'{{{QC_NS}}}generated', '1')
 
 def apply_color_operations(document, operations, priorities=None):
     """Apply operations of ``paragraph``, ``text``, ``category`` and optional ``priority``.
