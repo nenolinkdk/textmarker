@@ -31,4 +31,4 @@ En regel er et kontrollerbart udtryk; en regelpakke samler regler til et sprogpa
 Et begreb samler betydningen; en term er en konkret betegnelse; en oversættelse er termen på et andet sprog; et synonym er en alternativ term på samme sprog. Eksempel: begrebet “hilsen” har `Hello` på engelsk og `Hej` på dansk.
 ## PDF–DOCX-kontrol
 
-Vælg PDF–DOCX-kontrol i hovednavigationen. Vælg original PDF og konverteret DOCX, eller klik Indlæs eksempelpar. Programmet analyserer automatisk og viser manglende, ekstra, ændret og gentaget tekst med PDF-side og DOCX-afsnit. Eksportér rapporten til CSV eller HTML.
+Vælg PDF–DOCX-kontrol i hovednavigationen. Vælg original PDF og konverteret DOCX, eller klik **Indlæs eksempelpar**. Gennemgå fundene, og klik **Opret markeret DOCX** for en separat kontrolkopi. Kontrolmærkerne er korte og farvede: magenta manglende tekst, blå ændret tekst, orange ekstra tekst og lilla gentaget tekst. Vælg Word-kommentarer: **Alle fund**, **Kun væsentlige fund** eller **Ingen**; kun sikre ankre kommenteres, mens usikre fund kræver manuel kontrol. Eksportér CSV eller HTML. Original PDF og DOCX ændres aldrig.

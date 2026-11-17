@@ -41,4 +41,4 @@ A rule is a checkable expression; a rule pack groups rules for a language pair o
 A concept stores the shared meaning; a term is a concrete designation; a translation is the term in another language; a synonym is an alternative term in the same language. Example: the concept “greeting” has `Hello` in English and `Hej` in Danish.
 ## PDF–DOCX Check
 
-Choose PDF–DOCX Check in the main navigation. Select the original PDF and converted DOCX, or click Load example pair. The application analyses the files and shows missing, extra, changed and repeated text with PDF page and DOCX paragraph. Export the report as CSV or HTML.
+Choose PDF–DOCX Check in the main navigation. Select the original PDF and converted DOCX, or click **Load example pair**. Review the findings and use **Create marked DOCX** to create a separate control copy. Markers are short and colored: magenta missing text, blue changed text, orange extra text and purple repeated text. Choose Word comments: **All findings**, **Important findings only** or **None**; comments are created only for secure anchors, while uncertain findings require manual review. Export CSV or HTML. Original files are never changed.

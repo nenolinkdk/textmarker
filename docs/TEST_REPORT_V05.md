@@ -100,4 +100,6 @@ I.8B13: 168 automatiserede tests består efter præcis run-verifikation. Eksempe
 I.8B21: 169 automatiserede tests består. Standardflowet opretter nu kun korte farvede kontrolmærker (`w:color`) som separate runs og tilføjer ikke nye tekst-highlights eller shading til originalteksten. HTML-rapporten medtager markeringsværdierne. Windows-opstart smoke-test bestod; manuel visuel Word-kontrol er ikke udført og står derfor fortsat som afventende.
 
 I.8B22: 170 automatiserede tests består. Kommentarvalg er testet for `Alle fund`, `Kun væsentlige fund` med tærskel `Mellem` og `Ingen`. Kommentarernes fund-ID verificeres i den gemte DOCX, mens kontrolmærkerne fortsat er farvede tekst-runs uden ny baggrundsformatering. Manuel Word-/mouseover-test afventer.
+
+I.8B23: Stabiliseringsgennemgang af PDF–DOCX-beskrivelse, seks manualversioner, Ordlister og regler samt Promptbibliotek. Ingen analyse-, database- eller FSM-motorer er omskrevet. Promptbiblioteket dokumenteres som lokal prompttekstlagring uden integreret AI-tjeneste. Åbne problemer: manuel Microsoft Word-/mouseover-accept og fuld visuel gennemgang af alle moduler på alle seks sprog.
 I.8B16: regressionstest dækker retteversion, entydige kontrolnoter, sikker fjernelse, bevaret originalfil og ny ren DOCX. Automatisk Word-åbning uden reparationsdialog og manuel brugeraccept af rettearbejdsgangen afventer.

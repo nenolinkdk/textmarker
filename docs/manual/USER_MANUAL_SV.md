@@ -48,4 +48,4 @@ En regel är ett kontrollerbart uttryck; ett regelpaket samlar regler för ett s
 Ett koncept samlar den gemensamma betydelsen; en term är en konkret benämning; en översättning är termen på ett annat språk; en synonym är en alternativ term på samma språk. Exempel: konceptet ”hälsning” har `Hello` på engelska och `Hej` på danska.
 ## PDF–DOCX-kontroll
 
-Välj PDF–DOCX-kontroll i huvudnavigeringen. Välj original-PDF och konverterad DOCX, eller klicka på Läs in exempelpar. Programmet visar saknad, extra, ändrad och upprepad text med PDF-sida och DOCX-stycke. Exportera rapporten som CSV eller HTML.
+Välj PDF–DOCX-kontroll i huvudnavigeringen. Välj original-PDF och konverterad DOCX, eller klicka på **Läs in exempelpar**. Granska fynden och skapa vid behov en separat kontrollkopia med **Skapa markerad DOCX**. Märkena är korta och färgade: magenta saknad text, blå ändrad text, orange extra text och lila upprepad text. Välj Word-kommentarer: **Alla fynd**, **Endast viktiga fynd** eller **Inga**. Kommentarer skapas bara för säkra ankare; osäkra fynd kräver manuell kontroll. Exportera CSV eller HTML. Originalfilerna ändras aldrig.

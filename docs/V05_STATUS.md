@@ -347,3 +347,5 @@ I.8B16 tilføjer retteversion og sikker oprydning: kontrolnoter identificeres me
 I.8B21 ændrer standardkontrolkopien til korte, nummererede kontrolmærker som separate Word-runs med farvet `w:color`. Originaltekst får ingen ny `w:highlight`/`w:shd`; eksisterende formatering bevares. Word-kommentarer er fortsat valgfrie og aktiveret som standard i GUI'en. Visuel kontrol i Microsoft Word afventer manuel accept.
 
 I.8B22 tilføjer valg af Word-kommentarer: alle fund, kun væsentlige fund eller ingen. Tærsklen for væsentlige fund er som standard `Mellem`. Kommentarer oprettes kun ved sikre tekst- eller afsnitsankre, og fund-ID medtages i både kontrolmærke, kommentar og rapport.
+
+I.8B23 er en dokumentations- og produktmodningsgennemgang. PDF–DOCX-modulbeskrivelsen forklarer nu input, fund, kontrolmærker, kommentarvalg, sikkerhed, eksport og beskyttelse af originalfiler. De seks manualversioner er opdateret med den aktuelle I.8B22-arbejdsgang. Ordlister/regler og Promptbibliotek er gennemgået dokumentationsmæssigt; Promptbiblioteket er lokalt og ikke en AI-tjeneste. SDLXLIFF, nye databaseformater og større motor-/FSM-ændringer er fortsat uden for scope.
