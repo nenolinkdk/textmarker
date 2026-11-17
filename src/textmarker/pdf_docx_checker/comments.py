@@ -21,12 +21,14 @@ def add_missing_comments(path, findings, outcomes, locale='da'):
     heading, intro, advice=texts.get(locale,texts['da'])
     for finding in findings:
         outcome=outcomes.get(finding.finding_id,{})
-        if finding.category not in ('MISSING_TEXT','EXTRA_TEXT') or outcome.get('status') not in ('ANCHOR_MARKED','MARKED') or not finding.docx_paragraph: continue
-        if finding.docx_paragraph>len(paragraphs): continue
-        p=paragraphs[finding.docx_paragraph-1]
+        if finding.category not in ('MISSING_TEXT','EXTRA_TEXT','CHANGED_TEXT','REPEATED_TEXT') or outcome.get('status') not in ('ANCHOR_MARKED','MARKED') or not finding.docx_paragraph: continue
+        try: paragraph_no=int(str(outcome.get('location') or '').split()[-1])
+        except ValueError: paragraph_no=finding.docx_paragraph
+        if paragraph_no>len(paragraphs): continue
+        p=paragraphs[paragraph_no-1]
         if finding.category=='EXTRA_TEXT':
             candidates=[part.strip() for part in reversed(finding.docx_excerpt.split('. ')) if part.strip()]
-            for candidate_p in paragraphs[finding.docx_paragraph:]:
+            for candidate_p in paragraphs[paragraph_no:]:
                 if any(candidate in ''.join(candidate_p.itertext()) for candidate in candidates):
                     p=candidate_p; break
         run=p.find(_w('r'))
@@ -34,6 +36,8 @@ def add_missing_comments(path, findings, outcomes, locale='da'):
         cid=next_id; next_id+=1; start=etree.Element(_w('commentRangeStart')); start.set(_w('id'),str(cid)); end=etree.Element(_w('commentRangeEnd')); end.set(_w('id'),str(cid)); ref=etree.Element(_w('r')); rpr=etree.SubElement(ref,_w('rPr')); style=etree.SubElement(rpr,_w('rStyle')); style.set(_w('val'),'CommentReference'); reference=etree.SubElement(ref,_w('commentReference')); reference.set(_w('id'),str(cid)); p.insert(p.index(run),start); p.insert(p.index(run)+1,end); p.insert(p.index(end)+1,ref)
         comment=etree.SubElement(existing,_w('comment')); comment.set(_w('id'),str(cid)); comment.set(_w('author'),'Nenolink Text Tools'); comment.set(_w('date'),'2026-01-01T00:00:00Z'); para=etree.SubElement(comment,_w('p')); text=etree.SubElement(etree.SubElement(para,_w('r')),_w('t'))
         if finding.category=='EXTRA_TEXT': text.text='Mulig ekstra tekst fra PDF–DOCX-konverteringen. Denne tekst findes i DOCX, men blev ikke fundet i original-PDF’en. Kontrollér, om afsnittet skal slettes.'
+        elif finding.category=='CHANGED_TEXT': text.text=f'Ændret tekst. PDF-side {finding.pdf_page}: sammenlign "{finding.pdf_excerpt}" med DOCX-teksten.'
+        elif finding.category=='REPEATED_TEXT': text.text=f'Gentaget tekst. Kontrollér DOCX-afsnittet mod PDF-side {finding.pdf_page or "ukendt"} og fjern kun gentagelsen, hvis den er forkert.'
         else: text.text=f'{heading} {finding.pdf_page}\n\n{intro}\n\n"{finding.pdf_excerpt}"\n\n{advice}'
         added.append((finding.finding_id,cid))
     if not added: source.close(); return {}
