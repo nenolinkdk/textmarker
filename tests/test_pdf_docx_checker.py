@@ -63,5 +63,10 @@ def test_extra_text_is_yellow_and_gets_its_own_verified_comment(tmp_path):
     outcomes=create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',target,findings)
     extra=next(x for x in findings if x.category=='EXTRA_TEXT'); assert outcomes[extra.finding_id]['status']=='ANCHOR_COMMENTED'
     with ZipFile(target) as archive:
-        assert b'FFF2CC' in archive.read('word/document.xml')
+        document_xml=archive.read('word/document.xml')
+        # Comment insertion must preserve the earlier pink anchor while
+        # adding the yellow extra-text shading to its own run.
+        assert b'FFF2CC' in document_xml and b'FF99CC' in document_xml
+        assert document_xml.count(b'w:shd') >= 2
         assert b'Mulig ekstra tekst fra PDF' in archive.read('word/comments.xml')
+        assert archive.read('word/comments.xml').count(b'<w:comment ') == 3
