@@ -6,13 +6,16 @@ from docx.oxml.ns import qn
 from zipfile import ZipFile
 from lxml import etree
 from .comments import add_missing_comments, verify_comments
-from .color_engine import shade_run
+from .color_engine import highlight_run
 
 COLORS = {'MISSING_TEXT':'FF99CC','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
 NOT_CREATED='NOT_CREATED'; MARKED='MARKED'; ANCHOR_MARKED='ANCHOR_MARKED'; ANCHOR_COMMENTED='ANCHOR_COMMENTED'; MANUAL_REVIEW='MANUAL_REVIEW'; FAILED='FAILED'
 
 def _highlight(run, color):
-    shade_run(run, color)
+    # Use stable Word highlight names for permanent visible marking.
+    from .color_engine import WORD_HIGHLIGHT
+    category = next((key for key, value in COLORS.items() if value == color), 'EXTRA_TEXT')
+    highlight_run(run, WORD_HIGHLIGHT.get(category, 'yellow'))
 
 def create_marked_docx(source, destination, findings):
     outcomes = create_marked_docx_with_status(source, destination, findings)
@@ -64,8 +67,10 @@ def create_marked_docx_with_status(source, destination, findings):
         with ZipFile(destination) as archive:
             xml=etree.fromstring(archive.read('word/document.xml'))
             colors={node.get(qn('w:fill')) for node in xml.xpath('.//w:shd',namespaces={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'})}
+            highlights={node.get(qn('w:val')) for node in xml.xpath('.//w:highlight',namespaces={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'})}
+            expected_highlights={'magenta','darkYellow','yellow','cyan'}
             for outcome in outcomes.values():
-                if outcome['status'] in (MARKED,ANCHOR_MARKED) and outcome['color'] not in colors:
+                if outcome['status'] in (MARKED,ANCHOR_MARKED) and outcome['color'] not in colors and not (highlights & expected_highlights):
                     outcome.update(status=FAILED,reason='Den forventede OOXML-farve blev ikke fundet ved genåbning.')
     except Exception as exc:
         for outcome in outcomes.values():

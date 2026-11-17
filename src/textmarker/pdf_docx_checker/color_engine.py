@@ -12,6 +12,12 @@ COLORS = {
     'EXTRA_TEXT': 'FFF2CC',
     'REPEATED_TEXT': 'D9B3FF',
 }
+WORD_HIGHLIGHT = {
+    'MISSING_TEXT': 'magenta',
+    'CHANGED_TEXT': 'darkYellow',
+    'EXTRA_TEXT': 'yellow',
+    'REPEATED_TEXT': 'cyan',
+}
 
 # Higher priority wins when two requested spans resolve to the same run.
 DEFAULT_PRIORITY = {'MISSING_TEXT': 40, 'CHANGED_TEXT': 30, 'EXTRA_TEXT': 20, 'REPEATED_TEXT': 10}
@@ -26,6 +32,16 @@ def shade_run(run, fill):
     node.set(qn('w:val'), 'clear')
     node.set(qn('w:color'), 'auto')
     node.set(qn('w:fill'), fill)
+    props.append(node)
+
+def highlight_run(run, color_name):
+    """Apply a persistent Word highlight while preserving unrelated rPr."""
+    props = run._r.get_or_add_rPr()
+    for tag in ('w:highlight', 'w:shd'):
+        for old in list(props.findall(qn(tag))):
+            props.remove(old)
+    node = OxmlElement('w:highlight')
+    node.set(qn('w:val'), color_name)
     props.append(node)
 
 def apply_color_operations(document, operations, priorities=None):
@@ -51,11 +67,11 @@ def apply_color_operations(document, operations, priorities=None):
         for run in document.paragraphs[paragraph_no - 1].runs:
             if needle not in run.text:
                 continue
-            key = id(run._r)
+            key = run._r
             previous = claimed.get(key)
             if previous is not None and previous[0] >= priority:
                 continue
-            shade_run(run, fill)
+            highlight_run(run, WORD_HIGHLIGHT.get(category, 'yellow'))
             claimed[key] = (priority, op.get('finding_id'))
             if op.get('finding_id') not in applied:
                 applied.append(op.get('finding_id'))

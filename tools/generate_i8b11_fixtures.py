@@ -2,7 +2,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from lxml import etree
 from docx import Document
-from textmarker.pdf_docx_checker.color_engine import shade_run
+from textmarker.pdf_docx_checker.color_engine import highlight_run, WORD_HIGHLIGHT
 
 OUT=Path('artifacts/i8b11_color_tests'); OUT.mkdir(parents=True, exist_ok=True)
 W='http://schemas.openxmlformats.org/wordprocessingml/2006/main'; PKG='http://schemas.openxmlformats.org/package/2006/relationships'; R='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -11,7 +11,7 @@ colors=('FF99CC','F4B183','FFF2CC','D9B3FF'); texts=('TEST PINK','TEST ORANGE','
 def base(path):
     d=Document()
     for text, color in zip(texts, colors):
-        p=d.add_paragraph(text); shade_run(p.runs[0], color)
+        p=d.add_paragraph(text); highlight_run(p.runs[0], WORD_HIGHLIGHT[('MISSING_TEXT','CHANGED_TEXT','EXTRA_TEXT','REPEATED_TEXT')[len(d.paragraphs)-1]])
     d.save(path)
 def comments(path):
     with ZipFile(path) as z: files={n:z.read(n) for n in z.namelist()}
