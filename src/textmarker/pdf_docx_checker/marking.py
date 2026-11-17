@@ -5,6 +5,8 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from zipfile import ZipFile
 from lxml import etree
+import hashlib, json
+from datetime import datetime, timezone
 from .comments import add_missing_comments, verify_comments
 from .color_engine import highlight_run, WORD_HIGHLIGHT
 
@@ -120,5 +122,17 @@ def create_marked_docx_with_status(source, destination, findings):
             if outcome['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED): outcome.update(phase='ERROR',status=FAILED,reason=f'Farvefasen efter kommentarer fejlede: {exc}')
     for outcome in outcomes.values():
         if outcome['phase']=='COLORED' or outcome['status']==ANCHOR_COMMENTED: outcome['phase']='VERIFIED'
+    # Keep a sidecar diagnostic next to the exact output opened by the GUI.
+    try:
+        payload=destination.read_bytes()
+        with ZipFile(destination) as archive:
+            root=etree.fromstring(archive.read('word/document.xml'))
+            ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+            actual=[{'text':''.join(run.xpath('.//w:t/text()',namespaces=ns)), 'highlight':run.xpath('./w:rPr/w:highlight/@w:val',namespaces=ns), 'paragraph':i+1, 'run':j} for i,p in enumerate(root.xpath('.//w:body/w:p',namespaces=ns)) for j,run in enumerate(p.xpath('./w:r',namespaces=ns)) if run.xpath('./w:rPr/w:highlight',namespaces=ns)]
+            comments_count=len(etree.fromstring(archive.read('word/comments.xml')).xpath('.//w:comment',namespaces=ns)) if 'word/comments.xml' in archive.namelist() else 0
+        diagnostics={'generated_at':datetime.now(timezone.utc).isoformat(),'source_docx':str(source.resolve()),'output_docx':str(destination.resolve()),'output_sha256':hashlib.sha256(payload).hexdigest(),'finding_count':len(findings),'highlighted_segments':len(actual),'word_comments':comments_count,'findings':outcomes,'actual_highlights':actual}
+        destination.with_suffix('.diagnosis.json').write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2),encoding='utf-8')
+    except Exception:
+        pass
     create_marked_docx_with_status.last_outcomes = outcomes
     return outcomes

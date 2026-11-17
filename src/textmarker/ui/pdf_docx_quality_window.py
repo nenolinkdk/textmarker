@@ -51,7 +51,7 @@ class PdfDocxQualityWindow(QDialog):
         if not self.docx_path: return
         target,_=QFileDialog.getSaveFileName(self,'Gem markeret DOCX','','DOCX (*.docx)')
         if target:
-            outcomes=create_marked_docx_with_status(self.docx_path,target,self.findings); marked=[fid for fid,o in outcomes.items() if o['status'] in (MARKED,ANCHOR_MARKED)]; self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); manual=sum(o['status']=='MANUAL_REVIEW' for o in outcomes.values()); self.status.setText(f'Markeret DOCX gemt: {len(self.findings)} fund, {len(marked)} verificerede markeringer, {manual} til manuel kontrol.');
+            outcomes=create_marked_docx_with_status(self.docx_path,target,self.findings); marked=[fid for fid,o in outcomes.items() if o['status'] in (MARKED,ANCHOR_MARKED,ANCHOR_COMMENTED)]; self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); manual=sum(o['status']=='MANUAL_REVIEW' for o in outcomes.values()); self.status.setText(f'Markeret DOCX gemt: {len(self.findings)} fund, {len(marked)} verificerede markeringer, {manual} til manuel kontrol.');
             for row in range(self.table.rowCount()):
                 outcome=outcomes[self.findings[row].finding_id]; self.table.item(row,5).setText(('Pink anker + Word-kommentar' if self.findings[row].category=='MISSING_TEXT' else 'Markering + Word-kommentar') if outcome['status']==ANCHOR_COMMENTED else ('Pink anker uden kommentar' if outcome['status']==ANCHOR_MARKED else ('Markeret' if outcome['status']==MARKED else 'Kræver manuel kontrol')))
     def open_pdf(self):
