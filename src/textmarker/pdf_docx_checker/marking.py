@@ -22,7 +22,7 @@ def create_marked_docx(source, destination, findings):
     outcomes = create_marked_docx_with_status(source, destination, findings)
     return [finding_id for finding_id, outcome in outcomes.items() if outcome['status'] in (MARKED, ANCHOR_MARKED)]
 
-def create_marked_docx_with_status(source, destination, findings):
+def create_marked_docx_with_status(source, destination, findings, include_comments=True):
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve(): raise ValueError('Markeret DOCX skal gemmes som en ny fil.')
     copy2(source, destination); doc=Document(str(destination)); outcomes={f.finding_id:{'phase':'ANALYZED','status':NOT_CREATED,'color':None,'highlight':None,'run_index':None,'overlap_priority':{'MISSING_TEXT':40,'CHANGED_TEXT':30,'EXTRA_TEXT':20,'REPEATED_TEXT':10}.get(f.category,0),'location':f'DOCX-afsnit {f.docx_paragraph}' if f.docx_paragraph else None,'reason':''} for f in findings}; used_runs=set()
@@ -90,11 +90,14 @@ def create_marked_docx_with_status(source, destination, findings):
         for outcome in outcomes.values():
             if outcome['status'] in (MARKED,ANCHOR_MARKED): outcome.update(status=FAILED,reason=f'OOXML-kontrol fejlede: {exc}')
     try:
+        if not include_comments: raise StopIteration
         comments=add_missing_comments(destination, findings, outcomes)
         if comments and verify_comments(destination, comments):
             for finding_id in comments: outcomes[finding_id].update(status=ANCHOR_COMMENTED, color=outcomes[finding_id].get('color') or COLORS['MISSING_TEXT'])
         elif comments:
             for finding_id in comments: outcomes[finding_id].update(status=ANCHOR_MARKED, reason='Pink anker oprettet, men Word-kommentar kunne ikke verificeres.')
+    except StopIteration:
+        pass
     except Exception as exc:
         for outcome in outcomes.values():
             if outcome['status']==ANCHOR_MARKED: outcome.update(status=ANCHOR_MARKED,reason=f'Pink anker oprettet uden kommentar: {exc}')
