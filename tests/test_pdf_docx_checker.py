@@ -8,6 +8,7 @@ from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, 
 from docx import Document
 from zipfile import ZipFile
 from textmarker.pdf_docx_checker.color_engine import apply_color_operations
+from textmarker.pdf_docx_checker.correction import create_correction_version, create_clean_docx
 
 def snap(name, values, page=False):
     return DocumentSnapshot(name, tuple(Segment(i,v,i+1) for i,v in enumerate(values)), len(values) if page else 0, len(values))
@@ -104,3 +105,14 @@ def test_isolated_color_engine_applies_all_four_colors_and_priority(tmp_path):
     for paragraph, fill in zip(xml.xpath('.//w:body/w:p',namespaces=ns), expected):
         run=paragraph.xpath('./w:r',namespaces=ns)[0]
         assert run.xpath('./w:rPr/w:highlight/@w:val',namespaces=ns)==[fill]
+
+def test_correction_notes_are_bookmarked_and_cleaning_is_safe(tmp_path):
+    root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; source=root/'pdf_docx_example_converted.docx'; corrected=tmp_path/'roman_RETTEVERSION.docx'; clean=tmp_path/'roman_KORRIGERET.docx'
+    findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),extract_docx(source))
+    original=source.read_bytes(); create_correction_version(source,corrected,findings)
+    assert source.read_bytes()==original
+    with ZipFile(corrected) as archive:
+        xml=archive.read('word/document.xml'); assert b'QC_NOTE_' in xml and b'KONTROL' in xml
+    assert create_clean_docx(corrected,clean) == len(findings)
+    with ZipFile(clean) as archive:
+        assert b'QC_NOTE_' not in archive.read('word/document.xml')

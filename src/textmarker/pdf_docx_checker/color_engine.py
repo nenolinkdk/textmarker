@@ -5,6 +5,7 @@ only applies deterministic direct run shading to requested text spans.
 """
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+QC_NS='urn:nenolink:textmarker'
 
 COLORS = {
     'MISSING_TEXT': 'FF99CC',
@@ -43,6 +44,7 @@ def highlight_run(run, color_name):
     node = OxmlElement('w:highlight')
     node.set(qn('w:val'), color_name)
     props.append(node)
+    node.set(f'{{{QC_NS}}}generated', '1')
 
 def apply_color_operations(document, operations, priorities=None):
     """Apply operations of ``paragraph``, ``text``, ``category`` and optional ``priority``.
