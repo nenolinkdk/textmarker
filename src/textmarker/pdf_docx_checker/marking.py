@@ -3,8 +3,11 @@ from shutil import copy2
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from zipfile import ZipFile
+from lxml import etree
 
 COLORS = {'MISSING_TEXT':'FF99CC','CHANGED_TEXT':'F4B183','EXTRA_TEXT':'FFF2CC','REPEATED_TEXT':'D9B3FF','UNCERTAIN':'9DC3E6'}
+NOT_CREATED='NOT_CREATED'; MARKED='MARKED'; ANCHOR_MARKED='ANCHOR_MARKED'; MANUAL_REVIEW='MANUAL_REVIEW'; FAILED='FAILED'
 
 def _highlight(run, color):
     props = run._r.get_or_add_rPr()
@@ -16,13 +19,21 @@ def _highlight(run, color):
     node = OxmlElement('w:shd'); node.set(qn('w:val'), 'clear'); node.set(qn('w:color'), 'auto'); node.set(qn('w:fill'), color); props.append(node)
 
 def create_marked_docx(source, destination, findings):
+    outcomes = create_marked_docx_with_status(source, destination, findings)
+    return [finding_id for finding_id, outcome in outcomes.items() if outcome['status'] in (MARKED, ANCHOR_MARKED)]
+
+def create_marked_docx_with_status(source, destination, findings):
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve(): raise ValueError('Markeret DOCX skal gemmes som en ny fil.')
-    copy2(source, destination); doc=Document(str(destination)); marked=[]; used_runs=set()
+    copy2(source, destination); doc=Document(str(destination)); outcomes={f.finding_id:{'status':NOT_CREATED,'color':None,'location':f'DOCX-afsnit {f.docx_paragraph}' if f.docx_paragraph else None,'reason':''} for f in findings}; used_runs=set()
     for finding in findings:
         para = finding.docx_paragraph
-        if not para or not (1 <= para <= len(doc.paragraphs)): continue
-        if finding.category == 'MISSING_TEXT' and not finding.docx_paragraph: continue
+        if not para or not (1 <= para <= len(doc.paragraphs)):
+            outcomes[finding.finding_id].update(status=MANUAL_REVIEW,reason='Intet sikkert DOCX-anker.')
+            continue
+        if finding.category == 'MISSING_TEXT' and not finding.docx_paragraph:
+            outcomes[finding.finding_id].update(status=MANUAL_REVIEW,reason='Intet sikkert efterfølgende DOCX-afsnit.')
+            continue
         paragraph=doc.paragraphs[para-1]; needle=finding.docx_excerpt.strip()
         color=COLORS.get(finding.category, COLORS['UNCERTAIN'])
         hit=False
@@ -31,5 +42,20 @@ def create_marked_docx(source, destination, findings):
         if not hit and finding.category in ('MISSING_TEXT','EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
             run=paragraph.runs[0]
             if id(run) not in used_runs: _highlight(run, color); used_runs.add(id(run)); hit=True
-        if hit: marked.append(finding.finding_id)
-    doc.save(str(destination)); return marked
+        if hit:
+            outcomes[finding.finding_id].update(status=ANCHOR_MARKED if finding.category=='MISSING_TEXT' else MARKED,color=color)
+        else:
+            outcomes[finding.finding_id].update(status=MANUAL_REVIEW,reason='Teksten kunne ikke markeres uden at overskrive et andet fund.')
+    doc.save(str(destination))
+    try:
+        with ZipFile(destination) as archive:
+            xml=etree.fromstring(archive.read('word/document.xml'))
+            colors={node.get(qn('w:fill')) for node in xml.xpath('.//w:shd',namespaces={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'})}
+            for outcome in outcomes.values():
+                if outcome['status'] in (MARKED,ANCHOR_MARKED) and outcome['color'] not in colors:
+                    outcome.update(status=FAILED,reason='Den forventede OOXML-farve blev ikke fundet ved genåbning.')
+    except Exception as exc:
+        for outcome in outcomes.values():
+            if outcome['status'] in (MARKED,ANCHOR_MARKED): outcome.update(status=FAILED,reason=f'OOXML-kontrol fejlede: {exc}')
+    create_marked_docx_with_status.last_outcomes = outcomes
+    return outcomes

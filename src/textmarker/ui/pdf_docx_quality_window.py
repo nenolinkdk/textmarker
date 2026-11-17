@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushBu
 from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
 from textmarker.pdf_docx_checker.analyzer import analyze_documents
 from textmarker.pdf_docx_checker.reports import export_csv, export_html
-from textmarker.pdf_docx_checker.marking import create_marked_docx
+from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, MARKED, ANCHOR_MARKED
 from textmarker.ui.pdf_docx_compare_window import PdfDocxCompareWindow
 
 class _Worker(QObject):
@@ -26,7 +26,7 @@ class PdfDocxQualityWindow(QDialog):
         for w in (self.pdf_btn,self.docx_btn,self.examples_btn,self.start_btn,self.cancel_btn,self.mark_btn,self.open_pdf_btn,self.open_docx_btn,self.open_both_btn,self.compare_btn,self.csv_btn,self.html_btn,self.close_btn): row.addWidget(w)
         root.addWidget(self.pdf_label); root.addWidget(self.docx_label); root.addLayout(row); self.status=QLabel('Vælg PDF og DOCX for at starte.'); self.progress=QProgressBar(); root.addWidget(self.status); root.addWidget(self.progress)
         self.table=QTableWidget(0,6); self.table.setHorizontalHeaderLabels(['PDF-side','DOCX-afsnit','Fejltype','Uddrag','Sikkerhed','Word-markering']); self.table.itemSelectionChanged.connect(self.show_detail); root.addWidget(self.table); self.detail=QPlainTextEdit(); self.detail.setReadOnly(True); root.addWidget(self.detail)
-        self.marked_path=None; self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.examples_btn.clicked.connect(self.load_examples); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.reject); self.mark_btn.clicked.connect(self.mark_docx); self.open_pdf_btn.clicked.connect(self.open_pdf); self.open_docx_btn.clicked.connect(self.open_docx); self.open_both_btn.clicked.connect(self.open_both); self.compare_btn.clicked.connect(self.compare_documents); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False); self.mark_btn.setEnabled(False); self.open_pdf_btn.setEnabled(False); self.open_docx_btn.setEnabled(False); self.open_both_btn.setEnabled(False); self.compare_btn.setEnabled(False)
+        self.marked_path=None; self.outcomes={}; self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.examples_btn.clicked.connect(self.load_examples); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.reject); self.mark_btn.clicked.connect(self.mark_docx); self.open_pdf_btn.clicked.connect(self.open_pdf); self.open_docx_btn.clicked.connect(self.open_docx); self.open_both_btn.clicked.connect(self.open_both); self.compare_btn.clicked.connect(self.compare_documents); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False); self.mark_btn.setEnabled(False); self.open_pdf_btn.setEnabled(False); self.open_docx_btn.setEnabled(False); self.open_both_btn.setEnabled(False); self.compare_btn.setEnabled(False)
     def load_examples(self):
         root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'pdf_docx_examples'
         pdf=root/'pdf_docx_example_original.pdf'; docx=root/'pdf_docx_example_converted.docx'
@@ -51,8 +51,9 @@ class PdfDocxQualityWindow(QDialog):
         if not self.docx_path: return
         target,_=QFileDialog.getSaveFileName(self,'Gem markeret DOCX','','DOCX (*.docx)')
         if target:
-            marked=create_marked_docx(self.docx_path,target,self.findings); self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); self.status.setText(f'Markeret DOCX gemt: {len(marked)} fund markeret, {len(self.findings)-len(marked)} uden sikker Word-placering.');
-            for row in range(self.table.rowCount()): self.table.item(row,5).setText('Pink anker uden kommentar' if self.findings[row].category=='MISSING_TEXT' and self.findings[row].finding_id in marked else ('Markeret' if self.findings[row].finding_id in marked else 'Kræver manuel kontrol'))
+            outcomes=create_marked_docx_with_status(self.docx_path,target,self.findings); marked=[fid for fid,o in outcomes.items() if o['status'] in (MARKED,ANCHOR_MARKED)]; self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); manual=sum(o['status']=='MANUAL_REVIEW' for o in outcomes.values()); self.status.setText(f'Markeret DOCX gemt: {len(self.findings)} fund, {len(marked)} verificerede markeringer, {manual} til manuel kontrol.');
+            for row in range(self.table.rowCount()):
+                outcome=outcomes[self.findings[row].finding_id]; self.table.item(row,5).setText('Pink anker uden kommentar' if outcome['status']==ANCHOR_MARKED else ('Markeret' if outcome['status']==MARKED else 'Kræver manuel kontrol'))
     def open_pdf(self):
         if not self.pdf_path or not Path(self.pdf_path).exists(): QMessageBox.warning(self,'PDF mangler','Original-PDF-filen findes ikke længere.'); return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(self.pdf_path).resolve())))
@@ -71,7 +72,7 @@ class PdfDocxQualityWindow(QDialog):
             f=self.findings[r]; self.detail.setPlainText(f'PDF-side: {f.pdf_page}\nDOCX-afsnit: {f.docx_paragraph}\n\nPDF:\n{f.pdf_excerpt}\n\nDOCX:\n{f.docx_excerpt}\n\nAnbefaling: {f.suggested_action}')
     def save_csv(self):
         p,_=QFileDialog.getSaveFileName(self,'Eksportér CSV','','CSV (*.csv)');
-        if p: export_csv(self.findings,p)
+        if p: export_csv(self.findings,p,getattr(create_marked_docx_with_status,'last_outcomes',self.outcomes))
     def save_html(self):
         p,_=QFileDialog.getSaveFileName(self,'Eksportér HTML','','HTML (*.html)');
-        if p: export_html(self.findings,p,Path(self.pdf_path).name,Path(self.docx_path).name)
+        if p: export_html(self.findings,p,Path(self.pdf_path).name,Path(self.docx_path).name,getattr(create_marked_docx_with_status,'last_outcomes',self.outcomes))
