@@ -88,6 +88,7 @@ I.8B5: eksempelparret giver `ANCHOR_COMMENTED`; `comments.xml`, relation, conten
 I.8B6: eksempelparret giver to udeladelsesfund på PDF-side 1 og 3. Begge får pink anker, unik kommentar-ID og verificeret kommentarstatus; `Afrejsen` udskilles ikke længere som del af et ændret tekstfund.
 I.8B7: `EXTRA_TEXT` markeres med gul `w:shd` og får en separat verificeret Word-kommentar. Overlappende gentagelsesfund må ikke flytte den gule markering; hvis et run allerede er optaget, rapporteres det pågældende fund som manuel kontrol frem for falsk `MARKED`. Originalfiler kontrolleres som uændrede.
 I.8B8: regressionstesten genåbner den gemte DOCX som ZIP/XML og kontrollerer, at pink og gul `w:shd` stadig findes efter kommentarindsættelsen, samt at alle tre kommentarer og deres relationer er bevaret.
+I.8B9: konkret run-test kontrollerer, at `På perronen` har pink `FF99CC` og ekstra tekst har gul `FFF2CC`, begge med `w:val="solid"`, efter kommentarer er indsat. Visuel åbning i Microsoft Word med kommentarpanelet lukket er ikke udført og står som åben manuel accepttest.
 
 ### Begrænsninger
 

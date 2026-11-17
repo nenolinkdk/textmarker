@@ -70,3 +70,15 @@ def test_extra_text_is_yellow_and_gets_its_own_verified_comment(tmp_path):
         assert document_xml.count(b'w:shd') >= 2
         assert b'Mulig ekstra tekst fra PDF' in archive.read('word/comments.xml')
         assert archive.read('word/comments.xml').count(b'<w:comment ') == 3
+
+def test_shading_is_on_the_intended_runs_after_comments(tmp_path):
+    root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; target=tmp_path/'run-colors.docx'
+    findings=analyze_documents(extract_pdf(root/'pdf_docx_example_original.pdf'),extract_docx(root/'pdf_docx_example_converted.docx'))
+    create_marked_docx_with_status(root/'pdf_docx_example_converted.docx',target,findings)
+    from lxml import etree
+    ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+    with ZipFile(target) as archive:
+        xml=etree.fromstring(archive.read('word/document.xml'))
+    runs=[(''.join(run.xpath('.//w:t/text()',namespaces=ns)),run.xpath('./w:rPr/w:shd/@w:fill',namespaces=ns),run.xpath('./w:rPr/w:shd/@w:val',namespaces=ns)) for run in xml.xpath('.//w:body/w:p/w:r',namespaces=ns)]
+    assert any('På perronen' in text and fill == ['FF99CC'] and val == ['solid'] for text,fill,val in runs)
+    assert any('Toget forsvandt' in text and fill == ['FFF2CC'] and val == ['solid'] for text,fill,val in runs)

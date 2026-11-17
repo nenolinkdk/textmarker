@@ -17,7 +17,9 @@ def _highlight(run, color):
         if old is not None: props.remove(old)
     # w:highlight accepts only named Word colors.  Use the OOXML shading
     # element for the six-digit pastel colors used by the UI.
-    node = OxmlElement('w:shd'); node.set(qn('w:val'), 'clear'); node.set(qn('w:color'), 'auto'); node.set(qn('w:fill'), color); props.append(node)
+    # Word renders an explicit solid pattern more consistently than the
+    # legacy `clear` pattern when comments/range markers are present.
+    node = OxmlElement('w:shd'); node.set(qn('w:val'), 'solid'); node.set(qn('w:color'), 'auto'); node.set(qn('w:fill'), color); props.append(node)
 
 def create_marked_docx(source, destination, findings):
     outcomes = create_marked_docx_with_status(source, destination, findings)
