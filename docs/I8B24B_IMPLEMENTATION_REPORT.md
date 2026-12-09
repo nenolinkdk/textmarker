@@ -13,8 +13,8 @@ The existing PDF–DOCX comparison, marking, comments and reports were not rewri
 - PDF–DOCX regression tests passed (including colored markers and native Word comments).
 - TEST.exe built and remained alive for five seconds in a separate-process smoke test.
 - Artifact: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`
-- Size: 71,352,945 bytes.
-- SHA-256: `918D8F0758AC3CEA46191E2B5CBB32501E3138E432991FED58A6B17E9BEFE5B1`.
+- Size: 72,239,814 bytes.
+- SHA-256: `4FA929F5A3E976555738A114C915E52AE854E58F1FE4D902241AFECD50F2DEE0`.
 
 ## FSM and limitations
 

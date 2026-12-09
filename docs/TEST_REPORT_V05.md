@@ -89,7 +89,7 @@ The new package is isolated from the existing PDF–DOCX checker. Static compila
 - Full automated suite: **177 passed, 0 failed**, one existing fitz deprecation warning.
 - New GUI checks cover offscreen construction, input state, report export, parser diagnostics and preservation of the PDF–DOCX regression suite.
 - Frozen build smoke-test: passed; process remained alive after five seconds.
-- TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 71,352,945 bytes, SHA-256 `918D8F0758AC3CEA46191E2B5CBB32501E3138E432991FED58A6B17E9BEFE5B1`.
+- TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 72,239,814 bytes, SHA-256 `4FA929F5A3E976555738A114C915E52AE854E58F1FE4D902241AFECD50F2DEE0`.
 - Commercial Distribution: `BLOCKED` / `DISTRIBUTION_LICENSE_PENDING`.
 
 ### Testgrundlag
