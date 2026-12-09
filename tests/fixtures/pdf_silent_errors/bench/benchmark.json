@@ -1,0 +1,41 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "rows": [
+    {
+      "pages": 10,
+      "file_bytes": 5900,
+      "diagnosis_ms": 5560.43,
+      "rss_before_bytes": 31117312,
+      "rss_after_bytes": 68009984,
+      "findings": 20,
+      "status": "complete"
+    },
+    {
+      "pages": 100,
+      "file_bytes": 51261,
+      "diagnosis_ms": 523.63,
+      "rss_before_bytes": 68571136,
+      "rss_after_bytes": 70356992,
+      "findings": 200,
+      "status": "complete"
+    },
+    {
+      "pages": 300,
+      "file_bytes": 152547,
+      "diagnosis_ms": 1923.72,
+      "rss_before_bytes": 72032256,
+      "rss_after_bytes": 71135232,
+      "findings": 600,
+      "status": "complete"
+    },
+    {
+      "pages": 500,
+      "file_bytes": 253907,
+      "diagnosis_ms": 2118.3,
+      "rss_before_bytes": 74412032,
+      "rss_after_bytes": 76386304,
+      "findings": 1000,
+      "status": "complete"
+    }
+  ]
+}

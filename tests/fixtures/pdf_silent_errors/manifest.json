@@ -1,0 +1,202 @@
+{
+  "scenarios": [
+    {
+      "id": "PDF01",
+      "file": "PDF01_plain_novel.pdf",
+      "expected_visible_text": "Romantekst",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF02",
+      "file": "PDF02_special_chars.pdf",
+      "expected_visible_text": "Specialtegn",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF03",
+      "file": "PDF03_ligatures.pdf",
+      "expected_visible_text": "fi fl ff",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF04",
+      "file": "PDF04_hyphenation.pdf",
+      "expected_visible_text": "ord-\ndeling",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF05",
+      "file": "PDF05_multiple_blocks.pdf",
+      "expected_visible_text": "Blokke",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF06",
+      "file": "PDF06_reading_order.pdf",
+      "expected_visible_text": "Rækkefølge",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF07",
+      "file": "PDF07_image_only.pdf",
+      "expected_visible_text": "Billede",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF08",
+      "file": "PDF08_mixed_image_text.pdf",
+      "expected_visible_text": "Blandet",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF09",
+      "file": "PDF09_duplicate_layer.pdf",
+      "expected_visible_text": "Dobbelt",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF10",
+      "file": "PDF10_legitimate_blank.pdf",
+      "expected_visible_text": "Tom side",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF11",
+      "file": "PDF11_headers_footers.pdf",
+      "expected_visible_text": "Gentaget header",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF12",
+      "file": "PDF12_unicode_anomaly.pdf",
+      "expected_visible_text": "Unicode �",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF18",
+      "file": "PDF18_novel_chapters_dialogue.pdf",
+      "expected_visible_text": "Kapitel og dialog",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF19",
+      "file": "PDF19_weak_ocr.pdf",
+      "expected_visible_text": "OCR tekst",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF20",
+      "file": "PDF20_low_legitimate_text.pdf",
+      "expected_visible_text": "Kort",
+      "expected_status": "complete",
+      "expected_findings": [],
+      "forbidden_findings": [
+        "PARSER_ERROR"
+      ]
+    },
+    {
+      "id": "PDF13",
+      "file": null,
+      "simulated": true,
+      "expected_status": "failed",
+      "expected_findings": [
+        "PARSER_ERROR"
+      ],
+      "forbidden_findings": []
+    },
+    {
+      "id": "PDF14",
+      "file": null,
+      "simulated": true,
+      "expected_status": "failed",
+      "expected_findings": [
+        "PARSER_ERROR"
+      ],
+      "forbidden_findings": []
+    },
+    {
+      "id": "PDF15",
+      "file": null,
+      "simulated": true,
+      "expected_status": "failed",
+      "expected_findings": [
+        "PARSER_ERROR"
+      ],
+      "forbidden_findings": []
+    },
+    {
+      "id": "PDF16",
+      "file": null,
+      "simulated": true,
+      "expected_status": "failed",
+      "expected_findings": [
+        "PARSER_ERROR"
+      ],
+      "forbidden_findings": []
+    },
+    {
+      "id": "PDF17",
+      "file": null,
+      "simulated": true,
+      "expected_status": "cancelled",
+      "expected_findings": [],
+      "forbidden_findings": []
+    }
+  ]
+}

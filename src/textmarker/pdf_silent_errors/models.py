@@ -49,6 +49,7 @@ class DiagnosisResult:
     duration_ms: float = 0.0
     errors: list[str] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
+    state_history: list[str] = field(default_factory=list)
 
     @property
     def counts_by_category(self):

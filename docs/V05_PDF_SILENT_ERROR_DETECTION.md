@@ -31,6 +31,8 @@ The engine accepts cancellation and progress callbacks for future GUI integratio
 
 Known limitations: parser disagreement can be missed when both parsers make the same mistake; layout and reading-order checks are conservative and currently represented through disagreement signals; no OCR or automatic correction is performed.
 
+I.8B24A.1's detailed traceability matrix is in `docs/I8B24A1_REQUIREMENTS_MATRIX.md`; measured synthetic-document results are in `docs/I8B24A1_BENCHMARK.md`.
+
 ## Translation keys
 
 Future GUI adapters should expose keys under `pdf_silent_errors.*` for all categories and states in Danish, English, French, Swedish, Norwegian Bokmål and German. The core deliberately contains stable English machine identifiers only.
