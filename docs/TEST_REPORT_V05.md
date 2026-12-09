@@ -69,6 +69,10 @@ Regressionerne kontrollerer blandt andet eksisterende import/eksport, canonical 
 Historiske resultater er markeret som tidligere rapporterede og er ikke genfremsat som nye manuelle tests.
 ## I.8A PDF–DOCX Quality Checker (2026-11-16)
 
+## I.8B24A PDF Silent Error Detection
+
+The new package is isolated from the existing PDF–DOCX checker. Static compilation and model-level verification are pending a test environment with `pypdf` installed; no full I.8B24A acceptance claim is made yet. The required synthetic fixture matrix and 10/100/300/500-page performance measurements remain open. PyMuPDF's AGPL/commercial-license clearance is also open for the closed Windows product.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.
