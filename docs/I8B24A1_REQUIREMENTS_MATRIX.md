@@ -10,9 +10,11 @@
 | Alle fundkategorier | PARTIAL | Enum og centrale regler findes; missing-text/true reading-order kan ikke bevises generelt uden layout/reference |
 | Syntetiske fixtures | PASS | 15 faktiske + 5 simulerede, `tests/fixtures/pdf_silent_errors/manifest.json` |
 | Kendt referencetekst | PASS | Manifest og reproducerbar ReportLab-generator |
-| CER/WER | OPEN | Ikke tilføjet, fordi fixturegrundlaget ikke har tokeniseret golden-output for hver parser |
+| CER/WER | PASS | `tools/pdf_quality_metrics.py`, `tests/fixtures/pdf_silent_errors/cer_wer.json` |
 | 10/100/300/500 benchmark | PASS | `tests/fixtures/pdf_silent_errors/bench/benchmark.json` |
-| Regressionstest | PASS | 170 passed, 1 upstream FutureWarning |
+| Regressionstest | PASS | 175 passed, 1 upstream FutureWarning |
+| Peak native memory | PASS | Child-process RSS sampling in benchmark script |
+| Real corrupt/encrypted PDFs | PASS | `tests/fixtures/pdf_silent_errors/failures`, 5 regression tests |
 | Licensafklaring | OPEN BLOCKER | PyMuPDF AGPL/commercial choice kræver produktgodkendelse |
 | GUI/OCR/TEST.exe | NOT IN SCOPE | Bevidst ikke implementeret i I.8B24A.1 |
 

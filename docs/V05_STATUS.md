@@ -331,7 +331,7 @@ Implemented as a separate GUI-independent diagnosis package with explicit extrac
 
 ## I.8B24A.1 verification gate
 
-The audit corrected deterministic finding IDs, state history/progress reporting and additional conservative duplicate/header/low-density/OCR-signal rules. Fifteen real synthetic PDFs and five explicitly simulated scenarios are covered by a manifest. The complete project suite passes with **170 passed, 1 upstream fitz deprecation warning**. The gate remains **PARTIAL / awaiting approval**: CER/WER measurements, true corrupt/encrypted PDF fixtures and a peak-memory benchmark are still open, and PyMuPDF licensing remains a distribution blocker.
+The audit corrected deterministic finding IDs, state history/progress reporting and additional conservative duplicate/header/low-density/OCR-signal rules. I.8B24A.2 adds reproducible CER/WER metrics, native-inclusive child-process peak-RSS benchmarks, real malformed/encrypted fixtures and five pytest regression tests. The complete project suite now passes with **175 passed, 1 upstream fitz deprecation warning**. Technical acceptance is **PASS**; commercial distribution remains separately blocked by `DISTRIBUTION_LICENSE_PENDING` for PyMuPDF.
 
 Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PDF–DOCX-kontrol er nu modul 4 i hovednavigationen; de 12 eksisterende moduler er bevaret. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.
 

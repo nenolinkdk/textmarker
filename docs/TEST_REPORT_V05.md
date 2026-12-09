@@ -79,7 +79,10 @@ The new package is isolated from the existing PDF–DOCX checker. Static compila
 - Real fixtures: **15/15** completed with status `complete`.
 - Simulated fixtures: **5**, explicitly separated in the manifest.
 - Benchmarks: 10, 100, 300 and 500 pages completed; results are in `docs/I8B24A1_BENCHMARK.md` and the generated JSON.
-- Acceptance status: **PARTIAL**, not final approval. CER/WER, peak-memory measurement, genuine corruption/encryption fixtures and commercial PyMuPDF licensing approval remain open.
+- Acceptance status: **Technical PASS**. Commercial distribution remains **BLOCKED** by `DISTRIBUTION_LICENSE_PENDING`; this is a separate gate.
+- CER/WER: PyMuPDF and pypdf both measured 0.0 normalized CER/WER and 0.014035 raw CER / 0.0 raw WER on the deterministic PDF01 reference.
+- Failure fixtures: truncated, invalid-content and wrong-password PDFs returned controlled `failed`/`PARSER_ERROR`; valid encrypted PDF behavior is recorded as parser-dependent and never assumed successful.
+- Full suite after I.8B24A.2: **175 passed, 0 failed**, one upstream fitz deprecation warning.
 
 ### Testgrundlag
 

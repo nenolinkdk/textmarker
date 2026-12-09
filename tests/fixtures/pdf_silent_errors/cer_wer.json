@@ -1,0 +1,22 @@
+{
+  "tokenization": "Unicode non-whitespace tokens via re\\S+; characters are Python Unicode code points",
+  "empty_reference": "rate denominator is max(1, len(reference)); empty reference with non-empty output is one error",
+  "rows": [
+    {
+      "parser": "PyMuPDF",
+      "version": "PyMuPDF 2.1:",
+      "raw_CER": 0.014035087719298246,
+      "raw_WER": 0.0,
+      "normalized_CER": 0.0,
+      "normalized_WER": 0.0
+    },
+    {
+      "parser": "pypdf",
+      "version": "pypdf 6.21.4",
+      "raw_CER": 0.014035087719298246,
+      "raw_WER": 0.0,
+      "normalized_CER": 0.0,
+      "normalized_WER": 0.0
+    }
+  ]
+}
