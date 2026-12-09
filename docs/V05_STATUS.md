@@ -327,7 +327,7 @@ Verifikation: `130 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra c
 
 ## I.8B24A PDF Silent Error Detection
 
-Implemented as a separate GUI-independent diagnosis package with explicit extraction/classification states, raw and normalized page text, PyMuPDF-vs-pypdf comparison, structured findings, cancellation/progress callbacks and parser-error handling. The existing PDF–DOCX checker, GUI, database and FSMs are unchanged. PyMuPDF's AGPL/commercial-license issue is explicitly open for closed commercial distribution; pypdf is selected as the small Apache-2.0 secondary parser. No OCR, GUI integration, automatic correction or replacement of the primary parser is included.
+Implemented as a separate GUI-independent diagnosis package with explicit extraction/classification states, raw and normalized page text, PyMuPDF-vs-pypdf comparison, structured findings, cancellation/progress callbacks and parser-error handling. The existing PDF–DOCX checker, GUI, database and FSMs are unchanged. PyMuPDF's AGPL/commercial-license issue is explicitly open for closed commercial distribution; pypdf is selected as the small BSD-3-Clause secondary parser. No OCR, GUI integration, automatic correction or replacement of the primary parser is included.
 
 ## I.8B24A.1 verification gate
 
