@@ -329,6 +329,10 @@ Verifikation: `130 passed` (1 lokal `.pytest_cache`-advarsel). Frisk build fra c
 
 Implemented as a separate GUI-independent diagnosis package with explicit extraction/classification states, raw and normalized page text, PyMuPDF-vs-pypdf comparison, structured findings, cancellation/progress callbacks and parser-error handling. The existing PDF–DOCX checker, GUI, database and FSMs are unchanged. PyMuPDF's AGPL/commercial-license issue is explicitly open for closed commercial distribution; pypdf is selected as the small Apache-2.0 secondary parser. No OCR, GUI integration, automatic correction or replacement of the primary parser is included.
 
+## I.8B24A.1 verification gate
+
+The audit corrected deterministic finding IDs, state history/progress reporting and additional conservative duplicate/header/low-density/OCR-signal rules. Fifteen real synthetic PDFs and five explicitly simulated scenarios are covered by a manifest. The complete project suite passes with **170 passed, 1 upstream fitz deprecation warning**. The gate remains **PARTIAL / awaiting approval**: CER/WER measurements, true corrupt/encrypted PDF fixtures and a peak-memory benchmark are still open, and PyMuPDF licensing remains a distribution blocker.
+
 Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PDF–DOCX-kontrol er nu modul 4 i hovednavigationen; de 12 eksisterende moduler er bevaret. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.
 
 I.8B tilføjer ny markeret DOCX-outputfil med OOXML-highlight og separat PDF/DOCX-visning. Originalfilerne ændres ikke; Word-kommentarer og automatisk rettelse er fortsat uden for scope.

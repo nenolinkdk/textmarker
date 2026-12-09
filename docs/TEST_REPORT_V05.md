@@ -73,6 +73,14 @@ Historiske resultater er markeret som tidligere rapporterede og er ikke genfrems
 
 The new package is isolated from the existing PDF–DOCX checker. Static compilation and model-level verification are pending a test environment with `pypdf` installed; no full I.8B24A acceptance claim is made yet. The required synthetic fixture matrix and 10/100/300/500-page performance measurements remain open. PyMuPDF's AGPL/commercial-license clearance is also open for the closed Windows product.
 
+## I.8B24A.1 verification gate
+
+- Regression suite: **170 passed, 0 failed**, with one existing PyMuPDF/fitz deprecation warning.
+- Real fixtures: **15/15** completed with status `complete`.
+- Simulated fixtures: **5**, explicitly separated in the manifest.
+- Benchmarks: 10, 100, 300 and 500 pages completed; results are in `docs/I8B24A1_BENCHMARK.md` and the generated JSON.
+- Acceptance status: **PARTIAL**, not final approval. CER/WER, peak-memory measurement, genuine corruption/encryption fixtures and commercial PyMuPDF licensing approval remain open.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.
