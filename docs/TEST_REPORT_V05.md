@@ -84,6 +84,14 @@ The new package is isolated from the existing PDF–DOCX checker. Static compila
 - Failure fixtures: truncated, invalid-content and wrong-password PDFs returned controlled `failed`/`PARSER_ERROR`; valid encrypted PDF behavior is recorded as parser-dependent and never assumed successful.
 - Full suite after I.8B24A.2: **175 passed, 0 failed**, one upstream fitz deprecation warning.
 
+## I.8B24B GUI integration
+
+- Full automated suite: **177 passed, 0 failed**, one existing fitz deprecation warning.
+- New GUI checks cover offscreen construction, input state, report export, parser diagnostics and preservation of the PDF–DOCX regression suite.
+- Frozen build smoke-test: passed; process remained alive after five seconds.
+- TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 71,352,945 bytes, SHA-256 `918D8F0758AC3CEA46191E2B5CBB32501E3138E432991FED58A6B17E9BEFE5B1`.
+- Commercial Distribution: `BLOCKED` / `DISTRIBUTION_LICENSE_PENDING`.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.

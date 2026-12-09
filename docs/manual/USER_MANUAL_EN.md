@@ -42,3 +42,6 @@ A concept stores the shared meaning; a term is a concrete designation; a transla
 ## PDF–DOCX Check
 
 Choose PDF–DOCX Check in the main navigation. Select the original PDF and converted DOCX, or click **Load example pair**. Review the findings and use **Create marked DOCX** to create a separate control copy. Markers are short and colored: magenta missing text, blue changed text, orange extra text and purple repeated text. Choose Word comments: **All findings**, **Important findings only** or **None**; comments are created only for secure anchors, while uncertain findings require manual review. Export CSV or HTML. Original files are never changed.
+# PDF text diagnosis (I.8B24B)
+
+Choose a PDF and start diagnosis. The program compares PyMuPDF and pypdf, shows page findings and exports CSV/HTML. Findings are warnings, not necessarily errors. Use manual review or OCR when needed. The function can also be run before PDF–DOCX comparison; serious parser errors should be reviewed first.

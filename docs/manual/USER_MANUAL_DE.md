@@ -36,3 +36,6 @@ Ein Konzept enthält die gemeinsame Bedeutung; ein Begriff ist eine konkrete Bez
 ## PDF–DOCX-Prüfung
 
 Wählen Sie PDF–DOCX-Prüfung in der Hauptnavigation. Wählen Sie die originale PDF und die konvertierte DOCX oder klicken Sie **Beispielpaar laden**. Prüfen Sie die Befunde und erstellen Sie bei Bedarf mit **Markierte DOCX erstellen** eine separate Kontrollkopie. Die Marken sind kurz und farbig: Magenta für fehlenden, Blau für geänderten, Orange für zusätzlichen und Violett für wiederholten Text. Wählen Sie Word-Kommentare: **Alle Befunde**, **Nur wichtige Befunde** oder **Keine**. Kommentare werden nur an sicheren Ankern erstellt; unsichere Befunde erfordern eine manuelle Prüfung. Exportieren Sie CSV oder HTML. Originaldateien werden nie verändert.
+# PDF-Textdiagnose (I.8B24B)
+
+Wählen Sie eine PDF-Datei und starten Sie die Diagnose. Das Programm vergleicht PyMuPDF und pypdf, zeigt Ergebnisse pro Seite und exportiert CSV/HTML. Ergebnisse sind Warnungen und nicht unbedingt Fehler. Verwenden Sie bei Bedarf eine manuelle Prüfung oder OCR.

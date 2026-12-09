@@ -36,3 +36,6 @@ Un concept porte le sens commun ; un terme est une désignation concrète ; une 
 ## Contrôle PDF–DOCX
 
 Choisissez Contrôle PDF–DOCX dans la navigation principale. Sélectionnez le PDF original et le DOCX converti, ou cliquez sur **Charger la paire d’exemple**. Examinez les résultats et utilisez **Créer un DOCX marqué** pour une copie de contrôle séparée. Les marqueurs sont courts et colorés : magenta pour un texte manquant, bleu pour un texte modifié, orange pour un texte ajouté et violet pour un texte répété. Choisissez les commentaires Word : **Tous les résultats**, **Résultats importants uniquement** ou **Aucun** ; seuls les ancrages sûrs reçoivent un commentaire et les autres nécessitent un contrôle manuel. Exportez en CSV ou HTML. Les fichiers originaux ne sont jamais modifiés.
+# Diagnostic du texte PDF (I.8B24B)
+
+Choisissez un PDF et lancez le diagnostic. Le programme compare PyMuPDF et pypdf, affiche les résultats par page et exporte en CSV/HTML. Les résultats sont des avertissements, pas nécessairement des erreurs. Utilisez un contrôle manuel ou l’OCR si nécessaire.

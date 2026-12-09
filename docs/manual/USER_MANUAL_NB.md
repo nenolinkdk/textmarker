@@ -38,3 +38,6 @@ Et konsept samler den felles betydningen; en term er en konkret betegnelse; en o
 ## PDF–DOCX-kontroll
 
 Velg PDF–DOCX-kontroll i hovednavigasjonen. Velg original-PDF og konvertert DOCX, eller klikk **Last inn eksempelpar**. Gå gjennom funnene og opprett ved behov en separat kontrollkopi med **Opprett markert DOCX**. Merkene er korte og fargede: magenta manglende tekst, blå endret tekst, oransje ekstra tekst og lilla gjentatt tekst. Velg Word-kommentarer: **Alle funn**, **Bare viktige funn** eller **Ingen**. Kommentarer opprettes bare ved sikre ankere; usikre funn krever manuell kontroll. Eksporter CSV eller HTML. Originalfilene endres aldri.
+# PDF-tekstd diagnose (I.8B24B)
+
+Velg en PDF og start diagnosen. Programmet sammenligner PyMuPDF og pypdf, viser funn per side og eksporterer CSV/HTML. Funnene er advarsler og ikke nødvendigvis feil. Bruk manuell kontroll eller OCR ved behov.

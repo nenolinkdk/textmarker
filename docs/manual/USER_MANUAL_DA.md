@@ -32,3 +32,6 @@ Et begreb samler betydningen; en term er en konkret betegnelse; en oversættelse
 ## PDF–DOCX-kontrol
 
 Vælg PDF–DOCX-kontrol i hovednavigationen. Vælg original PDF og konverteret DOCX, eller klik **Indlæs eksempelpar**. Gennemgå fundene, og klik **Opret markeret DOCX** for en separat kontrolkopi. Kontrolmærkerne er korte og farvede: magenta manglende tekst, blå ændret tekst, orange ekstra tekst og lilla gentaget tekst. Vælg Word-kommentarer: **Alle fund**, **Kun væsentlige fund** eller **Ingen**; kun sikre ankre kommenteres, mens usikre fund kræver manuel kontrol. Eksportér CSV eller HTML. Original PDF og DOCX ændres aldrig.
+# PDF-tekstdiagnose (I.8B24B)
+
+Vælg en PDF og start diagnosen. Programmet sammenligner PyMuPDF og pypdf, viser sidefund og kan eksportere CSV/HTML. Fund er advarsler og er ikke nødvendigvis fejl. Brug manuel kontrol eller OCR ved behov. Funktionen kan også åbnes før PDF–DOCX-sammenligning; alvorlige parserfejl skal vurderes først.

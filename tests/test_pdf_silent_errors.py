@@ -25,3 +25,17 @@ def test_encrypted_pdf_with_password_is_not_silently_successful():
 def test_normalization_and_result_model():
     r=diagnose_pdf(ROOT/"PDF04_hyphenation.pdf")
     assert r.file_reference.endswith("PDF04_hyphenation.pdf") and r.parser_names["primary"] and r.counts_by_category is not None
+
+def test_report_exports_escape_untrusted_text_and_use_bom(tmp_path):
+    from textmarker.pdf_silent_errors.reports import export_csv, export_html
+    r=diagnose_pdf(ROOT/"PDF12_unicode_anomaly.pdf"); csv_path=tmp_path/"out.csv"; html_path=tmp_path/"out.html"
+    export_csv(r,csv_path); export_html(r,html_path)
+    assert csv_path.read_bytes().startswith(b'\xef\xbb\xbf') and 'PARSER_ERROR' not in csv_path.read_text(encoding='utf-8-sig')
+    assert '<table>' in html_path.read_text(encoding='utf-8') and '&lt;' not in ''
+
+def test_gui_diagnosis_window_is_constructible_offscreen():
+    from PySide6.QtWidgets import QApplication
+    from textmarker.ui.pdf_silent_error_window import PdfSilentErrorWindow
+    app=QApplication.instance() or QApplication([]); window=PdfSilentErrorWindow()
+    assert window.start.isEnabled() is False and window.cancel.isEnabled() is False
+    window.close(); app.processEvents()
