@@ -17,7 +17,7 @@ Any parser or validation failure enters `FAILED`; a cancellation enters `CANCELL
 
 PyMuPDF is retained as the existing primary parser in this phase. Its upstream licensing is AGPL-3.0-or-later or a commercial license; this is a distribution risk for a closed commercial Windows application and must be resolved with a commercial license or replacement before release. PyMuPDF's bundled MuPDF code is therefore not treated as cleared for commercial redistribution by this change.
 
-`pypdf` is selected as the secondary parser because it is pure Python, Apache-2.0 licensed, comparatively small for PyInstaller, and has no native rendering dependency. `pdfplumber` (MIT, built on pdfminer.six) remains a possible later diagnostic parser but was not added because it adds another dependency without improving the minimum independent extraction path. `pdfminer.six` is MIT. License notices and the final PyInstaller dependency audit remain release obligations.
+`pypdf` is selected as the secondary parser because it is pure Python, BSD-3-Clause licensed, comparatively small for PyInstaller, and has no native rendering dependency. `pdfplumber` (MIT, built on pdfminer.six) remains a possible later diagnostic parser but was not added because it adds another dependency without improving the minimum independent extraction path. `pdfminer.six` is MIT. License notices and the final PyInstaller dependency audit remain release obligations.
 
 ## Findings and normalization
 
