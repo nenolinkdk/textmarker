@@ -11,17 +11,18 @@ from textmarker.ui.pdf_docx_compare_window import PdfDocxCompareWindow
 from textmarker.ui.pdf_silent_error_window import PdfSilentErrorWindow
 
 class _Worker(QObject):
-    done=Signal(object,object,object); failed=Signal(str); cancelled=Signal(); progress=Signal(int)
+    done=Signal(object,object,object); failed=Signal(str); cancelled=Signal(); progress=Signal(str,int)
     def __init__(self,pdf,docx): super().__init__(); self.pdf=pdf; self.docx=docx; self.cancel_requested=False
     @Slot()
     def run(self):
         try:
-            p=extract_pdf(self.pdf)
+            self.progress.emit('Indlæser PDF…', 15); p=extract_pdf(self.pdf)
             if self.cancel_requested: self.cancelled.emit(); return
-            self.progress.emit(40); d=extract_docx(self.docx)
+            self.progress.emit('Indlæser Word-dokument…', 40); d=extract_docx(self.docx)
             if self.cancel_requested: self.cancelled.emit(); return
-            self.progress.emit(70); result=analyze_documents(p,d)
+            self.progress.emit('Sammenligner dokumenter…', 70); result=analyze_documents(p,d)
             if self.cancel_requested: self.cancelled.emit(); return
+            self.progress.emit('Klargør resultater…', 95)
             self.done.emit(p,d,result)
         except Exception as exc: self.failed.emit(str(exc))
 
@@ -50,7 +51,14 @@ class PdfDocxQualityWindow(QDialog):
         if p: self.docx_path=p; self.docx_label.setText(f'Konverteret DOCX: {Path(p).name}')
     def start(self):
         if not self.pdf_path or not self.docx_path: QMessageBox.warning(self,'Mangler filer','Vælg både en PDF og en DOCX.'); return
-        self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Kontrol kører…'); self.progress.setValue(10); self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(self.progress.setValue); self.worker.done.connect(self.analysis_finished); self.worker.failed.connect(self.failed); self.worker.cancelled.connect(self.analysis_cancelled); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.worker.cancelled.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
+        self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Forbereder analyse…'); self.progress.setValue(0); self.pending=None; self.pending_error=None; self.pending_cancelled=False; self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(lambda message,value:(self.status.setText(message),self.progress.setValue(value))); self.worker.done.connect(self._worker_done); self.worker.failed.connect(self._worker_failed); self.worker.cancelled.connect(self._worker_cancelled); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.worker.cancelled.connect(self.thread.quit); self.thread.finished.connect(self._worker_finished); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
+    def _worker_done(self,pdf,docx,findings): self.pending=(pdf,docx,findings)
+    def _worker_failed(self,message): self.pending_error=message
+    def _worker_cancelled(self): self.pending_cancelled=True
+    def _worker_finished(self):
+        if self.pending_cancelled: self.analysis_cancelled()
+        elif self.pending_error is not None: self.failed(self.pending_error)
+        elif self.pending is not None: self.analysis_finished(*self.pending)
     def cancel_analysis(self):
         if hasattr(self,'worker') and self.worker:
             self.worker.cancel_requested=True; self.cancel_btn.setEnabled(False); self.status.setText('Annullerer…')
@@ -94,5 +102,5 @@ class PdfDocxQualityWindow(QDialog):
         if p: export_html(self.findings,p,Path(self.pdf_path).name,Path(self.docx_path).name,getattr(create_marked_docx_with_status,'last_outcomes',self.outcomes))
     def closeEvent(self,event):
         if hasattr(self,'worker') and self.worker and self.thread.isRunning():
-            self.worker.cancel_requested=True; self.thread.quit(); self.thread.wait(2000)
+            self.worker.cancel_requested=True; self.thread.wait(5000)
         event.accept()

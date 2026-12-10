@@ -92,6 +92,14 @@ The new package is isolated from the existing PDF–DOCX checker. Static compila
 - TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 72,239,814 bytes, SHA-256 `4FA929F5A3E976555738A114C915E52AE854E58F1FE4D902241AFECD50F2DEE0`.
 - Commercial Distribution: `BLOCKED` / `DISTRIBUTION_LICENSE_PENDING`.
 
+## I.8B24C performance and FSM correction
+
+- Full suite: **177 passed, 0 failed**, one existing fitz deprecation warning.
+- Root cause: quadratic nested segment-ratio matching in large replacement blocks.
+- 500-page synthetic pipeline: approximately **20.84 s before** and **0.334 s after** the targeted optimization.
+- GUI progress now reaches 100% only after `QThread.finished`; cancellation discards pending results and X-close waits for cooperative worker termination.
+- No detection thresholds, normalization rules, PDF parser or Word-marker behavior were changed.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.

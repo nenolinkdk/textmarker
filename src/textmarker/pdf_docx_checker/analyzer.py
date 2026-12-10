@@ -23,7 +23,16 @@ def analyze_documents(pdf, docx):
             # A replacement can contain both a genuinely changed sentence and
             # a short PDF-only heading. Split PDF-only segments first so an
             # omitted heading is not hidden inside CHANGED_TEXT.
-            missing_indices=[i for i in range(i1,i2) if (i2-i1>1 or j2-j1>1) and max((SequenceMatcher(a=p[i],b=d[j]).ratio() for j in range(j1,j2)),default=0.0) < 0.55]
+            # A large same-sized replacement is common for long PDF/DOCX
+            # conversions. Comparing every PDF segment with every DOCX
+            # segment is quadratic and made 500-page books appear hung. The
+            # surrounding SequenceMatcher already established one replacement
+            # block, so aligned comparison preserves the intended missing-vs-
+            # changed distinction without an O(n²) nested ratio scan.
+            if i2 - i1 == j2 - j1 and i2 - i1 > 32:
+                missing_indices=[i for i in range(i1,i2) if SequenceMatcher(a=p[i],b=d[j1+i-i1]).ratio() < 0.55]
+            else:
+                missing_indices=[i for i in range(i1,i2) if (i2-i1>1 or j2-j1>1) and max((SequenceMatcher(a=p[i],b=d[j]).ratio() for j in range(j1,j2)),default=0.0) < 0.55]
             for missing_i in missing_indices:
                 add("MISSING_TEXT",missing_i,di,pdf.segments[missing_i].text,de,"Høj")
             remaining=[i for i in range(i1,i2) if i not in missing_indices]

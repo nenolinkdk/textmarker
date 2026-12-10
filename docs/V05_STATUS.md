@@ -337,6 +337,10 @@ The audit corrected deterministic finding IDs, state history/progress reporting 
 
 Added standalone PDF-tekstdiagnose inside the PDF- og dokumentkontrol workflow. It supports local file selection, worker-thread analysis, cancellation, progress/status, filters, side-based details, CSV/HTML export, original-PDF opening and direct synthetic examples through the existing module. Existing PDF–DOCX comparison and Word marker/comment behavior remain unchanged. Full suite: **177 passed**. TEST.exe was built and smoke-started successfully. Commercial distribution remains `DISTRIBUTION_LICENSE_PENDING`; OCR is not implemented.
 
+## I.8B24C performance and FSM correction
+
+The early “100%/completed while still working” state was corrected: result publication and 100% now occur only after `QThread.finished`. Cooperative cancellation and X-close are documented in `docs/I8B24C_PERFORMANCE_FSM.md`. A quadratic large-block comparison path was optimized without changing rules; 500-page synthetic pipeline time decreased from about 20.8 seconds to 0.33 seconds. Full suite remains **177 passed**.
+
 Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PDF–DOCX-kontrol er nu modul 4 i hovednavigationen; de 12 eksisterende moduler er bevaret. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.
 
 I.8B tilføjer ny markeret DOCX-outputfil med OOXML-highlight og separat PDF/DOCX-visning. Originalfilerne ændres ikke; Word-kommentarer og automatisk rettelse er fortsat uden for scope.
