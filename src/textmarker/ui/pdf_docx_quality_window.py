@@ -11,12 +11,18 @@ from textmarker.ui.pdf_docx_compare_window import PdfDocxCompareWindow
 from textmarker.ui.pdf_silent_error_window import PdfSilentErrorWindow
 
 class _Worker(QObject):
-    done=Signal(object,object,object); failed=Signal(str); progress=Signal(int)
-    def __init__(self,pdf,docx): super().__init__(); self.pdf=pdf; self.docx=docx
+    done=Signal(object,object,object); failed=Signal(str); cancelled=Signal(); progress=Signal(int)
+    def __init__(self,pdf,docx): super().__init__(); self.pdf=pdf; self.docx=docx; self.cancel_requested=False
     @Slot()
     def run(self):
         try:
-            p=extract_pdf(self.pdf); self.progress.emit(40); d=extract_docx(self.docx); self.progress.emit(70); result=analyze_documents(p,d); self.done.emit(p,d,result)
+            p=extract_pdf(self.pdf)
+            if self.cancel_requested: self.cancelled.emit(); return
+            self.progress.emit(40); d=extract_docx(self.docx)
+            if self.cancel_requested: self.cancelled.emit(); return
+            self.progress.emit(70); result=analyze_documents(p,d)
+            if self.cancel_requested: self.cancelled.emit(); return
+            self.done.emit(p,d,result)
         except Exception as exc: self.failed.emit(str(exc))
 
 class PdfDocxQualityWindow(QDialog):
@@ -29,7 +35,7 @@ class PdfDocxQualityWindow(QDialog):
         for w in (self.open_pdf_btn,self.open_docx_btn,self.open_both_btn,self.compare_btn,self.csv_btn,self.html_btn,self.close_btn): row2.addWidget(w)
         root.addWidget(self.pdf_label); root.addWidget(self.docx_label); root.addLayout(row1); root.addLayout(row2); comment_row=QHBoxLayout(); comment_row.addWidget(QLabel('Word-kommentarer')); self.comment_mode=QComboBox(); self.comment_mode.addItem('Alle fund','all'); self.comment_mode.addItem('Kun væsentlige fund','important'); self.comment_mode.addItem('Ingen','none'); self.comment_mode.setCurrentIndex(0); comment_row.addWidget(self.comment_mode); comment_row.addWidget(QLabel('Minimumssikkerhed')); self.comment_security=QComboBox(); self.comment_security.addItem('Lav','Lav'); self.comment_security.addItem('Mellem','Mellem'); self.comment_security.addItem('Høj','Høj'); self.comment_security.setCurrentText('Mellem'); comment_row.addWidget(self.comment_security); comment_row.addStretch(); root.addLayout(comment_row); self.comments_check=QCheckBox('Medtag Word-kommentarer'); self.comments_check.setChecked(True); self.comments_check.setToolTip('Fjern markeringen for at deaktivere kommentarer. Rullemenuen styrer hvilke fund der kommenteres.'); root.addWidget(self.comments_check); self.status=QLabel('Vælg PDF og DOCX for at starte.'); self.progress=QProgressBar(); root.addWidget(self.status); root.addWidget(self.progress)
         self.table=QTableWidget(0,6); self.table.setHorizontalHeaderLabels(['PDF-side','DOCX-afsnit','Fejltype','Uddrag','Sikkerhed','Word-markering']); self.table.itemSelectionChanged.connect(self.show_detail); root.addWidget(self.table); self.detail=QPlainTextEdit(); self.detail.setReadOnly(True); root.addWidget(self.detail)
-        self.marked_path=None; self.outcomes={}; self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.examples_btn.clicked.connect(self.load_examples); self.diagnose_btn.clicked.connect(self.open_diagnosis); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.reject); self.mark_btn.clicked.connect(self.mark_docx); self.open_pdf_btn.clicked.connect(self.open_pdf); self.open_docx_btn.clicked.connect(self.open_docx); self.open_both_btn.clicked.connect(self.open_both); self.compare_btn.clicked.connect(self.compare_documents); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False); self.mark_btn.setEnabled(False); self.open_pdf_btn.setEnabled(False); self.open_docx_btn.setEnabled(False); self.open_both_btn.setEnabled(False); self.compare_btn.setEnabled(False)
+        self.marked_path=None; self.outcomes={}; self.pdf_btn.clicked.connect(self.choose_pdf); self.docx_btn.clicked.connect(self.choose_docx); self.examples_btn.clicked.connect(self.load_examples); self.diagnose_btn.clicked.connect(self.open_diagnosis); self.start_btn.clicked.connect(self.start); self.cancel_btn.clicked.connect(self.cancel_analysis); self.mark_btn.clicked.connect(self.mark_docx); self.open_pdf_btn.clicked.connect(self.open_pdf); self.open_docx_btn.clicked.connect(self.open_docx); self.open_both_btn.clicked.connect(self.open_both); self.compare_btn.clicked.connect(self.compare_documents); self.csv_btn.clicked.connect(self.save_csv); self.html_btn.clicked.connect(self.save_html); self.close_btn.clicked.connect(self.close); self.cancel_btn.setEnabled(False); self.csv_btn.setEnabled(False); self.html_btn.setEnabled(False); self.mark_btn.setEnabled(False); self.open_pdf_btn.setEnabled(False); self.open_docx_btn.setEnabled(False); self.open_both_btn.setEnabled(False); self.compare_btn.setEnabled(False)
     def open_diagnosis(self): self.diagnosis_window=PdfSilentErrorWindow(self); self.diagnosis_window.exec()
     def load_examples(self):
         root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'pdf_docx_examples'
@@ -44,7 +50,13 @@ class PdfDocxQualityWindow(QDialog):
         if p: self.docx_path=p; self.docx_label.setText(f'Konverteret DOCX: {Path(p).name}')
     def start(self):
         if not self.pdf_path or not self.docx_path: QMessageBox.warning(self,'Mangler filer','Vælg både en PDF og en DOCX.'); return
-        self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Kontrol kører…'); self.progress.setValue(10); self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(self.progress.setValue); self.worker.done.connect(self.analysis_finished); self.worker.failed.connect(self.failed); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
+        self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Kontrol kører…'); self.progress.setValue(10); self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(self.progress.setValue); self.worker.done.connect(self.analysis_finished); self.worker.failed.connect(self.failed); self.worker.cancelled.connect(self.analysis_cancelled); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.worker.cancelled.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
+    def cancel_analysis(self):
+        if hasattr(self,'worker') and self.worker:
+            self.worker.cancel_requested=True; self.cancel_btn.setEnabled(False); self.status.setText('Annullerer…')
+        else: self.close()
+    def analysis_cancelled(self):
+        self.status.setText('Kontrol annulleret — ingen resultater blev publiceret.'); self.start_btn.setEnabled(True); self.cancel_btn.setEnabled(False)
     def analysis_finished(self,pdf,docx,findings):
         self.findings=findings; self.pdf_label.setText(f'Original PDF: {pdf.name} ({pdf.page_count} sider)'); self.docx_label.setText(f'Konverteret DOCX: {docx.name} ({docx.paragraph_count} afsnit)'); self.progress.setValue(100); self.status.setText(f'Kontrol gennemført: {len(findings)} fund · markeringer oprettes først efter valg af outputfil.'); self.table.setRowCount(0)
         for f in findings:
@@ -80,3 +92,7 @@ class PdfDocxQualityWindow(QDialog):
     def save_html(self):
         p,_=QFileDialog.getSaveFileName(self,'Eksportér HTML','','HTML (*.html)');
         if p: export_html(self.findings,p,Path(self.pdf_path).name,Path(self.docx_path).name,getattr(create_marked_docx_with_status,'last_outcomes',self.outcomes))
+    def closeEvent(self,event):
+        if hasattr(self,'worker') and self.worker and self.thread.isRunning():
+            self.worker.cancel_requested=True; self.thread.quit(); self.thread.wait(2000)
+        event.accept()
