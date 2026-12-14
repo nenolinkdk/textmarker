@@ -107,6 +107,14 @@ The new package is isolated from the existing PDF–DOCX checker. Static compila
 - Added tests for list content, Unicode/case-insensitive whole-word matching, phrase matching, source preservation and the Text Marker action.
 - Full suite: **180 passed, 0 failed**, one existing fitz warning.
 
+## I.8 repository synchronization checkpoint
+
+- Branch: `feature/text-tools-v0.5`; latest implementation commit: `5bc6de5`.
+- Full automated suite: **180 passed, 0 failed**, one existing upstream fitz warning.
+- CI: `.github/workflows/test.yml` runs the full pytest suite on Windows/Python 3.12 for push and pull request.
+- Latest TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 72,243,957 bytes, SHA-256 `43ACE2DAD7BBFEFAE488EFC62C8EC79E23AF71B52E9D3A73703B033831641448`; startup smoke-test passed.
+- Remaining gates: manual Windows/Word acceptance and PyMuPDF commercial licensing.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.

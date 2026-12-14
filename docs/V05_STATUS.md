@@ -369,3 +369,9 @@ I.8B21 ændrer standardkontrolkopien til korte, nummererede kontrolmærker som s
 I.8B22 tilføjer valg af Word-kommentarer: alle fund, kun væsentlige fund eller ingen. Tærsklen for væsentlige fund er som standard `Mellem`. Kommentarer oprettes kun ved sikre tekst- eller afsnitsankre, og fund-ID medtages i både kontrolmærke, kommentar og rapport.
 
 I.8B23 er en dokumentations- og produktmodningsgennemgang. PDF–DOCX-modulbeskrivelsen forklarer nu input, fund, kontrolmærker, kommentarvalg, sikkerhed, eksport og beskyttelse af originalfiler. De seks manualversioner er opdateret med den aktuelle I.8B22-arbejdsgang. Ordlister/regler og Promptbibliotek er gennemgået dokumentationsmæssigt; Promptbiblioteket er lokalt og ikke en AI-tjeneste. SDLXLIFF, nye databaseformater og større motor-/FSM-ændringer er fortsat uden for scope.
+
+## I.8 repository synchronization checkpoint
+
+Branch `feature/text-tools-v0.5` contains the implemented I.8B24A/.1/.2, I.8B24B, I.8B24C and I.8B26C work. Full suite: **180 passed, 0 failed**, with the existing upstream fitz warning. Latest TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 72,243,957 bytes, SHA-256 `43ACE2DAD7BBFEFAE488EFC62C8EC79E23AF71B52E9D3A73703B033831641448`; process-start smoke-test passed.
+
+Technical Acceptance: **PASS** for implemented I.8 scope, with manual acceptance items documented separately. Commercial Distribution: **BLOCKED** by `DISTRIBUTION_LICENSE_PENDING` for PyMuPDF. `.github/workflows/test.yml` runs the full suite on Windows/Python 3.12. The checkpoint scan found no checked credential-pattern matches in tracked files. Unrelated generated files and prior user changes were not staged.

@@ -2,7 +2,7 @@
 
 A local, offline Windows application for highlighting specified words and phrases in a Microsoft Word document using a user-supplied word list.
 
-**Status:** v0.1 specification and Codex handoff. Implementation pending.
+**Status:** v0.5 implementation checkpoint. Automated tests pass; manual acceptance and commercial licensing remain open.
 
 ## User workflow
 
@@ -22,12 +22,20 @@ A local, offline Windows application for highlighting specified words and phrase
 - [Implementation phases](docs/IMPLEMENTATION_PLAN.md)
 - [Instructions for Codex](AGENTS.md)
 - [Example term list](examples/terms.csv)
+- [v0.5 status](docs/V05_STATUS.md)
+- [v0.5 test report](docs/TEST_REPORT_V05.md)
+- [v0.5 roadmap](docs/ROADMAP.md)
+- [v0.5 changelog](CHANGELOG.md)
 
 ## Development
 
 Use Python 3.12+, PySide6, python-docx/lxml, and pytest. Package a Windows test executable with PyInstaller. See AGENTS.md for the exact definition of done.
 
 No cloud services, AI analysis, telemetry, or transmission of manuscript content. Input and output files stay on the user's computer.
+
+## Current v0.5 checkpoint
+
+I.8B24A/.1/.2, I.8B24B, I.8B24C and I.8B26C are technically implemented. The full regression suite currently reports 180 passed tests. PyMuPDF remains subject to `DISTRIBUTION_LICENSE_PENDING`; pypdf remains the BSD-3-Clause secondary parser. No OCR, database migration, parser replacement or cloud service is included.
 
 ## Translation Risk Scanner v0.1
 
