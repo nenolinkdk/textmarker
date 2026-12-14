@@ -39,3 +39,7 @@ Choisissez Contrôle PDF–DOCX dans la navigation principale. Sélectionnez le 
 # Diagnostic du texte PDF (I.8B24B)
 
 Choisissez un PDF et lancez le diagnostic. Le programme compare PyMuPDF et pypdf, affiche les résultats par page et exporte en CSV/HTML. Les résultats sont des avertissements, pas nécessairement des erreurs. Utilisez un contrôle manuel ou l’OCR si nécessaire.
+
+## Mots et expressions sensibles
+
+Dans Text Marker, cliquez sur **Marquer les mots et expressions sensibles**. La liste danoise signale les occurrences en jaune et enregistre un DOCX séparé. Il s’agit d’avertissements linguistiques à vérifier dans leur contexte; le texte n’est jamais modifié automatiquement.

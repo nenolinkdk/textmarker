@@ -41,3 +41,7 @@ Velg PDF–DOCX-kontroll i hovednavigasjonen. Velg original-PDF og konvertert DO
 # PDF-tekstd diagnose (I.8B24B)
 
 Velg en PDF og start diagnosen. Programmet sammenligner PyMuPDF og pypdf, viser funn per side og eksporterer CSV/HTML. Funnene er advarsler og ikke nødvendigvis feil. Bruk manuell kontroll eller OCR ved behov.
+
+## Følsomme ord og uttrykk
+
+I Tekstmarkering klikker du på **Marker følsomme ord og uttrykk**. Den danske listen markerer mulige treff med gul bakgrunn og lagrer en separat DOCX. Treff er språklige advarsler som må vurderes i sammenheng; teksten endres aldri automatisk.

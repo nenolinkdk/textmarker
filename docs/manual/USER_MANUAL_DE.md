@@ -39,3 +39,7 @@ Wählen Sie PDF–DOCX-Prüfung in der Hauptnavigation. Wählen Sie die original
 # PDF-Textdiagnose (I.8B24B)
 
 Wählen Sie eine PDF-Datei und starten Sie die Diagnose. Das Programm vergleicht PyMuPDF und pypdf, zeigt Ergebnisse pro Seite und exportiert CSV/HTML. Ergebnisse sind Warnungen und nicht unbedingt Fehler. Verwenden Sie bei Bedarf eine manuelle Prüfung oder OCR.
+
+## Sensible Wörter und Ausdrücke
+
+Klicken Sie in Textmarkierung auf **Sensible Wörter und Ausdrücke markieren**. Die dänische Liste markiert mögliche Treffer gelb und speichert eine separate DOCX-Datei. Treffer sind sprachliche Warnungen und müssen im Kontext geprüft werden; der Text wird nie automatisch geändert.

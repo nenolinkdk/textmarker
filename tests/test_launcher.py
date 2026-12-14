@@ -303,8 +303,8 @@ def test_csv_example_library_has_five_types_and_local_prompt_copy():
     app=QApplication.instance() or QApplication([])
     for locale in ('da','sv','nb','en','de','fr'):
         window=CsvExampleLibraryWindow(locale)
-        assert len(_ITEMS) == 5
-        assert len(window.findChildren(QPushButton)) == 30
+        assert len(_ITEMS) == 6
+        assert len(window.findChildren(QPushButton)) == 36
         window.copy_prompt(_ITEMS[0][2], 0)
         assert _ITEMS[0][2] in app.clipboard().text()
         window.close()

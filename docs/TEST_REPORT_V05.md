@@ -100,6 +100,13 @@ The new package is isolated from the existing PDF–DOCX checker. Static compila
 - GUI progress now reaches 100% only after `QThread.finished`; cancellation discards pending results and X-close waits for cooperative worker termination.
 - No detection thresholds, normalization rules, PDF parser or Word-marker behavior were changed.
 
+## I.8B26C Sensitive Language Marking
+
+- Added `data/examples/sensitive_words_da.csv` with single words and multi-word expressions, all using yellow highlighting.
+- Reused `parse_terms`, `find_matches`, `mark_docx` and the existing separate-output/report workflow.
+- Added tests for list content, Unicode/case-insensitive whole-word matching, phrase matching, source preservation and the Text Marker action.
+- Full suite: **180 passed, 0 failed**, one existing fitz warning.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.

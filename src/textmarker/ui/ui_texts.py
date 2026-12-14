@@ -22,6 +22,7 @@ def ui(key, locale=None):
     return _TEXT.get(locale or current_locale(),_TEXT['en']).get(key,_TEXT['en'].get(key,key))
 
 _MESSAGES={
+ 'sensitive_help':('Markér mulige følsomme danske ord og udtryk med gul baggrund. Fund er sproglige advarsler, ikke fejl; gennemgå altid konteksten.','Markera möjliga känsliga danska ord och uttryck med gul bakgrund. Träffar är språkliga varningar, inte fel; granska alltid sammanhanget.','Marker mulige følsomme danske ord og uttrykk med gul bakgrunn. Treff er språklige advarsler, ikke feil; vurder alltid sammenhengen.','Mark potentially sensitive Danish words and expressions with yellow highlighting. Matches are language warnings, not errors; always review context.','Markieren Sie möglicherweise sensible dänische Wörter und Ausdrücke gelb. Treffer sind sprachliche Warnungen, keine Fehler; prüfen Sie immer den Kontext.','Surlignez en jaune les mots et expressions danoises potentiellement sensibles. Les résultats sont des avertissements linguistiques, pas des erreurs ; vérifiez toujours le contexte.'),
  'scan_cancelled':('Annulleret — ingen output publiceret','Avbruten — inga utdata publicerades','Avbrutt — ingen utdata ble publisert','Cancelled — no output was published','Abgebrochen — keine Ausgabe wurde veröffentlicht','Annulé — aucune sortie n’a été publiée'),
  'scan_running':('Scanner…','Skannar…','Skanner…','Scanning…','Scan läuft…','Analyse en cours…'),
  'scan_failed':('Scanning fejlede — ingen output er publiceret','Skanningen misslyckades — inga utdata publicerades','Skanningen mislyktes — ingen utdata ble publisert','Scan failed — no output was published','Scan fehlgeschlagen — keine Ausgabe wurde veröffentlicht','Échec de l’analyse — aucune sortie n’a été publiée'),
@@ -58,6 +59,7 @@ def message(key, locale=None, **values):
     return text.format(**values)
 
 _FIXED={
+ 'Markér følsomme ord og udtryk':{'da':'Markér følsomme ord og udtryk','sv':'Markera känsliga ord och uttryck','nb':'Marker følsomme ord og uttrykk','en':'Mark sensitive words and expressions','de':'Sensible Wörter und Ausdrücke markieren','fr':'Marquer les mots et expressions sensibles'},
  'Vælg…':{'da':'Vælg…','sv':'Välj…','nb':'Velg…','en':'Choose…','de':'Auswählen…','fr':'Choisir…'},
  'Annullér':{'da':'Annullér','sv':'Avbryt','nb':'Avbryt','en':'Cancel','de':'Abbrechen','fr':'Annuler'},
  'Terminologisæt':{'da':'Terminologisæt','sv':'Terminologiset','nb':'Terminologisett','en':'Terminology set','de':'Terminologiesatz','fr':'Jeu terminologique'},

@@ -1,10 +1,11 @@
 from pathlib import Path
+import sys
 from threading import Event
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 from PySide6.QtWidgets import QApplication,QFileDialog,QFormLayout,QHBoxLayout,QLabel,QLineEdit,QMainWindow,QMessageBox,QProgressBar,QPushButton,QCheckBox,QWidget
 from textmarker.application.controller import process
 from textmarker.application.fsm import Workflow, State
-from textmarker.ui.ui_texts import localize_widget_tree
+from textmarker.ui.ui_texts import localize_widget_tree, message, current_locale
 
 class Worker(QObject):
     progress=Signal(int); done=Signal(object); error=Signal(str); cancelled=Signal()
@@ -20,8 +21,13 @@ class MainWindow(QMainWindow):
         form=QFormLayout(); self.source=QLineEdit(); self.terms=QLineEdit(); self.output=QLineEdit(); self.case=QCheckBox('Skelningsfølsom'); self.whole=QCheckBox('Kun hele ord'); self.whole.setChecked(True)
         for label,edit,filters in [('Manuskript',self.source,'Dokumenter (*.docx *.txt)'),('Termliste',self.terms,'Lister (*.csv *.md *.txt)'),('Output',self.output,'Word (*.docx)')]:
             b=QPushButton('Vælg…'); b.clicked.connect(lambda _,e=edit,f=filters:self.choose(e,f)); row=QHBoxLayout(); row.addWidget(edit); row.addWidget(b); form.addRow(label,row)
-        self.start=QPushButton('Start'); self.cancel=QPushButton('Annullér'); self.cancel.setEnabled(False); self.start.clicked.connect(self.start_job); self.cancel.clicked.connect(self.cancel_job)
-        self.progress=QProgressBar(); self.status=QLabel('Vælg filer for at starte.'); buttons=QHBoxLayout(); buttons.addWidget(self.start); buttons.addWidget(self.cancel); form.addRow(self.case); form.addRow(self.whole); form.addRow(buttons); form.addRow(self.progress); form.addRow(self.status); w=QWidget(); w.setLayout(form); self.setCentralWidget(w); localize_widget_tree(self)
+        self.start=QPushButton('Start'); self.sensitive=QPushButton('Markér følsomme ord og udtryk'); self.sensitive.setToolTip(message('sensitive_help', current_locale())); self.cancel=QPushButton('Annullér'); self.cancel.setEnabled(False); self.start.clicked.connect(self.start_job); self.sensitive.clicked.connect(self.mark_sensitive); self.cancel.clicked.connect(self.cancel_job)
+        self.progress=QProgressBar(); self.status=QLabel('Vælg filer for at starte.'); buttons=QHBoxLayout(); buttons.addWidget(self.start); buttons.addWidget(self.sensitive); buttons.addWidget(self.cancel); form.addRow(self.case); form.addRow(self.whole); form.addRow(buttons); form.addRow(self.progress); form.addRow(self.status); w=QWidget(); w.setLayout(form); self.setCentralWidget(w); localize_widget_tree(self)
+    def mark_sensitive(self):
+        root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[3]))/'data'/'examples'
+        self.terms.setText(str(root/'sensitive_words_da.csv')); self.case.setChecked(False); self.whole.setChecked(True)
+        self.status.setText('Dansk ordliste med følsomme ord og udtryk valgt. Vælg manuskript og output, og start markering.')
+        if self.source.text(): self.start_job()
     def choose(self,e,filters):
         if e is self.output: path=QFileDialog.getSaveFileName(self,'Gem output','',filters)[0]
         else: path=QFileDialog.getOpenFileName(self,'Vælg fil','',filters)[0]

@@ -45,3 +45,7 @@ Choose PDF–DOCX Check in the main navigation. Select the original PDF and conv
 # PDF text diagnosis (I.8B24B)
 
 Choose a PDF and start diagnosis. The program compares PyMuPDF and pypdf, shows page findings and exports CSV/HTML. Findings are warnings, not necessarily errors. Use manual review or OCR when needed. The function can also be run before PDF–DOCX comparison; serious parser errors should be reviewed first.
+
+## Sensitive words and expressions
+
+In Text Marker, click **Mark sensitive words and expressions**. The Danish list marks possible matches with yellow highlighting and saves a separate DOCX. Findings are language warnings and must be reviewed in context; text is never changed automatically.

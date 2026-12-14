@@ -341,6 +341,10 @@ Added standalone PDF-tekstdiagnose inside the PDF- og dokumentkontrol workflow. 
 
 The early “100%/completed while still working” state was corrected: result publication and 100% now occur only after `QThread.finished`. Cooperative cancellation and X-close are documented in `docs/I8B24C_PERFORMANCE_FSM.md`. A quadratic large-block comparison path was optimized without changing rules; 500-page synthetic pipeline time decreased from about 20.8 seconds to 0.33 seconds. Full suite remains **177 passed**.
 
+## I.8B26C Sensitive Language Marking
+
+Added the bundled Danish `sensitive_words_da.csv` list to Text Marker and the CSV example library. The new action reuses the existing Unicode whole-word matcher and DOCX highlighter, uses yellow background, preserves the source and writes a separate DOCX. It is a linguistic warning only: no replacement, deletion, censoring, AI or database change. Regression suite: **180 passed**.
+
 Implementeret som separat analysepakke og GUI med PDF/DOCX-valg, direkte eksempelpar, baggrundsanalyse, stabile fundfelter samt CSV/HTML-rapportering. PDF–DOCX-kontrol er nu modul 4 i hovednavigationen; de 12 eksisterende moduler er bevaret. PyMuPDF er installeret i både `.venv` og `.clean-build-venv` og medtaget i TEST.exe. OCR og automatisk rettelse er ikke med i v0.1.
 
 I.8B tilføjer ny markeret DOCX-outputfil med OOXML-highlight og separat PDF/DOCX-visning. Originalfilerne ændres ikke; Word-kommentarer og automatisk rettelse er fortsat uden for scope.
