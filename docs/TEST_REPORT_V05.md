@@ -184,3 +184,4 @@ I.8B16: regressionstest dækker retteversion, entydige kontrolnoter, sikker fjer
 - The popup is kept alive while hovered, does not take focus, and the previous popup is closed before a new marker’s popup is shown. Click lookup remains unchanged.
 - Added Qt regression coverage for lifecycle timing, persistence/controlled close and rapid replacement. Targeted result: **6 passed**.
 - The 111 MB build size is not caused by the popup hotfix. The previous 72 MB artefact was produced with an older PyInstaller/dependency environment; the current build includes a newer PyInstaller 6.22.3 environment and packages the existing PySide6, pandas, numpy, lxml, openpyxl, fitz/pypdf and related native libraries. No library was removed without verification.
+- New build from `ee30b45`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,845,352 bytes, SHA-256 `D89298BB3C533690B4F40BA91C90CCF0C66906E2ADA39620185A5744F99E2C69`. Startup smoke-test remained alive after five seconds.
