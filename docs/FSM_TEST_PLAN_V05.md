@@ -22,3 +22,6 @@ Automated regression evidence confirms the worker-result publication path, cance
 ## Translation lookup projection
 
 `LOOKUP_IDLE → DICTIONARY_LOADED → DOCUMENT_LOADED → MATCHES_VISIBLE → POPUP_VISIBLE` is the module-level UI projection. Mouseleave returns to `MATCHES_VISIBLE`; closing the window returns to `LOOKUP_IDLE`. Word-comment export is a separate `DOCUMENT_LOADED → COMMENT_COPY_WRITTEN` action and never mutates the source. Automated tests cover the deterministic actions; hover timing, popup placement and Word balloon/card presentation are manual acceptance items.
+# I.8B28B.1 hover-popup FSM
+
+The hover projection uses `HOVER_WAIT` (350 ms), `HOVER_VISIBLE` and `HOVER_CLOSE_WAIT` (500 ms). Entering the marker or popup cancels the close timer; leaving both closes the non-modal popup after the delay. A new marker closes the prior popup before opening the replacement. The click dialog remains modal and unchanged.

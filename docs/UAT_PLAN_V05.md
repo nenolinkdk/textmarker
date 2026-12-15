@@ -37,3 +37,5 @@ For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkni
 | UAT-13 | Klik på et match og flyt musen væk | Klik viser samme opslag; popup lukker uden flimmer | NOT TESTED |
 | UAT-14 | Opret Word-kopi med kommentarer | Ny DOCX åbner i Word, kommentarer er synlige, originalen er uændret | NOT TESTED |
 | UAT-15 | Test tekstbaseret PDF og 100/300/500 siders dokument | Viewer reagerer brugbart; image-only PDF giver ingen falsk matchstatus | NOT TESTED |
+# UAT-16 | Hold musen over et markeret ord i mindst 30 sekunder | Popup forbliver synlig, kan rulles og lukker først kontrolleret efter musen forlader både fund og popup | NOT TESTED
+# UAT-17 | Flyt hurtigt mellem to markerede ord | Tidligere popup lukkes, og det nye opslag vises uden flimmer eller stale tekst | NOT TESTED

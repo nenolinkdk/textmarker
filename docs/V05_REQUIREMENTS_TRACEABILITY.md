@@ -21,3 +21,4 @@
 The current build evidence is the TEST.exe built from `6b8c8cf`: 72,243,994 bytes, SHA-256 `2A290986A680A7C84ACDB46E71DCA41375C8D65511C9C83C4F54A4E4BF422EA3`. Automated suite: 180 passed. Package startup smoke-test: PASS. Packaged functional analysis, cancellation, X-close and restart remain manual UAT items and are not promoted to PASS here.
 
 | I8-LOOKUP | Translation lookup | lookup idle → dictionary/document loaded → popup/comment copy | `translation_lookup.py`, `translation_comments.py`, `translation_lookup_window.py` | `test_translation_lookup.py` | Automated + manual | PARTIAL | 3 automated tests; Word visual comments and packaged click-through pending |
+# I8B28B.1 | Stable hover popup | delayed open, persistent hover, delayed close, replacement and scrollable popup | `translation_lookup_window.py` | `test_translation_lookup.py` | Automated + manual | PARTIAL | Timer and lifecycle regression tests pass; packaged mouseover acceptance pending

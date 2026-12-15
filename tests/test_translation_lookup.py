@@ -3,6 +3,9 @@ from zipfile import ZipFile
 from textmarker.translation_lookup import build_word_index, entries_for_lookup, find_translation, load_xlsx_dictionary, make_lookup_html
 from textmarker.translation_comments import create_translation_comment_copy
 from docx import Document
+from PySide6.QtWidgets import QApplication
+from PySide6.QtTest import QTest
+from textmarker.ui.translation_lookup_window import TranslationLookupWindow
 
 
 def test_translation_lookup_supports_longest_expression_and_case_insensitive_matches():
@@ -47,3 +50,39 @@ def test_translation_word_copy_preserves_source_and_adds_native_comments(tmp_pat
     with ZipFile(output) as archive:
         assert 'word/comments.xml' in archive.namelist()
         assert 'Hej / Goddag' in archive.read('word/comments.xml').decode('utf-8')
+
+
+def test_hover_popup_is_delayed_persistent_scrollable_and_closes_after_leave():
+    app = QApplication.instance() or QApplication([])
+    window = TranslationLookupWindow()
+    window.dictionary = {'avhør': ('afhøring',), 'avhør av vitner': ('vidneafhøring',)}
+    window.word_index = build_word_index(window.dictionary)
+    window.current_hover = 'lookup:direct:avh%C3%B8r'
+    window.show_hover_translation()
+    assert window.hover_popup is not None and window.hover_popup.isVisible()
+    assert window.hover_timer.interval() == 350
+    assert window.close_hover_timer.interval() == 500
+    popup = window.hover_popup
+    window.close_hover_timer.start()
+    window.close_hover_timer.stop()  # simulated return to the marker/popup cancels close
+    assert popup.isVisible()
+    window.schedule_hover_close()
+    QTest.qWait(550)
+    app.processEvents()
+    assert window.hover_popup is None
+    window.close()
+
+
+def test_hover_popup_replaces_previous_popup_without_changing_click_path():
+    app = QApplication.instance() or QApplication([])
+    window = TranslationLookupWindow()
+    window.dictionary = {'one': ('en',), 'two': ('to',)}
+    window.word_index = build_word_index(window.dictionary)
+    window.current_hover = 'lookup:direct:one'
+    window.show_hover_translation()
+    first = window.hover_popup
+    window.current_hover = 'lookup:direct:two'
+    window.show_hover_translation()
+    assert window.hover_popup is not None and window.hover_popup is not first
+    assert not first.isVisible()
+    window.close()

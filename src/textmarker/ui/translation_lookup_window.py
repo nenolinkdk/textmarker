@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 
-from PySide6.QtCore import QEvent, QTimer, QUrl
+from PySide6.QtCore import QEvent, QTimer, QUrl, Qt, QPoint
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QCheckBox, QDialog, QFileDialog, QFormLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QScrollArea, QToolTip, QTextBrowser, QVBoxLayout, QWidget
 from urllib.parse import unquote
@@ -18,10 +18,16 @@ class TranslationLookupWindow(QMainWindow):
         self.dictionary = {}
         self.word_index = {}
         self.current_hover = None
+        self.hover_popup = None
+        self.hover_popup_href = None
         self.hover_timer = QTimer(self)
         self.hover_timer.setSingleShot(True)
         self.hover_timer.setInterval(350)
         self.hover_timer.timeout.connect(self.show_hover_translation)
+        self.close_hover_timer = QTimer(self)
+        self.close_hover_timer.setSingleShot(True)
+        self.close_hover_timer.setInterval(500)
+        self.close_hover_timer.timeout.connect(self.close_hover_popup)
         self.dictionary_path = QLineEdit()
         self.document_path = QLineEdit()
         self.status = QLabel('Indlæs en Excel-ordliste og et Word- eller PDF-dokument.')
@@ -144,18 +150,35 @@ class TranslationLookupWindow(QMainWindow):
         if watched is self.viewer.viewport() and event.type() == QEvent.Type.MouseMove:
             href = self.viewer.anchorAt(event.position().toPoint())
             if href and href.startswith('lookup:'):
+                self.close_hover_timer.stop()
                 if href != self.current_hover:
                     self.current_hover = href
                     self.hover_timer.start()
             else:
                 self.current_hover = None
                 self.hover_timer.stop()
-                QToolTip.hideText()
+                self.schedule_hover_close()
         elif watched is self.viewer.viewport() and event.type() == QEvent.Type.Leave:
             self.current_hover = None
             self.hover_timer.stop()
-            QToolTip.hideText()
+            self.schedule_hover_close()
+        elif self.hover_popup is not None and watched is self.hover_popup:
+            if event.type() in (QEvent.Type.Enter, QEvent.Type.MouseMove):
+                self.close_hover_timer.stop()
+            elif event.type() == QEvent.Type.Leave:
+                self.schedule_hover_close()
         return super().eventFilter(watched, event)
+
+    def schedule_hover_close(self):
+        if self.hover_popup is not None:
+            self.close_hover_timer.start()
+
+    def close_hover_popup(self):
+        if self.hover_popup is not None:
+            self.hover_popup.close()
+            self.hover_popup.deleteLater()
+            self.hover_popup = None
+            self.hover_popup_href = None
 
     def show_hover_translation(self):
         if not self.current_hover:
@@ -166,8 +189,31 @@ class TranslationLookupWindow(QMainWindow):
         entries = entries_for_lookup(source, self.dictionary, self.include_related.isChecked(), self.word_index)
         if kind == 'related':
             entries = tuple(entry for entry in entries if entry.related)
-        direct = '\n'.join(f'{entry.source}: {" / ".join(entry.translations)}' for entry in entries if not entry.related)
-        related = '\n'.join(f'{entry.source}: {" / ".join(entry.translations)}' for entry in entries if entry.related)
-        text = ('Direkte fund:\n' + direct if direct else '') + ('\n\nRelaterede udtryk:\n' + related if related else '')
-        if text:
-            QToolTip.showText(QCursor.pos(), text, self.viewer)
+        if not entries:
+            return
+        self.close_hover_timer.stop()
+        if self.hover_popup is not None and self.hover_popup_href == self.current_hover:
+            return
+        self.close_hover_popup()
+        popup = QDialog(self, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint)
+        popup.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        popup.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        popup.setMouseTracking(True)
+        popup.installEventFilter(self)
+        popup.setWindowTitle('Oversættelser')
+        popup.resize(520, 360)
+        layout = QVBoxLayout(popup)
+        scroll = QScrollArea(); scroll.setWidgetResizable(True); scroll.setMouseTracking(True)
+        content = QWidget(); content.setMouseTracking(True); content_layout = QVBoxLayout(content)
+        direct = [entry for entry in entries if not entry.related]
+        related = [entry for entry in entries if entry.related]
+        for title, group in (('Direkte fund', direct), ('Relaterede udtryk fra ordlisten', related)):
+            if not group: continue
+            content_layout.addWidget(QLabel(f'<b>{title}</b>'))
+            for entry in group:
+                content_layout.addWidget(QLabel(f'<b>{entry.source}</b><br>{" / ".join(entry.translations)}'))
+        content_layout.addStretch(); scroll.setWidget(content); layout.addWidget(scroll)
+        self.hover_popup = popup
+        self.hover_popup_href = self.current_hover
+        popup.move(QCursor.pos() + QPoint(12, 12))
+        popup.show()

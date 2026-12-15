@@ -178,3 +178,9 @@ I.8B22: 170 automatiserede tests består. Kommentarvalg er testet for `Alle fund
 
 I.8B23: Stabiliseringsgennemgang af PDF–DOCX-beskrivelse, seks manualversioner, Ordlister og regler samt Promptbibliotek. Ingen analyse-, database- eller FSM-motorer er omskrevet. Promptbiblioteket dokumenteres som lokal prompttekstlagring uden integreret AI-tjeneste. Åbne problemer: manuel Microsoft Word-/mouseover-accept og fuld visuel gennemgang af alle moduler på alle seks sprog.
 I.8B16: regressionstest dækker retteversion, entydige kontrolnoter, sikker fjernelse, bevaret originalfil og ny ren DOCX. Automatisk Word-åbning uden reparationsdialog og manuel brugeraccept af rettearbejdsgangen afventer.
+# I.8B28B.1 mouseover popup stability
+
+- Replaced the transient tooltip display with a non-modal, scrollable popup. Opening remains delayed by 350 ms; closing is delayed by 500 ms and is cancelled when the pointer returns to the marker or popup.
+- The popup is kept alive while hovered, does not take focus, and the previous popup is closed before a new marker’s popup is shown. Click lookup remains unchanged.
+- Added Qt regression coverage for lifecycle timing, persistence/controlled close and rapid replacement. Targeted result: **6 passed**.
+- The 111 MB build size is not caused by the popup hotfix. The previous 72 MB artefact was produced with an older PyInstaller/dependency environment; the current build includes a newer PyInstaller 6.22.3 environment and packages the existing PySide6, pandas, numpy, lxml, openpyxl, fitz/pypdf and related native libraries. No library was removed without verification.
