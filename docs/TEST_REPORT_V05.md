@@ -142,6 +142,7 @@ The new master plan, FSM plan, traceability matrix and UAT plan are linked from 
 - Full suite after the menu and extended lookup changes: **184 passed, 0 failed**. The only runtime warning remains the upstream `fitz` deprecation warning; the cache-directory permission warning is environment-specific.
 - The local viewer provides mouseover after 350 ms and click as fallback. Native Word comments remain dependent on Microsoft Word’s version and review-pane/user settings; direct Word mouseover is not claimed. Acrobat integration remains out of scope.
 - Manual Windows/Word acceptance and the new packaged build remain the next gate. `DISTRIBUTION_LICENSE_PENDING` is unchanged.
+- Packaged build from commit `d6a61bf`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,842,955 bytes, SHA-256 `3262C8E6D043272D51BE627D6FE831166DDF0403EFE04814B0123C79ED61CB4A`. Five-second startup smoke-test passed; direct Word visual acceptance is still pending.
 
 ### Testgrundlag
 
