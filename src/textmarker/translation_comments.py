@@ -3,6 +3,8 @@ from shutil import copy2
 from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile
 from lxml import etree
+import re
+from textmarker.translation_lookup import build_word_index, entries_for_lookup
 
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -15,7 +17,7 @@ def _w(tag):
     return f'{{{W}}}{tag}'
 
 
-def create_translation_comment_copy(source, destination, dictionary):
+def create_translation_comment_copy(source, destination, dictionary, *, include_related=True):
     """Create a new DOCX with translation comments while preserving the source package."""
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve():
@@ -30,14 +32,18 @@ def create_translation_comment_copy(source, destination, dictionary):
         used = {int(node.get(_w('id'))) for node in comments.findall(_w('comment')) if node.get(_w('id'), '').lstrip('-').isdigit()}
         next_id = max(used, default=-1) + 1
         added = 0
+        word_index = build_word_index(dictionary)
         for paragraph in document.xpath('.//w:body/w:p', namespaces=NS):
             runs = paragraph.xpath('./w:r', namespaces=NS)
             text = ''.join(''.join(run.xpath('.//w:t/text()', namespaces=NS)) for run in runs)
             if not text:
                 continue
             occupied = set()
-            for source_key in sorted(dictionary, key=lambda value: (-len(value), value)):
-                start = text.casefold().find(source_key)
+            candidates = [(source_key, False) for source_key in sorted(dictionary, key=lambda value: (-len(value), value))]
+            if include_related:
+                candidates.extend((word, True) for word in re.findall(r'\w+', text, re.UNICODE) if word.casefold() in word_index)
+            for source_key, is_related in candidates:
+                start = text.casefold().find(source_key.casefold())
                 if start < 0:
                     continue
                 end = start + len(source_key)
@@ -65,7 +71,15 @@ def create_translation_comment_copy(source, destination, dictionary):
                             comment = etree.SubElement(comments, _w('comment'), {_w('id'): str(cid), _w('author'): 'Nenolink Text Tools', _w('date'): '2026-01-01T00:00:00Z'})
                             cp = etree.SubElement(comment, _w('p'))
                             ct = etree.SubElement(etree.SubElement(cp, _w('r')), _w('t'))
-                            ct.text = f'[{source_key}] ' + ' / '.join(dictionary[source_key])
+                            entries = entries_for_lookup(source_key, dictionary, include_related, word_index)
+                            direct = [entry for entry in entries if not entry.related]
+                            related = [entry for entry in entries if entry.related]
+                            lines = []
+                            if direct:
+                                lines.append('Direkte fund:\n' + '\n'.join(f'{entry.source} → {" / ".join(entry.translations)}' for entry in direct))
+                            if related:
+                                lines.append('Relaterede udtryk:\n' + '\n'.join(f'{entry.source} → {" / ".join(entry.translations)}' for entry in related))
+                            ct.text = f'[{source_key}]\n' + '\n\n'.join(lines)
                             added += 1
                             break
         if not added:

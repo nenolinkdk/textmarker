@@ -43,3 +43,6 @@ Wählen Sie eine PDF-Datei und starten Sie die Diagnose. Das Programm vergleicht
 ## Sensible Wörter und Ausdrücke
 
 Klicken Sie in Textmarkierung auf **Sensible Wörter und Ausdrücke markieren**. Die dänische Liste markiert mögliche Treffer gelb und speichert eine separate DOCX-Datei. Treffer sind sprachliche Warnungen und müssen im Kontext geprüft werden; der Text wird nie automatisch geändert.
+# Übersetzungswörterbuch
+
+Öffnen Sie das Modul zwischen Terminologie und Glossare und Regeln. Laden Sie eine lokale Excel-Liste und ein Dokument. Direkte Treffer erscheinen zuerst; verwandte Ausdrücke können deaktiviert werden. Klicken oder überfahren Sie einen Treffer, um Übersetzungen zu sehen. Eine separate Word-Kopie kann Kommentare erhalten, ohne die Originaldatei zu ändern.

@@ -135,6 +135,14 @@ The new master plan, FSM plan, traceability matrix and UAT plan are linked from 
 - Direct hover in Word/Acrobat is not claimed. The delivered fallback is a local read-only viewer with click-to-translate behavior; a future Word Office add-in may add selection-based integration.
 - DOCX comment-copy regression: 3 translation-lookup tests pass, including source byte preservation and native `word/comments.xml` verification. Word’s visual comment presentation remains a manual acceptance item.
 
+### I.8B28B extended terminology lookup
+
+- Added direct and related-expression lookup. The related-expression option is enabled by default and can be disabled; direct complete-expression matches are never removed by stopword filtering.
+- The inverted word index is reused while the dictionary remains loaded. Automated coverage includes direct words and phrases, related-only words, multiple translations, overlap, duplicates, Unicode, whole-word matching, toggling, popup content and native Word comments.
+- Full suite after the menu and extended lookup changes: **184 passed, 0 failed**. The only runtime warning remains the upstream `fitz` deprecation warning; the cache-directory permission warning is environment-specific.
+- The local viewer provides mouseover after 350 ms and click as fallback. Native Word comments remain dependent on Microsoft Word’s version and review-pane/user settings; direct Word mouseover is not claimed. Acrobat integration remains out of scope.
+- Manual Windows/Word acceptance and the new packaged build remain the next gate. `DISTRIBUTION_LICENSE_PENDING` is unchanged.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.

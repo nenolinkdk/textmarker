@@ -15,7 +15,7 @@ for _lang in ('en','sv','nb','de','fr'):
     _purpose,_input,_output,_use,_workflow=_BASE[_lang]
     _TEXT[_lang]={k:(_NAMES[_lang][k],_purpose,_input,_output,_use,_workflow) for k in _TEXT['da']}
 
-MODULES=[('Dashboard','dashboard.overview'),('Project Workflow','projects.create'),('Text Marker','textmarker.overview'),('Translation Risk Scanner','scanner.overview'),('Language Interference Scanner','interference.overview'),('Word Index','wordindex.overview'),('File Inventory','inventory.overview'),('Terminology','terminology.overview'),('Glossaries & Rules','rules.overview'),('Prompt Library','prompts.overview'),('Settings','settings.overview'),('Help','help.overview')]
+MODULES=[('Dashboard','dashboard.overview'),('Project Workflow','projects.create'),('Text Marker','textmarker.overview'),('Translation Risk Scanner','scanner.overview'),('Language Interference Scanner','interference.overview'),('Word Index','wordindex.overview'),('File Inventory','inventory.overview'),('Terminology','terminology.overview'),('Translation Lookup','translation.lookup'),('Glossaries & Rules','rules.overview'),('Prompt Library','prompts.overview'),('Settings','settings.overview'),('Help','help.overview')]
 _TITLE_DA={'Dashboard':'Overblik','Project Workflow':'Projektworkflow','Text Marker':'Tekstmarkering','Translation Risk Scanner':'Oversættelsesrisikoscanner','Language Interference Scanner':'Sproginterferensscanner','Word Index':'Ordfrekvens','File Inventory':'Filinventar','Terminology':'Terminologi','Glossaries & Rules':'Ordlister og regler','Prompt Library':'Promptbibliotek','Settings':'Indstillinger','Help':'Hjælp'}
 _UI={'da':('INPUT','OUTPUT','ANVENDELSE','ARBEJDSGANG','Åbn modul','Brugervejledning','Tutorial'),'en':('INPUT','OUTPUT','USE OF RESULTS','TYPICAL WORKFLOW','Open module','User guide','Tutorial'),'sv':('INMATNING','UTDATA','ANVÄNDNING','ARBETSGÅNG','Öppna modul','Användarhandbok','Introduktion'),'nb':('INNDATA','UTDATA','BRUK AV RESULTAT','ARBEIDSFLYT','Åpne modul','Brukerhåndbok','Veiledning'),'de':('EINGABE','AUSGABE','ERGEBNISVERWENDUNG','ARBEITSABLAUF','Modul öffnen','Benutzerhandbuch','Tutorial'),'fr':('ENTRÉE','SORTIE','UTILISATION DES RÉSULTATS','PROCESSUS','Ouvrir le module','Guide utilisateur','Tutoriel')}
 _PROSE={
@@ -64,6 +64,28 @@ for _locale, _terminology_copy in {
 }.items():
     _SPECIFIC_PROSE[_locale] = dict(_PROSE[_locale])
     _SPECIFIC_PROSE[_locale]['Terminology'] = _terminology_copy
+
+_LOOKUP_TEXT = {
+    'da': ('Oversættelsesordliste', 'Slå ord og udtryk op i en lokal tosproget Excel-ordliste.', 'XLSX-ordliste og DOCX/PDF/TXT.', 'Popup, oversættelser og separat Word-kopi.', 'Sammenhold direkte og relaterede udtryk.', 'Indlæs ordliste → indlæs dokument → klik eller hold musen over et match.'),
+    'en': ('Translation lookup', 'Look up words and expressions in a local bilingual Excel dictionary.', 'XLSX dictionary and DOCX/PDF/TXT.', 'Popup translations and separate Word copy.', 'Compare direct and related expressions.', 'Load dictionary → load document → click or hover a match.'),
+    'fr': ('Glossaire de traduction', 'Consultez les mots et expressions dans un glossaire Excel bilingue local.', 'Glossaire XLSX et DOCX/PDF/TXT.', 'Traductions et copie Word séparée.', 'Comparez les expressions directes et liées.', 'Charger le glossaire → charger le document → cliquer ou survoler un résultat.'),
+    'sv': ('Översättningsordlista', 'Slå upp ord och uttryck i en lokal tvåspråkig Excel-ordlista.', 'XLSX-ordlista och DOCX/PDF/TXT.', 'Översättningar och separat Word-kopia.', 'Jämför direkta och relaterade uttryck.', 'Ladda ordlista → ladda dokument → klicka eller håll musen över en träff.'),
+    'nb': ('Oversettelsesordliste', 'Slå opp ord og uttrykk i en lokal tospråklig Excel-ordliste.', 'XLSX-ordliste og DOCX/PDF/TXT.', 'Oversettelser og separat Word-kopi.', 'Sammenlign direkte og relaterte uttrykk.', 'Last inn ordliste → last inn dokument → klikk eller hold musen over et treff.'),
+    'de': ('Übersetzungswörterbuch', 'Schlagen Sie Wörter und Ausdrücke in einer lokalen zweisprachigen Excel-Liste nach.', 'XLSX-Liste und DOCX/PDF/TXT.', 'Übersetzungen und separate Word-Kopie.', 'Vergleichen Sie direkte und verwandte Ausdrücke.', 'Liste laden → Dokument laden → Treffer anklicken oder überfahren.'),
+}
+for _locale, _values in _LOOKUP_TEXT.items():
+    _TEXT.setdefault(_locale, {})['Translation Lookup'] = _values
+    _prose = {
+        'da': 'Brug en lokal tosproget Excel-ordliste til at undersøge direkte fund og relevante længere udtryk i dokumentet uden at ændre originalfilen.',
+        'en': 'Use a local bilingual Excel dictionary to review direct matches and relevant longer expressions in the document without changing the original file.',
+        'sv': 'Använd en lokal tvåspråkig Excel-ordlista för att granska direkta träffar och relevanta längre uttryck i dokumentet utan att ändra originalfilen.',
+        'nb': 'Bruk en lokal tospråklig Excel-ordliste for å undersøke direkte treff og relevante lengre uttrykk i dokumentet uten å endre originalfilen.',
+        'de': 'Verwenden Sie eine lokale zweisprachige Excel-Liste, um direkte Treffer und relevante längere Ausdrücke im Dokument zu prüfen, ohne die Originaldatei zu ändern.',
+        'fr': 'Utilisez un glossaire Excel bilingue local pour examiner les résultats directs et les expressions plus longues pertinentes sans modifier le fichier original.',
+    }[_locale]
+    _PROSE.setdefault(_locale, {})['Translation Lookup'] = (_prose, _prose)
+    _SPECIFIC_PROSE.setdefault(_locale, dict(_PROSE[_locale]))['Translation Lookup'] = (_prose, _prose)
+_TITLE_DA['Translation Lookup'] = 'Oversættelsesordliste'
 
 class ModuleIntroduction(QWidget):
     def __init__(self,module,locale='da',open_callback=None,parent=None,comparison_callback=None):

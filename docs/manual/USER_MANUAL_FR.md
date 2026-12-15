@@ -43,3 +43,6 @@ Choisissez un PDF et lancez le diagnostic. Le programme compare PyMuPDF et pypdf
 ## Mots et expressions sensibles
 
 Dans Text Marker, cliquez sur **Marquer les mots et expressions sensibles**. La liste danoise signale les occurrences en jaune et enregistre un DOCX séparé. Il s’agit d’avertissements linguistiques à vérifier dans leur contexte; le texte n’est jamais modifié automatiquement.
+# Glossaire de traduction
+
+Ouvrez le module entre Terminologie et Glossaires et règles. Chargez un glossaire Excel local et un document. Les résultats directs apparaissent d’abord; les expressions liées peuvent être désactivées. Cliquez ou survolez un résultat pour voir les traductions. Une copie Word séparée peut recevoir des commentaires, sans modifier l’original.

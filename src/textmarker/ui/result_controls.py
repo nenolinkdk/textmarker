@@ -9,7 +9,7 @@ _ANCHOR_MODULES = {
     'dashboard.overview':'Dashboard', 'projects.create':'Project Workflow', 'textmarker.overview':'Text Marker',
     'scanner.overview':'Translation Risk Scanner', 'interference.overview':'Language Interference Scanner',
     'wordindex.overview':'Word Index', 'inventory.overview':'File Inventory', 'terminology.overview':'Terminology',
-    'rules.overview':'Glossaries & Rules', 'prompts.overview':'Prompt Library', 'settings.overview':'Settings', 'help.overview':'Help',
+    'translation.lookup':'Translation Lookup', 'rules.overview':'Glossaries & Rules', 'prompts.overview':'Prompt Library', 'settings.overview':'Settings', 'help.overview':'Help',
 }
 
 def combined_guide_path(anchor, locale=None):

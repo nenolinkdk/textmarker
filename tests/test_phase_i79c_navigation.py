@@ -4,7 +4,7 @@ from textmarker.ui.comparison_window import ComparisonWindow
 
 def test_comparison_actions_are_available_from_relevant_module_pages(monkeypatch):
     app=QApplication.instance() or QApplication([]); shell=AppShell()
-    for row in (6,9):
+    for row in (6,10):
         shell.nav.setCurrentRow(row); page=shell.pages.currentWidget(); assert not page.compare.isHidden(); assert shell.nav.currentRow()==row
     shell.nav.setCurrentRow(8); assert shell.nav.currentRow()==8; shell.close()
 

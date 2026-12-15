@@ -14,4 +14,4 @@ def test_rule_pack_window_exposes_example_format_table_and_project_actions(tmp_p
     app=QApplication.instance() or QApplication([]); window=RulePackWindow(tmp_path/'packs'); assert window.example_button.text()=='Indlæs eksempelregler'; window.load_examples(); assert window.table.rowCount()==5; assert 'demonstrationsdata' in window.status.text(); window.close()
 
 def test_settings_workspace_keeps_natural_width_and_navigation():
-    app=QApplication.instance() or QApplication([]); shell=AppShell(); shell.resize(1477,915); shell.show(); shell.select_page(10); shell.settings_intro.open.click(); app.processEvents(); assert shell.settings_stack.widget(1).minimumWidth()>=680; assert shell.settings_stack.currentIndex()==1; shell.close()
+    app=QApplication.instance() or QApplication([]); shell=AppShell(); shell.resize(1477,915); shell.show(); shell.select_page(12); shell.settings_intro.open.click(); app.processEvents(); assert shell.settings_stack.widget(1).minimumWidth()>=680; assert shell.settings_stack.currentIndex()==1; shell.close()

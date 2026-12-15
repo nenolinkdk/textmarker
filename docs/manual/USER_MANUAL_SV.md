@@ -56,3 +56,6 @@ Välj en PDF och starta diagnosen. Programmet jämför PyMuPDF och pypdf, visar 
 ## Känsliga ord och uttryck
 
 I Text Marker klickar du på **Markera känsliga ord och uttryck**. Den danska listan markerar möjliga träffar med gul bakgrund och sparar ett separat DOCX. Träffar är språkliga varningar som ska granskas i sitt sammanhang; texten ändras aldrig automatiskt.
+# Översättningsordlista
+
+Öppna modulen mellan Terminologi och Ordlistor och regler. Läs in en lokal Excel-ordlista och ett dokument. Direkta träffar visas först; relaterade uttryck kan stängas av. Klicka eller håll musen över en träff för att se översättningar. En separat Word-kopia kan få kommentarer utan att originalet ändras.

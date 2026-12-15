@@ -1,6 +1,6 @@
 from zipfile import ZipFile
 
-from textmarker.translation_lookup import find_translation, load_xlsx_dictionary, make_lookup_html
+from textmarker.translation_lookup import build_word_index, entries_for_lookup, find_translation, load_xlsx_dictionary, make_lookup_html
 from textmarker.translation_comments import create_translation_comment_copy
 from docx import Document
 
@@ -9,7 +9,18 @@ def test_translation_lookup_supports_longest_expression_and_case_insensitive_mat
     terms = {'new york': ('New York',), 'new': ('ny',)}
     assert find_translation('Besøg NEW YORK i morgen.', terms) == ('new york', ('New York',))
     html = make_lookup_html('Besøg New York.', terms)
-    assert 'lookup:New%20York' in html or 'lookup:New York' in html
+    assert 'lookup:direct:New%20York' in html
+
+
+def test_related_lookup_returns_direct_then_longer_expressions_without_duplicates():
+    terms = {'avhør': ('afhøring',), 'avhør av vitner': ('vidneafhøring',), 'gjennomføre et avhør': ('foretage en afhøring',), 'avhør av mistenkte': ('afhøring af mistænkte',)}
+    entries = entries_for_lookup('avhør', terms, True, build_word_index(terms))
+    assert entries[0].source == 'avhør'
+    assert {entry.source for entry in entries[1:]} == {'avhør av mistenkte', 'avhør av vitner', 'gjennomføre et avhør'}
+    assert entries[0].related is False and all(entry.related for entry in entries[1:])
+    html = make_lookup_html('Et avhør.', terms, True, build_word_index(terms))
+    assert html.count('lookup:') == 1
+    assert len(entries_for_lookup('avhør', terms, False)) == 1
 
 
 def test_translation_lookup_reads_source_translation_columns(tmp_path):

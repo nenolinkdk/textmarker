@@ -39,3 +39,6 @@ Vælg en PDF og start diagnosen. Programmet sammenligner PyMuPDF og pypdf, viser
 ## Følsomme ord og udtryk
 
 I Tekstmarkering kan du klikke **Markér følsomme ord og udtryk**. Programmet bruger en dansk ordliste, markerer mulige fund med gul baggrund og gemmer en separat DOCX. Fund er sproglige advarsler og skal vurderes i kontekst; teksten ændres ikke automatisk.
+# Oversættelsesordliste
+
+Åbn modulet i venstremenuen mellem Terminologi og Ordlister og regler. Indlæs en lokal Excel-ordliste og et dokument. Direkte fund vises først; relaterede udtryk kan slås til eller fra. Klik eller hold musen over et fund for at se oversættelser. En Word-kopi kan oprettes med kommentarer, mens originalen bevares.

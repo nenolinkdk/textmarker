@@ -3,9 +3,10 @@ import sys
 
 from PySide6.QtCore import QEvent, QTimer, QUrl
 from PySide6.QtGui import QCursor
-from PySide6.QtWidgets import QCheckBox, QFileDialog, QFormLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolTip, QTextBrowser
+from PySide6.QtWidgets import QCheckBox, QDialog, QFileDialog, QFormLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QScrollArea, QToolTip, QTextBrowser, QVBoxLayout, QWidget
+from urllib.parse import unquote
 
-from textmarker.translation_lookup import load_xlsx_dictionary, make_lookup_html
+from textmarker.translation_lookup import build_word_index, entries_for_lookup, load_xlsx_dictionary, make_lookup_html
 from textmarker.translation_comments import create_translation_comment_copy
 
 
@@ -15,6 +16,7 @@ class TranslationLookupWindow(QMainWindow):
         self.setWindowTitle('Oversættelsesordliste')
         self.resize(900, 650)
         self.dictionary = {}
+        self.word_index = {}
         self.current_hover = None
         self.hover_timer = QTimer(self)
         self.hover_timer.setSingleShot(True)
@@ -35,12 +37,16 @@ class TranslationLookupWindow(QMainWindow):
         self.word_comments.setEnabled(False)
         self.has_header = QCheckBox('Første udfyldte række er overskrifter')
         self.has_header.setChecked(True)
+        self.include_related = QCheckBox('Medtag relaterede udtryk fra ordlisten')
+        self.include_related.setChecked(True)
+        self.include_related.toggled.connect(lambda: self.load_document_text(self.document_path.text()) if self.document_path.text() else None)
         self.load_list.clicked.connect(self.choose_dictionary)
         self.load_document.clicked.connect(self.choose_document)
         self.word_comments.clicked.connect(self.create_word_copy)
         form = QFormLayout()
         form.addRow('Ordliste', self._row(self.dictionary_path, self.load_list))
         form.addRow('', self.has_header)
+        form.addRow('', self.include_related)
         form.addRow('Dokument', self._row(self.document_path, self.load_document))
         form.addRow('', self.word_comments)
         form.addRow(self.status)
@@ -61,6 +67,7 @@ class TranslationLookupWindow(QMainWindow):
             return
         try:
             self.dictionary = load_xlsx_dictionary(path, has_header=self.has_header.isChecked())
+            self.word_index = build_word_index(self.dictionary)
             self.dictionary_path.setText(path)
             self.status.setText(f'Ordliste indlæst: {len(self.dictionary)} unikke opslag.')
             if self.document_path.text():
@@ -86,7 +93,7 @@ class TranslationLookupWindow(QMainWindow):
                     text = '\n\n'.join(page.get_text() for page in pdf)
             else:
                 text = Path(path).read_text(encoding='utf-8')
-            self.viewer.setHtml(make_lookup_html(text, self.dictionary))
+            self.viewer.setHtml(make_lookup_html(text, self.dictionary, self.include_related.isChecked(), self.word_index))
             self.word_comments.setEnabled(suffix == '.docx' and bool(self.dictionary))
             self.status.setText(f'Dokument indlæst: {len(text)} tegn. Klik på et markeret ord eller udtryk.')
         except Exception as exc:
@@ -106,11 +113,32 @@ class TranslationLookupWindow(QMainWindow):
             QMessageBox.warning(self, 'Word-kopi kunne ikke oprettes', str(exc))
 
     def show_translation(self, url: QUrl):
-        source = url.toString()[len('lookup:'):]
-        key = source.casefold()
-        translations = self.dictionary.get(key, ())
-        if translations:
-            QMessageBox.information(self, 'Oversættelse', f'{source}\n\n' + ' / '.join(translations))
+        raw = url.toString()[len('lookup:'):]
+        kind, encoded = raw.split(':', 1)
+        source = unquote(encoded)
+        self.show_entries(source, kind)
+
+    def show_entries(self, source, kind):
+        entries = entries_for_lookup(source, self.dictionary, self.include_related.isChecked(), self.word_index)
+        if kind == 'related':
+            entries = tuple(entry for entry in entries if entry.related)
+        if not entries:
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle('Oversættelser')
+        dialog.resize(520, 360)
+        layout = QVBoxLayout(dialog)
+        scroll = QScrollArea(); scroll.setWidgetResizable(True)
+        content = QWidget(); content_layout = QVBoxLayout(content)
+        direct = [entry for entry in entries if not entry.related]
+        related = [entry for entry in entries if entry.related]
+        for title, group in (('Direkte fund', direct), ('Relaterede udtryk fra ordlisten', related)):
+            if not group: continue
+            content_layout.addWidget(QLabel(f'<b>{title}</b>'))
+            for entry in group:
+                content_layout.addWidget(QLabel(f'<b>{entry.source}</b><br>{" / ".join(entry.translations)}'))
+        content_layout.addStretch()
+        scroll.setWidget(content); layout.addWidget(scroll); dialog.exec()
 
     def eventFilter(self, watched, event):
         if watched is self.viewer.viewport() and event.type() == QEvent.Type.MouseMove:
@@ -132,7 +160,14 @@ class TranslationLookupWindow(QMainWindow):
     def show_hover_translation(self):
         if not self.current_hover:
             return
-        source = self.current_hover[len('lookup:'):]
-        translations = self.dictionary.get(source.casefold(), ())
-        if translations:
-            QToolTip.showText(QCursor.pos(), f'{source}\n' + ' / '.join(translations), self.viewer)
+        raw = self.current_hover[len('lookup:'):]
+        kind, encoded = raw.split(':', 1)
+        source = unquote(encoded)
+        entries = entries_for_lookup(source, self.dictionary, self.include_related.isChecked(), self.word_index)
+        if kind == 'related':
+            entries = tuple(entry for entry in entries if entry.related)
+        direct = '\n'.join(f'{entry.source}: {" / ".join(entry.translations)}' for entry in entries if not entry.related)
+        related = '\n'.join(f'{entry.source}: {" / ".join(entry.translations)}' for entry in entries if entry.related)
+        text = ('Direkte fund:\n' + direct if direct else '') + ('\n\nRelaterede udtryk:\n' + related if related else '')
+        if text:
+            QToolTip.showText(QCursor.pos(), text, self.viewer)

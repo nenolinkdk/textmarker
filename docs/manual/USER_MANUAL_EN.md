@@ -49,3 +49,6 @@ Choose a PDF and start diagnosis. The program compares PyMuPDF and pypdf, shows 
 ## Sensitive words and expressions
 
 In Text Marker, click **Mark sensitive words and expressions**. The Danish list marks possible matches with yellow highlighting and saves a separate DOCX. Findings are language warnings and must be reviewed in context; text is never changed automatically.
+# Translation lookup
+
+Open the module between Terminology and Glossaries & Rules. Load a local Excel dictionary and a document. Direct matches appear first; related expressions can be disabled. Click or hover a match to see translations. A separate Word copy can receive comments while the original is preserved.
