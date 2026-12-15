@@ -7,6 +7,8 @@
 - Added pipeline benchmarking and the Danish sensitive-language marker using separate DOCX output.
 - Full automated regression suite: 180 passed.
 
+- Added the translation lookup module: local `.xlsx` Source/Translation loading and click-to-translate DOCX/PDF viewing. Duplicate source rows are combined without losing distinct translations.
+
 Commercial distribution remains blocked by `DISTRIBUTION_LICENSE_PENDING` for PyMuPDF. No release, tag or merge is implied.
 
 ## I.8R – test-plan revision

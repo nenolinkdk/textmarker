@@ -126,6 +126,13 @@ The new master plan, FSM plan, traceability matrix and UAT plan are linked from 
 - Build environment: Python 3.12.14, PySide6 6.7.3, Shiboken6 6.7.3, PyInstaller 6.11.1, pypdf 7.3.1. Package startup smoke-test passed for five seconds.
 - Automated result: **180 passed, 0 failed, 1 known fitz FutureWarning**. Manual packaged analysis/cancellation/X-close/restart, Word and six-language click-through remain Henrik acceptance tests.
 
+## Translation lookup
+
+- Added two automated tests for `.xlsx` Source/Translation loading, Unicode/case-insensitive matching and longest-expression priority.
+- Full suite after the feature: **182 passed, 0 failed, 1 known fitz FutureWarning**.
+- A source-level integration check loaded the supplied 8,788-entry unique dictionary and rendered matching links for a DOCX. The new TEST.exe was built and started successfully.
+- Direct hover in Word/Acrobat is not claimed. The delivered fallback is a local read-only viewer with click-to-translate behavior; a future Word Office add-in may add selection-based integration.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.

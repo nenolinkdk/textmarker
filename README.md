@@ -30,6 +30,7 @@ A local, offline Windows application for highlighting specified words and phrase
 - [FSM test plan](docs/FSM_TEST_PLAN_V05.md)
 - [Requirements traceability](docs/V05_REQUIREMENTS_TRACEABILITY.md)
 - [Manual acceptance plan](docs/UAT_PLAN_V05.md)
+- [Translation lookup](docs/TRANSLATION_LOOKUP.md)
 
 ## Development
 
@@ -40,6 +41,8 @@ No cloud services, AI analysis, telemetry, or transmission of manuscript content
 ## Current v0.5 checkpoint
 
 I.8B24A/.1/.2, I.8B24B, I.8B24C and I.8B26C are technically implemented. The full regression suite currently reports 180 passed tests. PyMuPDF remains subject to `DISTRIBUTION_LICENSE_PENDING`; pypdf remains the BSD-3-Clause secondary parser. No OCR, database migration, parser replacement or cloud service is included.
+
+The translation lookup module provides a local DOCX/PDF viewer with an Excel `Source`/`Translation` dictionary. Click a marked word or expression to see its translation; originals are read-only and unchanged. Direct mouse hover inside Microsoft Word or Acrobat is not provided by the public host APIs, so this module is the internal fallback. Word selection integration remains a possible separate Office add-in project.
 
 ## Translation Risk Scanner v0.1
 
