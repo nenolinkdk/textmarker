@@ -32,3 +32,7 @@ Every accepted requirement must link to implementation, a test ID and evidence i
 ## Stop criteria
 
 Stop on unexplained test nondeterminism, an unhandled parser/worker exception, original-file mutation, a false success state, missing bundled resource, failed CI, or a licensing blocker. OCR and I.8B26A/B/I.8B27/I.9 work are planned only.
+
+## Translation lookup coverage
+
+The lookup module is tested at parser/matching, read-only viewer and DOCX-copy levels. Coverage includes `.xlsx` loading, optional header row, duplicate translations, whole-word/case-insensitive matching, longest expressions, click/mouseover presentation, original preservation and native comment XML. Large-list timing is diagnostic only: the supplied list loaded as 8,788 unique sources, and simulated 100/300/500-page rendering took approximately 324/228/355 ms. Word comment appearance remains manual and version-dependent.

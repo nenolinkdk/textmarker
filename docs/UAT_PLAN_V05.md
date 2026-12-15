@@ -28,3 +28,12 @@ These are acceptance tests, not evidence that the underlying automated tests are
 6. Åbn Ordlister og regler, Terminologi og Projektworkflow. Skift mellem dansk, engelsk, fransk, svensk, norsk bokmål og tysk og kontrollér knapper, status og hjælpetekster. Udfyld UAT-09–UAT-11.
 
 For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkning. Det er acceptresultaterne, ikke den automatiske testsuite, der afgør den manuelle gate.
+
+### Translation lookup acceptance
+
+| ID | Handling | Forventet resultat | Status |
+|---|---|---|---|
+| UAT-12 | Indlæs `ordliste.xlsx` og et DOCX | Matches vises, og mouseover efter kort forsinkelse viser kilde + oversættelser | NOT TESTED |
+| UAT-13 | Klik på et match og flyt musen væk | Klik viser samme opslag; popup lukker uden flimmer | NOT TESTED |
+| UAT-14 | Opret Word-kopi med kommentarer | Ny DOCX åbner i Word, kommentarer er synlige, originalen er uændret | NOT TESTED |
+| UAT-15 | Test tekstbaseret PDF og 100/300/500 siders dokument | Viewer reagerer brugbart; image-only PDF giver ingen falsk matchstatus | NOT TESTED |

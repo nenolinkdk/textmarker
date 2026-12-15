@@ -18,3 +18,7 @@ Required negative cases are illegal transitions, duplicate completion/error sign
 ## Final I.8B24C verification
 
 Automated regression evidence confirms the worker-result publication path, cancellation result suppression and progress completion behavior. The remaining GUI-only cases—pressing Cancel during a real long run, closing with X, and starting a second run after cancellation—are explicitly **NOT TESTED** in the packaged application and require manual acceptance.
+
+## Translation lookup projection
+
+`LOOKUP_IDLE → DICTIONARY_LOADED → DOCUMENT_LOADED → MATCHES_VISIBLE → POPUP_VISIBLE` is the module-level UI projection. Mouseleave returns to `MATCHES_VISIBLE`; closing the window returns to `LOOKUP_IDLE`. Word-comment export is a separate `DOCUMENT_LOADED → COMMENT_COPY_WRITTEN` action and never mutates the source. Automated tests cover the deterministic actions; hover timing, popup placement and Word balloon/card presentation are manual acceptance items.
