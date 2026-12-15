@@ -8,6 +8,7 @@
 - Full automated regression suite: 180 passed.
 
 - Added the translation lookup module: local `.xlsx` Source/Translation loading and click-to-translate DOCX/PDF viewing. Duplicate source rows are combined without losing distinct translations.
+- Added separate DOCX output with native Word translation comments; the original DOCX remains unchanged.
 
 Commercial distribution remains blocked by `DISTRIBUTION_LICENSE_PENDING` for PyMuPDF. No release, tag or merge is implied.
 

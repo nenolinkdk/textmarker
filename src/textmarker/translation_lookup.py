@@ -10,7 +10,7 @@ import re
 _NS = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 
 
-def load_xlsx_dictionary(path: str | Path) -> dict[str, tuple[str, ...]]:
+def load_xlsx_dictionary(path: str | Path, *, has_header: bool = True) -> dict[str, tuple[str, ...]]:
     """Read the first worksheet's Source/Translation columns without a new dependency."""
     with ZipFile(path) as archive:
         shared = []
@@ -43,10 +43,13 @@ def load_xlsx_dictionary(path: str | Path) -> dict[str, tuple[str, ...]]:
                     text = shared[int(text)]
                 values[col.group()] = text
             rows.append(values)
-    header = next((r for r in rows if r.get('A', '').strip().casefold() == 'source' and r.get('B', '').strip().casefold() == 'translation'), None)
-    if header is None:
-        raise ValueError('Excel-filen skal have kolonneoverskrifterne Source og Translation i A1/B1 eller en senere række')
-    start = rows.index(header) + 1
+    nonempty = next((index for index, row in enumerate(rows) if row.get('A', '').strip() or row.get('B', '').strip()), None)
+    if nonempty is None:
+        raise ValueError('Excel-filen indeholder ingen ordlisteposter')
+    if has_header:
+        start = nonempty + 1
+    else:
+        start = nonempty
     result = defaultdict(list)
     for row in rows[start:]:
         source, translation = row.get('A', '').strip(), row.get('B', '').strip()

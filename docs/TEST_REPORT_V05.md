@@ -133,6 +133,7 @@ The new master plan, FSM plan, traceability matrix and UAT plan are linked from 
 - A source-level integration check loaded the supplied 8,788-entry unique dictionary and rendered matching links for a DOCX. The new TEST.exe was built and started successfully.
 - Final TEST.exe from commit `29f973b`: 72,357,162 bytes, SHA-256 `4EB97978B51063739FD5504E02F551439AA6988DA2EE7A5C9AFA1633EEF23F68`; separate-process startup remained alive for five seconds.
 - Direct hover in Word/Acrobat is not claimed. The delivered fallback is a local read-only viewer with click-to-translate behavior; a future Word Office add-in may add selection-based integration.
+- DOCX comment-copy regression: 3 translation-lookup tests pass, including source byte preservation and native `word/comments.xml` verification. Word’s visual comment presentation remains a manual acceptance item.
 
 ### Testgrundlag
 

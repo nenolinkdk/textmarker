@@ -379,6 +379,7 @@ Technical Acceptance: **PASS** for implemented I.8 scope, with manual acceptance
 ## Translation lookup
 
 The new local lookup module reads the first worksheet's `Source` and `Translation` columns from `.xlsx`, supports DOCX/PDF/TXT input and shows a translation popup when the user clicks a marked whole word or expression. Longest expressions are matched first, matching is Unicode-aware and case-insensitive, and duplicate translations are shown together. The original document is never modified. Direct hover inside Word/Acrobat is outside the public host APIs; this is the internal fallback. Final TEST.exe from `29f973b`: 72,357,162 bytes, SHA-256 `4EB97978B51063739FD5504E02F551439AA6988DA2EE7A5C9AFA1633EEF23F68`.
+For DOCX, the module now also creates a separate copy with native Word comments containing the source expression and all translations. Comment balloon/card behavior remains controlled by the installed Word version and user settings.
 
 ## I.8R test-plan revision
 

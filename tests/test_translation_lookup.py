@@ -1,6 +1,8 @@
 from zipfile import ZipFile
 
 from textmarker.translation_lookup import find_translation, load_xlsx_dictionary, make_lookup_html
+from textmarker.translation_comments import create_translation_comment_copy
+from docx import Document
 
 
 def test_translation_lookup_supports_longest_expression_and_case_insensitive_matches():
@@ -19,3 +21,18 @@ def test_translation_lookup_reads_source_translation_columns(tmp_path):
     terms = load_xlsx_dictionary(source)
     assert terms['hello'] == ('Hej',)
     assert terms['good morning'] == ('God morgen',)
+    assert load_xlsx_dictionary(source, has_header=False)['source'] == ('Translation',)
+
+
+def test_translation_word_copy_preserves_source_and_adds_native_comments(tmp_path):
+    source = tmp_path / 'source.docx'
+    output = tmp_path / 'translated-comments.docx'
+    doc = Document()
+    doc.add_paragraph('Hello world.')
+    doc.save(source)
+    before = source.read_bytes()
+    count = create_translation_comment_copy(source, output, {'hello': ('Hej', 'Goddag')})
+    assert count == 1 and source.read_bytes() == before
+    with ZipFile(output) as archive:
+        assert 'word/comments.xml' in archive.namelist()
+        assert 'Hej / Goddag' in archive.read('word/comments.xml').decode('utf-8')
