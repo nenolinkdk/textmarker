@@ -15,3 +15,7 @@
 | I8-B25A/B | OCR | planned | not implemented | planned | Not tested | PLANNED | no OCR implementation |
 | I8-B26A/B | English/sensitive variants | planned | not implemented | planned | Not tested | PLANNED | no implementation |
 | I8-B27/I9 | Product maturity and interchange | planned | not implemented | planned | Not tested | PLANNED | no implementation |
+
+## I.8B24C final evidence
+
+The current build evidence is the TEST.exe built from `6b8c8cf`: 72,243,994 bytes, SHA-256 `2A290986A680A7C84ACDB46E71DCA41375C8D65511C9C83C4F54A4E4BF422EA3`. Automated suite: 180 passed. Package startup smoke-test: PASS. Packaged functional analysis, cancellation, X-close and restart remain manual UAT items and are not promoted to PASS here.

@@ -33,3 +33,9 @@ RUNNING -> FAILED only after QThread.finished
 The GUI now stores worker output as pending data. It does not show “Kontrol gennemført” or 100% from the worker result signal. Those are published only from `thread.finished`, after the worker thread has stopped. Cancellation is cooperative: a parser/library call already in progress cannot be interrupted mid-call, but its result is discarded if cancellation was requested before publication. Closing with X requests cancellation and waits up to five seconds; no forced thread termination is used.
 
 Known limitation: the current PDF/DOCX extraction libraries do not expose fine-grained cancellation inside one extraction call. Progress is therefore stage-based; it is not a byte-level progress estimate.
+
+## Final stabilization build
+
+Reproduced with `tools/benchmark_pdf_docx_pipeline.py` on Windows 11/Python 3.12.14. Current run: 10 pages **364.67 ms**, 100 pages **106.01 ms**, 300 pages **209.35 ms**, 500 pages **310.57 ms**. The first 10-page run includes warm-up; these figures are diagnostic, not release thresholds. The benchmark measures one PDF extraction, one DOCX extraction and one comparison/classification pass; no duplicate PDF extraction was observed in this path.
+
+The final stabilization TEST.exe was built from source commit `6b8c8cf` with PyInstaller 6.11.1, PySide6/Shiboken6 6.7.3, pypdf 7.3.1 and Python 3.12.14. It started in a separate process and remained alive for five seconds. Manual cancellation, X-close, Word rendering and all-module click-through remain Henrik acceptance tests.

@@ -17,3 +17,14 @@ Run on Windows with a copy of the synthetic examples. Do not use customer docume
 | UAT-11 | Languages | Danish, English, French, Swedish, Norwegian Bokmål and German labels/help are usable and not clipped | NOT TESTED |
 
 These are acceptance tests, not evidence that the underlying automated tests are absent. Word/OnlyOffice, visual layout and a real manual close/cancel interaction remain open gates.
+
+## Kort praktisk vejledning til Henrik
+
+1. Hent og start den lokale [TEST.exe](../dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe). Brug kun lokale kopier af egne dokumenter; upload ingen kundedata.
+2. Vælg et PDF/DOCX-eksempelpar og start kontrol. Kontroller, at status viser trin under arbejdet, og at 100 % først vises sammen med afsluttet status og klar resultatvisning. Notér PASS/FAIL og bemærkninger ved UAT-01/UAT-02.
+3. Start en stor kontrol og tryk **Annullér**. Kontroller først `Annullerer` og derefter `Kontrol annulleret`. Kontroller, at ufuldstændige resultater ikke publiceres, og start derefter en ny kontrol. Udfyld UAT-03.
+4. Gentag en stor kontrol og luk med X. Kontroller, at programmet lukker uden fejlmeddelelse eller hængende proces. Udfyld UAT-04.
+5. Test PDF-tekstdiagnose, Word-markeringer/kommentarer og følsomme ord. Kontroller separat output og uændrede originaler. Udfyld UAT-05–UAT-08.
+6. Åbn Ordlister og regler, Terminologi og Projektworkflow. Skift mellem dansk, engelsk, fransk, svensk, norsk bokmål og tysk og kontrollér knapper, status og hjælpetekster. Udfyld UAT-09–UAT-11.
+
+For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkning. Det er acceptresultaterne, ikke den automatiske testsuite, der afgør den manuelle gate.

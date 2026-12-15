@@ -14,3 +14,7 @@ The authoritative FSM sources are `src/textmarker/application/fsm.py`, the PDF s
 | Buttons/results | enablement follows authoritative state; no partial result publication | automated model/GUI coverage; full visual acceptance NOT TESTED |
 
 Required negative cases are illegal transitions, duplicate completion/error signals, cancellation during extraction, parser failure, and stale result publication. Any future FSM change must add a transition test and update this table.
+
+## Final I.8B24C verification
+
+Automated regression evidence confirms the worker-result publication path, cancellation result suppression and progress completion behavior. The remaining GUI-only cases—pressing Cancel during a real long run, closing with X, and starting a second run after cancellation—are explicitly **NOT TESTED** in the packaged application and require manual acceptance.

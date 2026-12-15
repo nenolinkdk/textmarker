@@ -379,3 +379,7 @@ Technical Acceptance: **PASS** for implemented I.8 scope, with manual acceptance
 ## I.8R test-plan revision
 
 The test governance is now centralized in `docs/MASTER_TEST_PLAN_V05.md`, `docs/FSM_TEST_PLAN_V05.md`, `docs/V05_REQUIREMENTS_TRACEABILITY.md` and `docs/UAT_PLAN_V05.md`. FSM coverage is reported separately from code coverage. Known gaps are manual Windows/Word/X-close/cancellation and six-language visual acceptance, confidential-data/network audit, and licensing; none are silently marked PASS. OCR and later I.9 work remain PLANNED.
+
+## I.8B24C final stabilization build
+
+Benchmark rerun: 10/100/300/500 pages = 364.67/106.01/209.35/310.57 ms total pipeline time. New TEST.exe built from `6b8c8cf`: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 72,243,994 bytes, SHA-256 `2A290986A680A7C84ACDB46E71DCA41375C8D65511C9C83C4F54A4E4BF422EA3`. Python 3.12.14, PySide6/Shiboken6 6.7.3, PyInstaller 6.11.1 and pypdf 7.3.1. Separate-process smoke-test passed for five seconds. Manual packaged cancellation, X-close, restart, Word and six-language acceptance remain open. `DISTRIBUTION_LICENSE_PENDING` remains in force.
