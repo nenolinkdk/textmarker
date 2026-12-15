@@ -115,6 +115,10 @@ The new package is isolated from the existing PDF–DOCX checker. Static compila
 - Latest TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 72,243,957 bytes, SHA-256 `43ACE2DAD7BBFEFAE488EFC62C8EC79E23AF71B52E9D3A73703B033831641448`; startup smoke-test passed.
 - Remaining gates: manual Windows/Word acceptance and PyMuPDF commercial licensing.
 
+## I.8R test-plan revision
+
+The new master plan, FSM plan, traceability matrix and UAT plan are linked from `README.md`. The baseline remains **180 passed, 0 failed, 1 upstream fitz FutureWarning**; the warning is documented and no PDF parser behavior was changed to suppress it. CI run 49494187365 independently verified the baseline green.
+
 ### Testgrundlag
 
 Kernemodellen blev testet i repositoryets Python 3.12-miljø. PDF-afhængigheden PyMuPDF er deklareret i `pyproject.toml`, men var ikke installeret i det aktuelle miljø; reel PDF-udtrækning og Windows-pakket test er derfor ikke markeret som bestået.

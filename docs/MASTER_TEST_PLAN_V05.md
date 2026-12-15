@@ -1,0 +1,34 @@
+# v0.5 Master Test Plan
+
+## Scope and strategy
+
+The product is tested locally and offline at unit, integration, GUI, package-smoke and manual-acceptance level. Deterministic behavior belongs in pytest; visual Word/Windows behavior remains a manual gate. Performance benchmarks are separate from the regression gate.
+
+## Environments and data
+
+The supported development target is Windows x64, Python 3.12, PySide6/Shiboken6 6.7.3 and pytest 8+. Runtime dependencies are `python-docx`, `lxml`, PyMuPDF and pypdf as declared in `pyproject.toml`. CI uses `windows-latest`, Python 3.12 and the declared test extras. Fixtures are synthetic and local; no customer data may enter Git or CI.
+
+## Test levels and groups
+
+| Group | Evidence | Gate |
+|---|---|---|
+| Core matching, normalization and DOCX integrity | `test_matching.py`, `test_docx_integration.py`, `test_unicode_safety.py` | Automated |
+| PDF–DOCX and risk workflows | `test_pdf_docx_checker.py`, `test_comparison_*`, `test_risk_*` | Automated |
+| PDF silent errors | `test_pdf_silent_errors.py`, I.8B24A1 matrix/benchmarks | Automated + performance |
+| GUI/navigation/localization | `test_launcher.py`, phase I.7/I.79 tests, guide tests | Automated; visual follow-up |
+| Terminology, rules and project workflow | `test_terminology_*`, `test_phase_i77*`, `test_controller.py` | Automated |
+| Sensitive language | `test_sensitive_language.py` | Automated; manual Word follow-up |
+| Frozen Windows build | `build_v05.ps1`, TEST.exe smoke test | Build gate |
+| User acceptance | `docs/UAT_PLAN_V05.md` | Manual gate |
+
+## Traceability and defect policy
+
+Every accepted requirement must link to implementation, a test ID and evidence in `V05_REQUIREMENTS_TRACEABILITY.md`. Defects are P0 (data loss/security), P1 (core workflow failure), P2 (important degraded behavior), or P3 (cosmetic/documentation). A test that passes locally but fails in CI is a release-blocking P1 until reproduced and explained.
+
+## Gates
+
+`LOCAL_TEST_PASS` requires the full pytest suite to pass. `CI_PASS` requires the GitHub Actions workflow to pass. `FSM_VERIFIED`, `PERFORMANCE_VERIFIED`, `BUILD_SMOKE_PASS` and `MANUAL_ACCEPTANCE_PASS` are separate claims. `DISTRIBUTION_LICENSE_CLEARED` remains false while `DISTRIBUTION_LICENSE_PENDING` applies to PyMuPDF. Release readiness requires all required gates and explicit approval.
+
+## Stop criteria
+
+Stop on unexplained test nondeterminism, an unhandled parser/worker exception, original-file mutation, a false success state, missing bundled resource, failed CI, or a licensing blocker. OCR and I.8B26A/B/I.8B27/I.9 work are planned only.

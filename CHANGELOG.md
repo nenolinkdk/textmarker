@@ -8,3 +8,9 @@
 - Full automated regression suite: 180 passed.
 
 Commercial distribution remains blocked by `DISTRIBUTION_LICENSE_PENDING` for PyMuPDF. No release, tag or merge is implied.
+
+## I.8R – test-plan revision
+
+- Added a master test plan, FSM test plan, requirements traceability matrix and manual user-acceptance plan.
+- Recorded automated, performance, build, CI, manual and licensing gates separately.
+- Recorded planned OCR/interchange work as planned/not tested; no OCR implementation was started.

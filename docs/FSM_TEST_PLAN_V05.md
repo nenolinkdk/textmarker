@@ -1,0 +1,16 @@
+# v0.5 FSM Test Plan
+
+The authoritative FSM sources are `src/textmarker/application/fsm.py`, the PDF silent-error state definitions and the worker lifecycle documented in `docs/I8B24C_PERFORMANCE_FSM.md`. Code coverage alone does not establish FSM verification.
+
+| FSM area | Required coverage | Evidence/status |
+|---|---|---|
+| Application FSM | start, back, reset, edit, save and invalid guards | `test_fsm.py`; automated PASS |
+| PDF/DOCX worker | IDLE → RUNNING → finished/FAILED/CANCELLED | `test_pdf_docx_checker.py`; automated PASS |
+| PDF silent-error diagnosis | extraction, comparison, classification, complete, failed, cancelled | `test_pdf_silent_errors.py`; automated PASS |
+| Progress projection | stage labels, monotonic progress, 100% only after worker finished | I.8B24C tests/docs; automated PASS |
+| Delayed signals | result not published before `QThread.finished` | I.8B24C regression coverage; automated PASS |
+| Restart | new run after cancellation or failure | automated coverage present for worker paths; GUI click-through NOT TESTED |
+| Close during work | X requests cooperative cancellation and waits | implementation documented; manual Windows acceptance NOT TESTED |
+| Buttons/results | enablement follows authoritative state; no partial result publication | automated model/GUI coverage; full visual acceptance NOT TESTED |
+
+Required negative cases are illegal transitions, duplicate completion/error signals, cancellation during extraction, parser failure, and stale result publication. Any future FSM change must add a transition test and update this table.

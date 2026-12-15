@@ -375,3 +375,7 @@ I.8B23 er en dokumentations- og produktmodningsgennemgang. PDF–DOCX-modulbeskr
 Branch `feature/text-tools-v0.5` contains the implemented I.8B24A/.1/.2, I.8B24B, I.8B24C and I.8B26C work. Full suite: **180 passed, 0 failed**, with the existing upstream fitz warning. Latest TEST.exe: `dist-text-tools-0.5/Nenolink-Text-Tools-0.5-TEST.exe`, 72,243,957 bytes, SHA-256 `43ACE2DAD7BBFEFAE488EFC62C8EC79E23AF71B52E9D3A73703B033831641448`; process-start smoke-test passed.
 
 Technical Acceptance: **PASS** for implemented I.8 scope, with manual acceptance items documented separately. Commercial Distribution: **BLOCKED** by `DISTRIBUTION_LICENSE_PENDING` for PyMuPDF. `.github/workflows/test.yml` runs the full suite on Windows/Python 3.12. The checkpoint scan found no checked credential-pattern matches in tracked files. Unrelated generated files and prior user changes were not staged.
+
+## I.8R test-plan revision
+
+The test governance is now centralized in `docs/MASTER_TEST_PLAN_V05.md`, `docs/FSM_TEST_PLAN_V05.md`, `docs/V05_REQUIREMENTS_TRACEABILITY.md` and `docs/UAT_PLAN_V05.md`. FSM coverage is reported separately from code coverage. Known gaps are manual Windows/Word/X-close/cancellation and six-language visual acceptance, confidential-data/network audit, and licensing; none are silently marked PASS. OCR and later I.9 work remain PLANNED.

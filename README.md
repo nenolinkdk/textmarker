@@ -26,6 +26,10 @@ A local, offline Windows application for highlighting specified words and phrase
 - [v0.5 test report](docs/TEST_REPORT_V05.md)
 - [v0.5 roadmap](docs/ROADMAP.md)
 - [v0.5 changelog](CHANGELOG.md)
+- [Master test plan](docs/MASTER_TEST_PLAN_V05.md)
+- [FSM test plan](docs/FSM_TEST_PLAN_V05.md)
+- [Requirements traceability](docs/V05_REQUIREMENTS_TRACEABILITY.md)
+- [Manual acceptance plan](docs/UAT_PLAN_V05.md)
 
 ## Development
 

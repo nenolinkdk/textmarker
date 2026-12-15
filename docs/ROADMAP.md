@@ -14,3 +14,7 @@
 - I.8B25 OCR remains planned and is not implemented.
 - Commercial distribution remains blocked by `DISTRIBUTION_LICENSE_PENDING` for PyMuPDF.
 - No merge, tag or release is part of this checkpoint.
+
+## I.8R test-plan revision
+
+Test governance is now centralized in `MASTER_TEST_PLAN_V05.md`, `FSM_TEST_PLAN_V05.md`, `V05_REQUIREMENTS_TRACEABILITY.md` and `UAT_PLAN_V05.md`. OCR and later I.9 work remain planned and unimplemented.
