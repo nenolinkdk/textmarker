@@ -93,6 +93,7 @@ class HelpLinks(QWidget):
     def __init__(self, anchors, parent=None):
         super().__init__(parent); row=QHBoxLayout(self); row.setContentsMargins(0,0,0,0)
         anchor = anchors[0][1] if anchors else 'help.overview'
-        button=QPushButton(ui('guide')); button.setProperty('help_id', anchor); button.clicked.connect(lambda _,a=anchor:self.open_anchor(a)); row.addWidget(button)
+        label = anchors[0][0] if anchors else ui('guide')
+        button=QPushButton(label); button.setProperty('help_id', anchor); button.clicked.connect(lambda _,a=anchor:self.open_anchor(a)); row.addWidget(button)
     def open_anchor(self, anchor):
         open_help_anchor(anchor,self)
