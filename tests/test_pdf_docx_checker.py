@@ -4,11 +4,13 @@ from textmarker.pdf_docx_checker.text import normalize
 from pathlib import Path
 from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
 from textmarker.pdf_docx_checker.marking import create_marked_docx
-from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, ANCHOR_COMMENTED
+from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, ANCHOR_COMMENTED, MARKED, ANCHOR_MARKED
 from docx import Document
 from zipfile import ZipFile
 from textmarker.pdf_docx_checker.color_engine import apply_color_operations
 from textmarker.pdf_docx_checker.correction import create_correction_version, create_clean_docx
+from textmarker.pdf_docx_checker.models import Finding
+import pytest
 
 def snap(name, values, page=False):
     return DocumentSnapshot(name, tuple(Segment(i,v,i+1) for i,v in enumerate(values)), len(values) if page else 0, len(values))
@@ -55,7 +57,7 @@ def test_missing_text_gets_verified_word_comment_on_pink_anchor(tmp_path):
     with ZipFile(target) as archive:
         assert 'word/comments.xml' in archive.namelist()
         comments=archive.read('word/comments.xml'); assert b'Et gult lys blinkede i ventesalen.' in comments and b'Afrejsen' in comments
-        assert comments.count(b'<w:comment ') == 3
+        assert comments.count(b'<w:comment ') == len(findings)
         assert b'commentReference' in archive.read('word/document.xml')
         assert b'comments' in archive.read('word/_rels/document.xml.rels')
 
@@ -89,7 +91,7 @@ def test_extra_text_is_yellow_and_gets_its_own_verified_comment(tmp_path):
         # adding the yellow extra-text shading to its own run.
         assert b'marker-id' in document_xml and b'w:highlight' not in document_xml and b'w:shd' not in document_xml
         assert b'Mulig ekstra tekst fra PDF' in archive.read('word/comments.xml')
-        assert archive.read('word/comments.xml').count(b'<w:comment ') == 3
+        assert archive.read('word/comments.xml').count(b'<w:comment ') == len(findings)
 
 def test_shading_is_on_the_intended_runs_after_comments(tmp_path):
     root=Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'; target=tmp_path/'run-colors.docx'
@@ -135,3 +137,21 @@ def test_correction_notes_are_bookmarked_and_cleaning_is_safe(tmp_path):
     assert create_clean_docx(corrected,clean) == len(findings)
     with ZipFile(clean) as archive:
         assert b'QC_NOTE_' not in archive.read('word/document.xml')
+
+
+@pytest.mark.parametrize('count', [10, 100, 1000, 2000])
+def test_large_export_preserves_every_numbered_marker_and_comment(tmp_path, count):
+    source = tmp_path / f'source-{count}.docx'; target = tmp_path / f'marked-{count}.docx'
+    doc = Document()
+    for i in range(count):
+        doc.add_paragraph(f'Fundtekst {i}')
+    doc.save(source)
+    findings = [Finding(f'PDFDOCX-{i+1:06d}', 'Høj', 'CHANGED_TEXT', i + 1, f'PDF {i}', i + 1, f'Fundtekst {i}', 'Høj', 'Kontrollér') for i in range(count)]
+    outcomes = create_marked_docx_with_status(source, target, findings)
+    assert sum(o['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED) for o in outcomes.values()) == count
+    assert sum(bool(o.get('comment_id')) for o in outcomes.values()) == count
+    with ZipFile(target) as archive:
+        document = archive.read('word/document.xml')
+        comments = archive.read('word/comments.xml')
+        assert document.count(b'marker-id') == count
+        assert comments.count(b'<w:comment ') == count

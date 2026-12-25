@@ -39,3 +39,5 @@ For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkni
 | UAT-15 | Test tekstbaseret PDF og 100/300/500 siders dokument | Viewer reagerer brugbart; image-only PDF giver ingen falsk matchstatus | NOT TESTED |
 # UAT-16 | Hold musen over et markeret ord i mindst 30 sekunder | Popup forbliver synlig, kan rulles og lukker først kontrolleret efter musen forlader både fund og popup | NOT TESTED
 # UAT-17 | Flyt hurtigt mellem to markerede ord | Tidligere popup lukkes, og det nye opslag vises uden flimmer eller stale tekst | NOT TESTED
+# UAT-18 | Eksportér 175-siders kontrolresultat | Antal analyserede fund, kontrolmærker og kommentarer stemmer; Åbn Word åbner markeret output | NOT TESTED
+# UAT-19 | Åbn markeret DOCX i Word | Nummererede farvede kontrolmærker og native kommentarer er synlige uden reparationsdialog | NOT TESTED

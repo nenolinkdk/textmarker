@@ -25,3 +25,6 @@ Automated regression evidence confirms the worker-result publication path, cance
 # I.8B28B.1 hover-popup FSM
 
 The hover projection uses `HOVER_WAIT` (350 ms), `HOVER_VISIBLE` and `HOVER_CLOSE_WAIT` (500 ms). Entering the marker or popup cancels the close timer; leaving both closes the non-modal popup after the delay. A new marker closes the prior popup before opening the replacement. The click dialog remains modal and unchanged.
+# I.8B24D PDF–DOCX export verification
+
+The export projection is `ANALYZED → EXPORTING → OUTPUT_VALIDATED → PUBLISHED`. Every accepted finding receives a numbered `marker-id`; native Word comments are verified in the generated package before the GUI reports success. Findings without a safe paragraph anchor remain `MANUAL_REVIEW` and are counted explicitly.

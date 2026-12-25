@@ -185,3 +185,9 @@ I.8B16: regressionstest dækker retteversion, entydige kontrolnoter, sikker fjer
 - Added Qt regression coverage for lifecycle timing, persistence/controlled close and rapid replacement. Targeted result: **6 passed**.
 - The 111 MB build size is not caused by the popup hotfix. The previous 72 MB artefact was produced with an older PyInstaller/dependency environment; the current build includes a newer PyInstaller 6.22.3 environment and packages the existing PySide6, pandas, numpy, lxml, openpyxl, fitz/pypdf and related native libraries. No library was removed without verification.
 - New build from `ee30b45`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,845,352 bytes, SHA-256 `D89298BB3C533690B4F40BA91C90CCF0C66906E2ADA39620185A5744F99E2C69`. Startup smoke-test remained alive after five seconds.
+# I.8B24D PDF–DOCX marking regression
+
+- Root cause: a global `used_runs` guard treated multiple findings in the same Word run/paragraph as duplicates, so only the first could receive a visible numbered marker/comment.
+- The guard was removed for export anchoring. Each accepted finding now gets its own numbered marker; output validation counts generated `marker-id` attributes before success is reported. Source DOCX remains untouched and `Åbn Word` uses `marked_path`.
+- Synthetic export coverage: 10, 100, 1,000 and 2,000 findings; targeted result **16 passed**. Counts of analyzed, accepted, marker and comment records are asserted equal; no omitted findings occurred.
+- Full suite result: **189 passed, 1 unrelated failure** in the existing offscreen clipboard test `test_csv_example_library_has_five_types_and_local_prompt_copy`. The PDF–DOCX tests pass. This is reported as PARTIAL pending a clean environment rerun.

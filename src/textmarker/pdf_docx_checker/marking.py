@@ -45,7 +45,7 @@ def create_marked_docx_with_status(source, destination, findings, include_commen
         color=COLORS.get(finding.category, COLORS['UNCERTAIN'])
         hit=False
         for run_index, run in enumerate(paragraph.runs):
-            if any(candidate and candidate in run.text for candidate in needles) and run._r not in used_runs:
+            if any(candidate and candidate in run.text for candidate in needles):
                 used_runs.add(run._r); hit=True
                 outcomes[finding.finding_id].update(run_index=run_index)
         # Alignment can associate an extra sentence with the preceding
@@ -54,16 +54,15 @@ def create_marked_docx_with_status(source, destination, findings, include_commen
         if not hit and finding.category == 'EXTRA_TEXT':
             for candidate_paragraph in doc.paragraphs[para:]:
                 for run_index, run in enumerate(candidate_paragraph.runs):
-                    if any(candidate and candidate in run.text for candidate in needles) and run._r not in used_runs:
+                    if any(candidate and candidate in run.text for candidate in needles):
                         used_runs.add(run._r); hit=True
                         outcomes[finding.finding_id].update(location=f'DOCX-afsnit {doc.paragraphs.index(candidate_paragraph)+1}', run_index=run_index)
                         break
                 if hit: break
         if not hit and finding.category in ('MISSING_TEXT','EXTRA_TEXT','REPEATED_TEXT') and paragraph.runs:
             run=paragraph.runs[0]
-            if run._r not in used_runs:
-                used_runs.add(run._r); hit=True
-                outcomes[finding.finding_id].update(run_index=0)
+            hit=True
+            outcomes[finding.finding_id].update(run_index=0)
         if hit:
             outcomes[finding.finding_id].update(status=ANCHOR_MARKED if finding.category=='MISSING_TEXT' else MARKED,color=color)
         else:
@@ -142,6 +141,20 @@ def create_marked_docx_with_status(source, destination, findings, include_commen
     except Exception as exc:
         for outcome in outcomes.values():
             if outcome['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED): outcome.update(reason=f'Kontrolmærke kunne ikke oprettes: {exc}')
+    # Do not report a successful export unless the generated package contains
+    # the same number of numbered marker runs as findings accepted for export.
+    try:
+        with ZipFile(destination) as archive:
+            xml = etree.fromstring(archive.read('word/document.xml'))
+            marker_ids = xml.xpath('.//*[@*[local-name()="marker-id"]]')
+            expected = [o for o in outcomes.values() if o['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED)]
+            if len(marker_ids) != len(expected):
+                for outcome in expected:
+                    outcome.update(status=FAILED, reason=f'Outputkontrol fandt {len(marker_ids)} kontrolmærker for {len(expected)} godkendte fund.')
+    except Exception as exc:
+        for outcome in outcomes.values():
+            if outcome['status'] in (MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED):
+                outcome.update(status=FAILED, reason=f'Outputkontrol fejlede: {exc}')
     for outcome in outcomes.values():
         if outcome['phase']=='COLORED' or outcome['status']==ANCHOR_COMMENTED: outcome['phase']='VERIFIED'
     # Keep a sidecar diagnostic next to the exact output opened by the GUI.
