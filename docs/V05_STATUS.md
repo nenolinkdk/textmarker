@@ -397,3 +397,6 @@ E.1 Structured Document Model: **PASS for scoped implementation**. Raw/normalize
 # I.8B24E.2 status
 
 E.2 Sequential Alignment Engine: **PASS for scoped implementation**. Ordered 1:1, 1:N, N:1, N:M/local block, unmatched and uncertain results are represented without error classification or Word projection.
+# I.8B24E.2.1/E.3 status
+
+E.2.1 fixture quality gate and E.3 strict text-integrity component are implemented. Unmatched/weak/uncertain relations are diagnostic-only; no GUI or Word projection is connected.

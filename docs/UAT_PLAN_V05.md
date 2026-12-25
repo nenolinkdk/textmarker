@@ -46,3 +46,4 @@ For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkni
 # E1-UAT | Structured extraction | Model preserves reader order and positions; no user-visible alignment behavior is claimed | NOT APPLICABLE UNTIL E.7
 # E1-SUPP-UAT | Forskudte tekstgrænser | Identisk ordsekvens må senere kunne vises som strukturel forskel uden tekstfund | NOT READY UNTIL E.4
 # E2-UAT | Sekventiel alignment | Alignment må bevare rækkefølge og vise usikkerhed uden at skabe Word-fund | NOT READY UNTIL E.7
+# E3-UAT | Dokumenterede tekstfund | Identisk tekst og usikker alignment giver ingen Word-fund; konkrete tokenforskelle vises særskilt | NOT READY UNTIL E.7

@@ -29,3 +29,6 @@ Implemented as a separate model/extraction boundary. E.2 sequential alignment is
 # E.2 Sequential Alignment
 
 Implemented as an isolated engine over the E.1 model. The legacy comparison engine remains active; E.3 text-integrity evidence is required before projection or export.
+# E.3 Text Integrity Analysis
+
+Implemented as an isolated evidence gate over E.2 alignments. Structural analysis (E.4), result projection and GUI integration remain pending.

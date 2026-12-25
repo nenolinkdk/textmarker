@@ -37,3 +37,6 @@ The proposed future projection is `INPUTS_READY → STRUCTURE_EXTRACTED → ANCH
 # E.2 sequential alignment FSM
 
 Authoritative projection: `INPUT_VALIDATED → ANCHORS_IDENTIFIED → SEQUENTIALLY_ALIGNED → LOCALLY_ALIGNED → RESULT_VALIDATED → READY`; `CANCELLING → CANCELLED` and validation/parser failures → `FAILED`. E.2 emits alignments only and cannot publish Word findings.
+# E.3 text integrity FSM
+
+`ALIGNMENT_READY → TOKENIZING → COMPARING → EVIDENCE_VALIDATING → FINDINGS_READY`; weak/uncertain alignment enters `DIAGNOSTIC_ONLY`, cancellation enters `CANCELLING → CANCELLED`, and failures enter `FAILED`. Only evidence-validated findings can proceed to a future projection phase.

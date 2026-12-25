@@ -45,3 +45,6 @@ Automated coverage validates traced normalization, PDF/DOCX structural fields, r
 # E.2 alignment coverage
 
 Automated tests cover exact 1:1, 1:N, N:1, unmatched passages, uncertain relations, deterministic IDs, repeated text order and the prohibition against treating alignment differences as findings. Scale/quality fixtures and measured precision/recall remain planned.
+# E.2.1/E.3 quality coverage
+
+Reference metrics use complete alignment relations as units. E.3 tests identical text, line-break equivalence, concrete missing/extra/changed tokens, ligatures, Unicode and diagnostic-only weak/unmatched alignments. Precision/recall are reported separately from internal confidence.
