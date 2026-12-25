@@ -26,3 +26,6 @@ The manual PDF–DOCX acceptance failure is documented in `V05_PDF_DOCX_ALIGNMEN
 # E.1 Structured Document Model
 
 Implemented as a separate model/extraction boundary. E.2 sequential alignment is pending approval and is not included in the active comparison engine.
+# E.2 Sequential Alignment
+
+Implemented as an isolated engine over the E.1 model. The legacy comparison engine remains active; E.3 text-integrity evidence is required before projection or export.

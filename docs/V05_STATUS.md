@@ -394,3 +394,6 @@ Manual acceptance of the reported 175-page PDF / 1,810-paragraph DOCX case is **
 # I.8B24E.1 status
 
 E.1 Structured Document Model: **PASS for scoped implementation**. Raw/normalized traceability, PDF page/block/line structure, DOCX paragraph/run structure, reconstruction and validation are implemented. The legacy comparison engine remains active and unchanged.
+# I.8B24E.2 status
+
+E.2 Sequential Alignment Engine: **PASS for scoped implementation**. Ordered 1:1, 1:N, N:1, N:M/local block, unmatched and uncertain results are represented without error classification or Word projection.

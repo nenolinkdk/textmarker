@@ -42,3 +42,6 @@ The current flat line/paragraph comparison is recorded as a failed manual-accept
 # E.1 structured document model
 
 Automated coverage validates traced normalization, PDF/DOCX structural fields, raw reconstruction, stable IDs, manual breaks, tabs and validation. Alignment and classification remain excluded until E.2/E.3.
+# E.2 alignment coverage
+
+Automated tests cover exact 1:1, 1:N, N:1, unmatched passages, uncertain relations, deterministic IDs, repeated text order and the prohibition against treating alignment differences as findings. Scale/quality fixtures and measured precision/recall remain planned.

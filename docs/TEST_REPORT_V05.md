@@ -203,3 +203,6 @@ Build from `98d9641`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,845,385 bytes
 # I.8B24E supplement
 
 E.1 now represents visual lines, manual line breaks, paragraph boundaries, pages and blocks independently of word sequence, with raw/normalized character offsets and token indices. The future E.4 categories `MISPLACED_LINE_BREAK`, `MISPLACED_PARAGRAPH_BREAK` and `PARAGRAPH_SPACING_DIFFERENCE` are specified but not implemented.
+# I.8B24E.2 Sequential Alignment
+
+Targeted E.2 result: **4 passed**. The engine is independent of GUI, comments, markers and finding classification. `ALIGNMENT_UNCERTAIN` is qualitative only and cannot authorize export under Strict Finding Policy. Full-suite verification follows the implementation commit.

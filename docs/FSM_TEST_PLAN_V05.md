@@ -34,3 +34,6 @@ The proposed future projection is `INPUTS_READY → STRUCTURE_EXTRACTED → ANCH
 # E.1 document extraction FSM
 
 `IDLE → LOADING → EXTRACTING → NORMALIZING → VALIDATING → READY`; cancellation may enter `CANCELLING → CANCELLED`, while parser or validation errors enter `FAILED`. E.1 exposes model-level transitions only; GUI projection remains unchanged.
+# E.2 sequential alignment FSM
+
+Authoritative projection: `INPUT_VALIDATED → ANCHORS_IDENTIFIED → SEQUENTIALLY_ALIGNED → LOCALLY_ALIGNED → RESULT_VALIDATED → READY`; `CANCELLING → CANCELLED` and validation/parser failures → `FAILED`. E.2 emits alignments only and cannot publish Word findings.
