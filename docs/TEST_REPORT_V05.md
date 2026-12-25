@@ -198,3 +198,5 @@ Manual acceptance is recorded as **FAIL** for the reported novel case. Analysis 
 # I.8B24E.1 Structured Document Model
 
 E.1 targeted tests: **4 passed**. Full-suite verification is required after the documentation and implementation commit; known `fitz` deprecation and pytest cache-permission warnings remain environmental/upstream. No new runtime dependency was added.
+
+Build from `98d9641`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,845,385 bytes, SHA-256 `7ED4A7B205C7A9BD82F50EBABC3538BF68EF2B33DF4D3AA2B4ADE27310FB4B57`. Five-second startup smoke-test passed. The first build attempt was blocked by a stale local process; the retry succeeded.
