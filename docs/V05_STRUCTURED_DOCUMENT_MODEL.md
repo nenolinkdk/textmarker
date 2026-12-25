@@ -29,3 +29,9 @@ IDs are derived from reader-order positions and are deterministic for the same s
 ## Test requirements
 
 E.1 tests cover Unicode, ligatures, whitespace, tabs, manual line breaks, multiple runs, reconstruction, stable IDs and validation. Later phases must add PDF fixtures, page/block geometry, 10/100/175/300/500-page performance, and alignment relations.
+
+## Text-boundary supplement
+
+`TextBoundary` represents a boundary independently of word identity. It stores boundary kind, raw and normalized character offsets, token index, observed/inferred flags and optional geometric gap. E.1 distinguishes observed visual lines, manual line breaks, paragraph boundaries, pages and blocks. It does not infer semantic paragraph structure.
+
+E.4 candidates recorded for later classification are `MISPLACED_LINE_BREAK`, `MISPLACED_PARAGRAPH_BREAK` and `PARAGRAPH_SPACING_DIFFERENCE`. A missing break paired with a nearby extra break may later be grouped as one misplaced boundary when the word sequence is identical; E.4 must not classify that case as missing or changed text.

@@ -20,6 +20,18 @@ class NormalizedText:
     transformations: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class TextBoundary:
+    boundary_id: str
+    kind: str  # visual_line, manual_line, paragraph, page, block
+    raw_offset: int
+    normalized_offset: int
+    token_index: int
+    observed: bool = True
+    inferred: bool = False
+    gap_after: float | None = None
+
+
 def normalize_trace(raw: str) -> NormalizedText:
     raw = raw or ""
     out, mapping, transformations = [], [], []
@@ -58,6 +70,7 @@ class PdfLine:
     bbox: tuple[float, float, float, float] | None
     spans: tuple[dict, ...] = ()
     line_index: int = 0
+    boundaries: tuple[TextBoundary, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -68,6 +81,7 @@ class PdfTextBlock:
     bbox: tuple[float, float, float, float] | None
     lines: tuple[PdfLine, ...]
     block_index: int = 0
+    boundaries: tuple[TextBoundary, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -77,6 +91,7 @@ class PdfPage:
     blocks: tuple[PdfTextBlock, ...]
     width: float | None = None
     height: float | None = None
+    boundaries: tuple[TextBoundary, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -101,6 +116,7 @@ class DocxParagraph:
     paragraph_index: int
     container: str = "body"
     page_breaks: int = 0
+    boundaries: tuple[TextBoundary, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -124,6 +140,16 @@ class StructuredDocument:
 
 def reconstruct_raw(document: StructuredDocument) -> str:
     return document.raw_text
+
+
+def _token_index(text: str, offset: int) -> int:
+    return len(re.findall(r"\S+", text[:offset]))
+
+
+def _boundary(kind, boundary_id, raw, raw_offset, observed=True, inferred=False, gap_after=None):
+    traced = normalize_trace(raw)
+    normalized_offset = sum(1 for source in traced.normalized_to_raw if source < raw_offset)
+    return TextBoundary(boundary_id, kind, raw_offset, normalized_offset, _token_index(raw, raw_offset), observed, inferred, gap_after)
 
 
 def validate_document(document: StructuredDocument) -> tuple[str, ...]:
@@ -157,11 +183,11 @@ def extract_structured_pdf(path) -> StructuredDocument:
                 raw = "".join(span.get("text", "") for span in spans)
                 if not raw.strip(): continue
                 bbox = tuple(line.get("bbox", ())) or None
-                lines.append(PdfLine(f"pdf-p{page_number}-b{block_index}-l{line_index}", raw, normalize_trace(raw), bbox, spans, line_index))
+                lines.append(PdfLine(f"pdf-p{page_number}-b{block_index}-l{line_index}", raw, normalize_trace(raw), bbox, spans, line_index, (_boundary("visual_line", f"pdf-p{page_number}-b{block_index}-l{line_index}-end", raw, len(raw)),)))
             if lines:
                 raw = "\n".join(line.raw for line in lines)
-                blocks.append(PdfTextBlock(f"pdf-p{page_number}-b{block_index}", raw, normalize_trace(raw), tuple(block.get("bbox", ())) or None, tuple(lines), block_index))
-        pages.append(PdfPage(f"pdf-p{page_number}", page_number, tuple(blocks), float(page.rect.width), float(page.rect.height)))
+                blocks.append(PdfTextBlock(f"pdf-p{page_number}-b{block_index}", raw, normalize_trace(raw), tuple(block.get("bbox", ())) or None, tuple(lines), block_index, (_boundary("block", f"pdf-p{page_number}-b{block_index}-end", raw, len(raw)),)))
+        pages.append(PdfPage(f"pdf-p{page_number}", page_number, tuple(blocks), float(page.rect.width), float(page.rect.height), (TextBoundary(f"pdf-p{page_number}-page-end", "page", 0, 0, 0),)))
     pdf.close()
     document = StructuredDocument(path.name, str(path.resolve()), "pdf", tuple(pages))
     errors = validate_document(document)
@@ -181,7 +207,14 @@ def _docx_paragraph(paragraph, paragraph_index, container, prefix):
         offset += len(raw)
     raw = paragraph.text or ""
     breaks = sum(run.manual_breaks.count("page") for run in runs)
-    return DocxParagraph(f"{prefix}-p{paragraph_index}", raw, normalize_trace(raw), tuple(runs), paragraph_index, container, breaks)
+    boundaries = [TextBoundary(f"{prefix}-paragraph-start", "paragraph", 0, 0, 0)]
+    offset = 0
+    for run in runs:
+        for break_index, break_kind in enumerate(run.manual_breaks):
+            boundaries.append(_boundary(break_kind, f"{run.run_id}-break-{break_index}", raw, run.start + min(offset, len(run.raw)), True, False))
+        offset += len(run.raw)
+    boundaries.append(_boundary("paragraph", f"{prefix}-paragraph-end", raw, len(raw)))
+    return DocxParagraph(f"{prefix}-p{paragraph_index}", raw, normalize_trace(raw), tuple(runs), paragraph_index, container, breaks, tuple(boundaries))
 
 
 def extract_structured_docx(path) -> StructuredDocument:

@@ -26,6 +26,9 @@ def test_structured_docx_keeps_paragraphs_runs_breaks_tabs_and_reconstructs(tmp_
     assert len(model.paragraphs[0].runs) == 2
     assert model.paragraphs[0].runs[1].manual_breaks == ("line",)
     assert model.paragraphs[0].runs[1].tabs == 1
+    assert [boundary.kind for boundary in model.paragraphs[0].boundaries] == ["paragraph", "line", "paragraph"]
+    assert model.paragraphs[0].boundaries[-1].raw_offset == len(model.paragraphs[0].raw)
+    assert all(boundary.token_index >= 0 for boundary in model.paragraphs[0].boundaries)
     assert reconstruct_raw(model) == "Første ﬁgur\nanden\tkolonne\nNæste afsnit"
     assert validate_document(model) == ()
 
