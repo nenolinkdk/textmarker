@@ -40,3 +40,6 @@ Authoritative projection: `INPUT_VALIDATED → ANCHORS_IDENTIFIED → SEQUENTIAL
 # E.3 text integrity FSM
 
 `ALIGNMENT_READY → TOKENIZING → COMPARING → EVIDENCE_VALIDATING → FINDINGS_READY`; weak/uncertain alignment enters `DIAGNOSTIC_ONLY`, cancellation enters `CANCELLING → CANCELLED`, and failures enter `FAILED`. Only evidence-validated findings can proceed to a future projection phase.
+# E.4 structural integrity FSM
+
+`VALIDATING → STRUCTURALLY_COMPARING → CLASSIFYING → PLAN_GENERATING → PLAN_VALIDATING → READY`; `CANCELLING → CANCELLED`; errors → `FAILED`. Visual-only PDF lines and uncertain alignments terminate in diagnostics, not user findings.

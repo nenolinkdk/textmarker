@@ -47,3 +47,4 @@ For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkni
 # E1-SUPP-UAT | Forskudte tekstgrænser | Identisk ordsekvens må senere kunne vises som strukturel forskel uden tekstfund | NOT READY UNTIL E.4
 # E2-UAT | Sekventiel alignment | Alignment må bevare rækkefølge og vise usikkerhed uden at skabe Word-fund | NOT READY UNTIL E.7
 # E3-UAT | Dokumenterede tekstfund | Identisk tekst og usikker alignment giver ingen Word-fund; konkrete tokenforskelle vises særskilt | NOT READY UNTIL E.7
+# E4-UAT | Strukturel integritet | Identisk tekst med dokumenteret grænseforskel giver strukturfund og plan, men ændrer ikke originalen | NOT READY UNTIL E.7/E.9

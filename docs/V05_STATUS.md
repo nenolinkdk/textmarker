@@ -400,3 +400,6 @@ E.2 Sequential Alignment Engine: **PASS for scoped implementation**. Ordered 1:1
 # I.8B24E.2.1/E.3 status
 
 E.2.1 fixture quality gate and E.3 strict text-integrity component are implemented. Unmatched/weak/uncertain relations are diagnostic-only; no GUI or Word projection is connected.
+# I.8B24E.4 status
+
+E.4 structural parser/transformation-plan engine is implemented without physical document correction. Visual line wrapping and uncertain structure remain diagnostic-only.

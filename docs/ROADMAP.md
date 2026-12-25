@@ -32,3 +32,6 @@ Implemented as an isolated engine over the E.1 model. The legacy comparison engi
 # E.3 Text Integrity Analysis
 
 Implemented as an isolated evidence gate over E.2 alignments. Structural analysis (E.4), result projection and GUI integration remain pending.
+# E.9 Controlled Structural Correction
+
+Reserved for preview, approval workflow, separate corrected DOCX, change log, post-correction verification and source preservation. E.4 generates plans only.

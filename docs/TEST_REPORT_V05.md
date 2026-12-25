@@ -211,3 +211,6 @@ Targeted E.2 result: **4 passed**. The engine is independent of GUI, comments, m
 The fixture quality gate records TP=2, FP=0, FN=0, precision/recall/F1/position accuracy 1.0. E.3 targeted tests cover strict identical-text suppression, concrete token differences, weak/unmatched diagnostic-only behavior, ligatures and Unicode. Customer reference files were unavailable locally.
 
 Isolated synthetic scale run (10/100/175/300/500 pages) recorded extraction-model/normalization-model/alignment times of 2.20/0.59/3.62 ms, 5.80/2.55/2.00 ms, 9.34/5.17/4.05 ms, 16.78/7.78/7.01 ms and 28.15/15.15/11.28 ms; RSS ranged from 23.6 MB to 26.0 MB. These measurements exclude real PDF parsing and are diagnostic only.
+# I.8B24E.4 Structural Integrity
+
+Implemented boundary-only structural findings and reversible, non-mutating correction plans. E.4 does not modify DOCX files or create Word markers. E.9 controlled correction is added to the roadmap.
