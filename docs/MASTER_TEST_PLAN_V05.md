@@ -36,3 +36,6 @@ Stop on unexplained test nondeterminism, an unhandled parser/worker exception, o
 ## Translation lookup coverage
 
 The lookup module is tested at parser/matching, read-only viewer and DOCX-copy levels. Coverage includes `.xlsx` loading, optional header row, duplicate translations, whole-word/case-insensitive matching, longest expressions, click/mouseover presentation, original preservation and native comment XML. Large-list timing is diagnostic only: the supplied list loaded as 8,788 unique sources, and simulated 100/300/500-page rendering took approximately 324/228/355 ms. Word comment appearance remains manual and version-dependent.
+# I.8B24E alignment review gate
+
+The current flat line/paragraph comparison is recorded as a failed manual-acceptance baseline. A future alignment revision must test content and structural categories separately, including 1:1, 1:N, N:1 and N:M relations, confidence calibration and Word anchor placement. No customer documents are part of automated fixtures.

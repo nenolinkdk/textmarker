@@ -41,3 +41,5 @@ For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkni
 # UAT-17 | Flyt hurtigt mellem to markerede ord | Tidligere popup lukkes, og det nye opslag vises uden flimmer eller stale tekst | NOT TESTED
 # UAT-18 | Eksportér 175-siders kontrolresultat | Antal analyserede fund, kontrolmærker og kommentarer stemmer; Åbn Word åbner markeret output | NOT TESTED
 # UAT-19 | Åbn markeret DOCX i Word | Nummererede farvede kontrolmærker og native kommentarer er synlige uden reparationsdialog | NOT TESTED
+# UAT-20 | Kontrollér dokument med forskellig linje- og afsnitsinddeling | Automatisk PDF-linjeombrydning rapporteres ikke som høj-sikkerheds manglende tekst | NOT READY
+# UAT-21 | Gennemgå strukturelle fund | Indholdsfund og strukturelle fund vises separat med alignment-sikkerhed | NOT READY

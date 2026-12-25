@@ -192,3 +192,6 @@ I.8B16: regressionstest dækker retteversion, entydige kontrolnoter, sikker fjer
 - Synthetic export coverage: 10, 100, 1,000 and 2,000 findings; targeted result **16 passed**. Counts of analyzed, accepted, marker and comment records are asserted equal; no omitted findings occurred.
 - Full suite result: **189 passed, 1 unrelated failure** in the existing offscreen clipboard test `test_csv_example_library_has_five_types_and_local_prompt_copy`. The PDF–DOCX tests pass. This is reported as PARTIAL pending a clean environment rerun.
 - Build from `c39ac74`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,845,406 bytes, SHA-256 `9B7148833BBD309F28DE9E627493362DAA8FF777868D429816BE0BC5E4710DF4`. Five-second startup smoke-test passed.
+# I.8B24E alignment review
+
+Manual acceptance is recorded as **FAIL** for the reported novel case. Analysis found a flat normalized line/paragraph `SequenceMatcher` pipeline with no structural PDF metadata and no explicit 1:N/N:1/N:M alignment. The likely cause is a combination of granularity mismatch, discarded structure and overconfident opcode classification. See `V05_PDF_DOCX_ALIGNMENT_REVIEW.md`. No customer document was uploaded and no motor rewrite was performed.

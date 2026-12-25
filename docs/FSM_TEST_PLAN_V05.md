@@ -28,3 +28,6 @@ The hover projection uses `HOVER_WAIT` (350 ms), `HOVER_VISIBLE` and `HOVER_CLOS
 # I.8B24D PDF–DOCX export verification
 
 The export projection is `ANALYZED → EXPORTING → OUTPUT_VALIDATED → PUBLISHED`. Every accepted finding receives a numbered `marker-id`; native Word comments are verified in the generated package before the GUI reports success. Findings without a safe paragraph anchor remain `MANUAL_REVIEW` and are counted explicitly.
+# I.8B24E alignment FSM proposal
+
+The proposed future projection is `INPUTS_READY → STRUCTURE_EXTRACTED → ANCHORS_BUILT → SEGMENTS_ALIGNED → CONTENT_CLASSIFIED → STRUCTURE_CLASSIFIED → OUTPUT_READY`. `ALIGNMENT_UNCERTAIN` is a valid result state and must not be projected as high-confidence missing text. This phase documents the model only; implementation awaits approval.

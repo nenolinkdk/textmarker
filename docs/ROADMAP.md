@@ -20,3 +20,6 @@
 Test governance is now centralized in `MASTER_TEST_PLAN_V05.md`, `FSM_TEST_PLAN_V05.md`, `V05_REQUIREMENTS_TRACEABILITY.md` and `UAT_PLAN_V05.md`. OCR and later I.9 work remain planned and unimplemented.
 
 Translation lookup is implemented locally with click/mouseover fallback and separate native Word-comment copies. Direct Word/Acrobat hover integration remains outside the public host APIs and no further runtime work is planned until Henrik completes manual acceptance.
+# I.8B24E alignment revision
+
+The manual PDF–DOCX acceptance failure is documented in `V05_PDF_DOCX_ALIGNMENT_REVIEW.md`. A staged structural alignment model is proposed, but no implementation starts until Henrik approves the model and supplies/authorizes an anonymized reference fixture.
