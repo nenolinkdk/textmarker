@@ -51,3 +51,6 @@ Reference metrics use complete alignment relations as units. E.3 tests identical
 # E.4 structural coverage
 
 Tests cover moved boundaries, merged/split paragraphs, visual-line exclusion, uncertain alignment, reversible operations and plan validation. Physical DOCX correction is explicitly excluded.
+# E.5–E.7 coverage
+
+Projection tests verify strict filtering, green structural metadata, comments and duplicate-ID rejection. Comparative tests use real synthetic PDF/DOCX files. GUI/export integration is explicitly pending verified stable-ID-to-run position resolution.

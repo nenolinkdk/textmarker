@@ -35,3 +35,6 @@ Implemented as an isolated evidence gate over E.2 alignments. Structural analysi
 # E.9 Controlled Structural Correction
 
 Reserved for preview, approval workflow, separate corrected DOCX, change log, post-correction verification and source preservation. E.4 generates plans only.
+# E.5–E.7 runtime gate
+
+E.5 projection and E.6 synthetic evaluation are implemented. E.7 remains gated until stable structured positions can be resolved to legacy DOCX run anchors without mixing old and new findings.

@@ -214,3 +214,6 @@ Isolated synthetic scale run (10/100/175/300/500 pages) recorded extraction-mode
 # I.8B24E.4 Structural Integrity
 
 Implemented boundary-only structural findings and reversible, non-mutating correction plans. E.4 does not modify DOCX files or create Word markers. E.9 controlled correction is added to the roadmap.
+# I.8B24E.5–E.7
+
+E.5 strict projection and E.6 real synthetic PDF/DOCX evaluation pass their scoped tests. E.7 is blocked by the unresolved mapping between stable structured positions and the legacy numeric DOCX run exporter. The customer reference chapter is unavailable; manual UAT remains pending.

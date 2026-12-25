@@ -403,3 +403,6 @@ E.2.1 fixture quality gate and E.3 strict text-integrity component are implement
 # I.8B24E.4 status
 
 E.4 structural parser/transformation-plan engine is implemented without physical document correction. Visual line wrapping and uncertain structure remain diagnostic-only.
+# I.8B24E.5–E.7 status
+
+E.5 adapter: PASS. E.6 synthetic evaluation: PASS for available fixtures. E.7 runtime integration: BLOCKED pending a verified structural-ID to DOCX run position resolver; no unsafe mixed-result integration was made.
