@@ -391,3 +391,6 @@ Benchmark rerun: 10/100/300/500 pages = 364.67/106.01/209.35/310.57 ms total pip
 # I.8B24E status
 
 Manual acceptance of the reported 175-page PDF / 1,810-paragraph DOCX case is **FAIL**: the first reviewed chapter contained 12 reported omissions, none confirmed at the marked locations, while 21 structural breaks in the manually corrected version were not identified. Technical analysis is documented in `V05_PDF_DOCX_ALIGNMENT_REVIEW.md`; no alignment rewrite has been started.
+# I.8B24E.1 status
+
+E.1 Structured Document Model: **PASS for scoped implementation**. Raw/normalized traceability, PDF page/block/line structure, DOCX paragraph/run structure, reconstruction and validation are implemented. The legacy comparison engine remains active and unchanged.

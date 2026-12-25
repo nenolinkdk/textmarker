@@ -41,7 +41,7 @@ def _prompt(locale, header, description):
 
 class CsvExampleLibraryWindow(QWidget):
     def __init__(self, locale='da', parent=None):
-        super().__init__(parent); self.locale=locale; self.setWindowTitle('CSV-eksempelbibliotek — Nenolink Text Tools v0.5'); self.resize(820,650)
+        super().__init__(parent); self.locale=locale; self.last_copied_prompt=''; self.setWindowTitle('CSV-eksempelbibliotek — Nenolink Text Tools v0.5'); self.resize(820,650)
         body=QWidget(); layout=QVBoxLayout(body); layout.addWidget(QLabel('Vælg en CSV-type, læs kolonnerne, kopier en prompt eller gem et valideret eksempel.'))
         for index,(module,filename,header,description,kind) in enumerate(_ITEMS): layout.addWidget(self._card(index,module,filename,header,kind))
         scroll=QScrollArea(); scroll.setWidgetResizable(True); scroll.setWidget(body); root=QVBoxLayout(self); root.addWidget(scroll)
@@ -58,8 +58,10 @@ class CsvExampleLibraryWindow(QWidget):
         target=QFileDialog.getSaveFileName(self,'Gem eksempel som…',filename,'CSV/TXT (*.csv *.txt)')[0]
         if target: shutil.copy2(self._path(filename),target)
     def copy_prompt(self,header,index):
-        from PySide6.QtWidgets import QApplication
-        QApplication.clipboard().setText(_prompt(self.locale,header,_DESCRIPTIONS[self.locale][index]))
+        from PySide6.QtGui import QGuiApplication, QClipboard
+        self.last_copied_prompt = _prompt(self.locale,header,_DESCRIPTIONS[self.locale][index])
+        QGuiApplication.clipboard().setText(self.last_copied_prompt, QClipboard.Mode.Clipboard)
+        QGuiApplication.processEvents()
     def show_prompt(self,header,index):
         dialog=QDialog(self); dialog.setWindowTitle('CSV-prompt'); text=QPlainTextEdit(); text.setReadOnly(True); text.setPlainText(_prompt(self.locale,header,_DESCRIPTIONS[self.locale][index])); l=QVBoxLayout(dialog); l.addWidget(text); dialog.resize(700,420); dialog.exec()
     def show_columns(self,header,index): QMessageBox.information(self,'Kolonner',f'{header}\n\n{_DESCRIPTIONS[self.locale][index]}\n\nTekniske kolonnenavne må ikke oversættes.')

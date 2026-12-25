@@ -43,3 +43,4 @@ For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkni
 # UAT-19 | Åbn markeret DOCX i Word | Nummererede farvede kontrolmærker og native kommentarer er synlige uden reparationsdialog | NOT TESTED
 # UAT-20 | Kontrollér dokument med forskellig linje- og afsnitsinddeling | Automatisk PDF-linjeombrydning rapporteres ikke som høj-sikkerheds manglende tekst | NOT READY
 # UAT-21 | Gennemgå strukturelle fund | Indholdsfund og strukturelle fund vises separat med alignment-sikkerhed | NOT READY
+# E1-UAT | Structured extraction | Model preserves reader order and positions; no user-visible alignment behavior is claimed | NOT APPLICABLE UNTIL E.7

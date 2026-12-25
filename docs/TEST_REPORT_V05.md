@@ -195,3 +195,6 @@ I.8B16: regressionstest dækker retteversion, entydige kontrolnoter, sikker fjer
 # I.8B24E alignment review
 
 Manual acceptance is recorded as **FAIL** for the reported novel case. Analysis found a flat normalized line/paragraph `SequenceMatcher` pipeline with no structural PDF metadata and no explicit 1:N/N:1/N:M alignment. The likely cause is a combination of granularity mismatch, discarded structure and overconfident opcode classification. See `V05_PDF_DOCX_ALIGNMENT_REVIEW.md`. No customer document was uploaded and no motor rewrite was performed.
+# I.8B24E.1 Structured Document Model
+
+E.1 targeted tests: **4 passed**. Full-suite verification is required after the documentation and implementation commit; known `fitz` deprecation and pytest cache-permission warnings remain environmental/upstream. No new runtime dependency was added.

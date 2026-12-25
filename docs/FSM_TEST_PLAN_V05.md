@@ -31,3 +31,6 @@ The export projection is `ANALYZED → EXPORTING → OUTPUT_VALIDATED → PUBLIS
 # I.8B24E alignment FSM proposal
 
 The proposed future projection is `INPUTS_READY → STRUCTURE_EXTRACTED → ANCHORS_BUILT → SEGMENTS_ALIGNED → CONTENT_CLASSIFIED → STRUCTURE_CLASSIFIED → OUTPUT_READY`. `ALIGNMENT_UNCERTAIN` is a valid result state and must not be projected as high-confidence missing text. This phase documents the model only; implementation awaits approval.
+# E.1 document extraction FSM
+
+`IDLE → LOADING → EXTRACTING → NORMALIZING → VALIDATING → READY`; cancellation may enter `CANCELLING → CANCELLED`, while parser or validation errors enter `FAILED`. E.1 exposes model-level transitions only; GUI projection remains unchanged.

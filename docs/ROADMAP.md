@@ -23,3 +23,6 @@ Translation lookup is implemented locally with click/mouseover fallback and sepa
 # I.8B24E alignment revision
 
 The manual PDF–DOCX acceptance failure is documented in `V05_PDF_DOCX_ALIGNMENT_REVIEW.md`. A staged structural alignment model is proposed, but no implementation starts until Henrik approves the model and supplies/authorizes an anonymized reference fixture.
+# E.1 Structured Document Model
+
+Implemented as a separate model/extraction boundary. E.2 sequential alignment is pending approval and is not included in the active comparison engine.
