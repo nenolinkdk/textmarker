@@ -220,3 +220,6 @@ E.5 strict projection and E.6 real synthetic PDF/DOCX evaluation pass their scop
 # I.8B24E.7.1
 
 Resolver targeted tests: **3 passed**. It resolves multi-run raw spans and rejects identity, text and context mismatches. No physical document mutation occurred.
+# I.8B24E.7.2
+
+Adapter regression: **1 passed**. `RESOLVED` positions export to a separate DOCX; rejected positions remain diagnostic-only. Final runtime integration and TEST.exe are not claimed because exact run/character placement and native structural comments remain incomplete.

@@ -409,3 +409,6 @@ E.5 adapter: PASS. E.6 synthetic evaluation: PASS for available fixtures. E.7 ru
 # I.8B24E.7.1 status
 
 DOCX Position Resolver: **PASS for resolver scope**. Runtime GUI/export activation remains pending a resolver-backed export adapter.
+# I.8B24E.7.2 status
+
+Export adapter slice: **PARTIAL**. It exports only resolver-approved positions and preserves originals. Final GUI/runtime integration remains blocked by exact run/character placement and native structural comment verification.
