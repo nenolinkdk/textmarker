@@ -223,3 +223,5 @@ Resolver targeted tests: **3 passed**. It resolves multi-run raw spans and rejec
 # I.8B24E.7.2
 
 Adapter regression: **1 passed**. `RESOLVED` positions export to a separate DOCX; rejected positions remain diagnostic-only. Final runtime integration and TEST.exe are not claimed because exact run/character placement and native structural comments remain incomplete.
+
+Final adapter verification: **215 passed, 0 failed**. The writer now splits a run at the verified character offset, preserves the remainder and inserts a numbered marker with native structural comment; output XML validates marker and comment counts. Build from `77f7a93`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,845,385 bytes, SHA-256 `7ED4A7B205C7A9BD82F50EBABC3538BF68EF2B33DF4D3AA2B4ADE27310FB4B57`. Five-second startup smoke-test passed.
