@@ -60,8 +60,8 @@ def test_conflicting_plan_is_rejected():
 
 
 def test_terminal_pdf_line_and_docx_paragraph_are_functionally_equivalent():
-    pdf = TextBoundary('pdf-line-end', 'line', 55, 55, 10)
-    docx = TextBoundary('docx-paragraph-end', 'paragraph', 55, 55, 10)
+    pdf = TextBoundary('pdf-line-end', 'line', 100, 100, 10)
+    docx = TextBoundary('docx-paragraph-end', 'paragraph', 100, 100, 10)
     result = alignment((pdf,), (docx,))
     findings, diagnostics = analyze_structural_integrity((result,))
     assert findings == () and diagnostics == ()
