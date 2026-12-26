@@ -58,6 +58,7 @@ def _boundaries(position):
     return tuple(boundary for boundary in position.boundaries
                  if boundary.kind in ('manual_line', 'line', 'paragraph')
                  and not boundary.boundary_id.endswith('-paragraph-start')
+                 and (boundary.kind != 'line' or boundary.classification == 'INTENTIONAL_BREAK')
                  and boundary.normalized_offset < len(position.normalized_text))
 
 

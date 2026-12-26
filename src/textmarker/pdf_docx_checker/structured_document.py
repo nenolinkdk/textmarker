@@ -30,6 +30,8 @@ class TextBoundary:
     observed: bool = True
     inferred: bool = False
     gap_after: float | None = None
+    classification: str = "UNCERTAIN_BOUNDARY"
+    classification_evidence: tuple[str, ...] = ()
 
 
 def normalize_trace(raw: str) -> NormalizedText:
@@ -162,7 +164,7 @@ def _semantic_line_boundary(line, next_line, block_bbox, page_width=None):
     """
     text = (line.get("text") or "".join(span.get("text", "") for span in line.get("spans", ()))).rstrip()
     following = (next_line.get("text") or "".join(span.get("text", "") for span in next_line.get("spans", ()))).lstrip()
-    if not text or not following or not text[-1] in ".!?…:;”\")]}" or not following[:1].isupper():
+    if not text or not following:
         return False
     bbox = line.get("bbox") or ()
     block_width = (block_bbox or (0, 0, 0, 0))[2] - (block_bbox or (0, 0, 0, 0))[0]
@@ -170,7 +172,18 @@ def _semantic_line_boundary(line, next_line, block_bbox, page_width=None):
     # A short, punctuation-terminated line with a clear right-hand margin is
     # strong evidence; punctuation/case alone is insufficient for wrapped text.
     available_width = page_width or block_width
-    return bool(available_width and line_width <= available_width * 0.72)
+    first_word = following.split()[0] if following.split() else following
+    next_width = sum(float(span.get("bbox", (0, 0, 0, 0))[2] - span.get("bbox", (0, 0, 0, 0))[0]) for span in next_line.get("spans", ()) if span.get("text", "").strip())
+    remaining = (block_bbox[2] - line.get("bbox", (0, 0, 0, 0))[2]) if block_bbox and line.get("bbox") else 0
+    punctuation = text[-1] in ".!?…:;”\")]}"
+    case_transition = following[:1].isupper()
+    fits_next_word = bool(next_width and remaining >= next_width + 2)
+    evidence = (f"remaining-space:{remaining:.2f}", f"next-word-width:{next_width:.2f}", f"next-word-fits:{fits_next_word}", f"punctuation:{punctuation}", f"case-transition:{case_transition}")
+    if fits_next_word:
+        return "AUTOMATIC_WRAP", evidence
+    if punctuation and case_transition:
+        return "INTENTIONAL_BREAK", evidence
+    return "UNCERTAIN_BOUNDARY", evidence
 
 
 def validate_document(document: StructuredDocument) -> tuple[str, ...]:
@@ -206,8 +219,10 @@ def extract_structured_pdf(path) -> StructuredDocument:
                 if not raw.strip(): continue
                 bbox = tuple(line.get("bbox", ())) or None
                 boundary = ()
-                if line_index < len(source_lines) - 1 and _semantic_line_boundary(line, source_lines[line_index + 1], block.get("bbox"), float(page.rect.width)):
+                if line_index < len(source_lines) - 1:
+                    classification, evidence = _semantic_line_boundary(line, source_lines[line_index + 1], block.get("bbox"), float(page.rect.width))
                     boundary = (_boundary("line", f"pdf-p{page_number}-b{block_index}-l{line_index}-end", raw, len(raw), True, True),)
+                    boundary = (TextBoundary(boundary[0].boundary_id, boundary[0].kind, boundary[0].raw_offset, boundary[0].normalized_offset, boundary[0].token_index, True, True, boundary[0].gap_after, classification, evidence),)
                 lines.append(PdfLine(f"pdf-p{page_number}-b{block_index}-l{line_index}", raw, normalize_trace(raw), bbox, spans, line_index, boundary))
             if lines:
                 raw = "\n".join(line.raw for line in lines)
