@@ -217,3 +217,6 @@ Implemented boundary-only structural findings and reversible, non-mutating corre
 # I.8B24E.5–E.7
 
 E.5 strict projection and E.6 real synthetic PDF/DOCX evaluation pass their scoped tests. E.7 is blocked by the unresolved mapping between stable structured positions and the legacy numeric DOCX run exporter. The customer reference chapter is unavailable; manual UAT remains pending.
+# I.8B24E.7.1
+
+Resolver targeted tests: **3 passed**. It resolves multi-run raw spans and rejects identity, text and context mismatches. No physical document mutation occurred.

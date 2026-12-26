@@ -406,3 +406,6 @@ E.4 structural parser/transformation-plan engine is implemented without physical
 # I.8B24E.5–E.7 status
 
 E.5 adapter: PASS. E.6 synthetic evaluation: PASS for available fixtures. E.7 runtime integration: BLOCKED pending a verified structural-ID to DOCX run position resolver; no unsafe mixed-result integration was made.
+# I.8B24E.7.1 status
+
+DOCX Position Resolver: **PASS for resolver scope**. Runtime GUI/export activation remains pending a resolver-backed export adapter.

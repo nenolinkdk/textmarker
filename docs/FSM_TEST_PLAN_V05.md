@@ -46,3 +46,6 @@ Authoritative projection: `INPUT_VALIDATED → ANCHORS_IDENTIFIED → SEQUENTIAL
 # E.5–E.7 projection gate
 
 `DOCUMENTED_FINDINGS_READY → POSITION_RESOLUTION → PROJECTION_VALIDATED → EXPORT_READY`; missing/ambiguous structural-ID resolution enters `DIAGNOSTIC_ONLY` and cannot reach export. E.7 GUI integration remains gated until the resolver maps stable model positions to verified DOCX run anchors.
+# E.7.1 resolver FSM
+
+`UNRESOLVED → RESOLVING → VALIDATING → RESOLVED`; identity, raw-text or context mismatch → `REJECTED`; unexpected exception → `FAILED`. Only `RESOLVED` positions may reach a future Word projection adapter.

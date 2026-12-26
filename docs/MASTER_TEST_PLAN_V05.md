@@ -54,3 +54,6 @@ Tests cover moved boundaries, merged/split paragraphs, visual-line exclusion, un
 # E.5–E.7 coverage
 
 Projection tests verify strict filtering, green structural metadata, comments and duplicate-ID rejection. Comparative tests use real synthetic PDF/DOCX files. GUI/export integration is explicitly pending verified stable-ID-to-run position resolution.
+# E.7.1 resolver coverage
+
+Actual synthetic DOCX tests cover multi-run spans, typography, Unicode/ligature-capable text, repeated positions, raw/context mismatch and changed source rejection. Physical export and 10/100/1,000/2,000 resolver-driven exports remain runtime-gate work.
