@@ -57,7 +57,8 @@ def _boundaries(position):
     # positive for every paragraph in a large document.
     return tuple(boundary for boundary in position.boundaries
                  if boundary.kind in ('manual_line', 'line', 'paragraph')
-                 and boundary.token_index < position.token_end)
+                 and not boundary.boundary_id.endswith('-paragraph-start')
+                 and boundary.normalized_offset < len(position.normalized_text))
 
 
 def analyze_structural_integrity(alignments: tuple[AlignmentResult, ...]):
