@@ -22,7 +22,7 @@ class ExportOutcome:
     diagnostic: str = ''
 
 
-def export_resolved_markers(source, destination, projections: tuple[ProjectedFinding, ...], positions: dict[str, ResolvedPosition]):
+def export_resolved_markers(source, destination, projections: tuple[ProjectedFinding, ...], positions: dict[str, ResolvedPosition], markup_mode='comments'):
     source, destination = Path(source), Path(destination)
     if source.resolve() == destination.resolve(): raise ValueError('Outputfilen må være separat fra originalen.')
     outcomes = []
@@ -57,9 +57,11 @@ def export_resolved_markers(source, destination, projections: tuple[ProjectedFin
                 if remainder_text is not None: remainder_text.text = original_text[local_end:]
                 paragraph._p.insert(paragraph._p.index(source_run._r) + 1, remainder)
                 anchor = remainder
-            run = paragraph.add_run(f' [{marker_no}]')
+            visible = markup_mode in ('color', 'color_comments', 'numbers_comments')
+            run = paragraph.add_run(f' [{marker_no}]' if visible else '')
             color = OxmlElement('w:color'); color.set(qn('w:val'), projection.marker_color if projection.marker_color != 'legacy-text-color' else '2563EB')
-            run._r.get_or_add_rPr().append(color)
+            if visible:
+                run._r.get_or_add_rPr().append(color)
             run._r.set('{urn:nenolink:textmarker}marker-id', projection.finding_id)
             paragraph._p.remove(run._r)
             paragraph._p.insert(paragraph._p.index(anchor) + 1, run._r)
