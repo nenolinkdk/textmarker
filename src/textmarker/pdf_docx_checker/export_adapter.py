@@ -46,16 +46,23 @@ def export_resolved_markers(source, destination, projections: tuple[ProjectedFin
             if run_index is None: raise ValueError('Verificeret run kan ikke genfindes i DOCX-XML.')
             source_run = paragraph.runs[run_index]
             if local_end > len(source_run.text): raise ValueError('Run-karakteroffset ligger uden for run-teksten.')
+            anchor = source_run._r
             if local_end < len(source_run.text):
                 original_text = source_run.text
                 remainder = deepcopy(source_run._r); source_run.text = source_run.text[:local_end]
+                for attr in list(remainder.attrib):
+                    if str(attr).endswith('marker-id'):
+                        del remainder.attrib[attr]
                 remainder_text = remainder.find('.//{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t')
                 if remainder_text is not None: remainder_text.text = original_text[local_end:]
                 paragraph._p.insert(paragraph._p.index(source_run._r) + 1, remainder)
+                anchor = remainder
             run = paragraph.add_run(f' [{marker_no}]')
             color = OxmlElement('w:color'); color.set(qn('w:val'), projection.marker_color if projection.marker_color != 'legacy-text-color' else '2563EB')
             run._r.get_or_add_rPr().append(color)
             run._r.set('{urn:nenolink:textmarker}marker-id', projection.finding_id)
+            paragraph._p.remove(run._r)
+            paragraph._p.insert(paragraph._p.index(anchor) + 1, run._r)
             outcomes.append(ExportOutcome(projection.finding_id, 'EXPORTED', f'[{marker_no}]'))
             comment_records.append((projection.finding_id, projection.comment_text, run._r))
             marker_no += 1

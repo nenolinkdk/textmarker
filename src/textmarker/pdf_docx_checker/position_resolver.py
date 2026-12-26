@@ -69,4 +69,10 @@ def resolve_boundary(path, model: StructuredDocument, paragraph_id: str, boundar
     if paragraph is None:
         return ResolvedPosition(ResolverState.REJECTED, _sha(path), paragraph_id, (), boundary.raw_offset, boundary.raw_offset, (), (), '', '', '', boundary.boundary_id, 'paragraph-not-found')
     result = resolve_text_span(path, model, paragraph_id, boundary.raw_offset, boundary.raw_offset, '')
-    return ResolvedPosition(result.state, result.document_sha256, result.paragraph_id, result.run_ids, result.raw_start, result.raw_end, result.run_spans, result.xml_paths, result.text, result.before, result.after, boundary.boundary_id, result.diagnostic)
+    spans, run_ids, paths = result.run_spans, result.run_ids, result.xml_paths
+    if result.state == ResolverState.RESOLVED and not spans:
+        for run in paragraph.runs:
+            if run.start <= boundary.raw_offset <= run.end:
+                spans = ((run.run_id, boundary.raw_offset - run.start, boundary.raw_offset - run.start),)
+                run_ids = (run.run_id,); paths = (run.xml_path,); break
+    return ResolvedPosition(result.state, result.document_sha256, result.paragraph_id, run_ids, result.raw_start, result.raw_end, spans, paths, result.text, result.before, result.after, boundary.boundary_id, result.diagnostic)

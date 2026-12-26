@@ -7,6 +7,8 @@ from .structural_integrity import analyze_structural_integrity, build_correction
 from .projection import project_findings
 from .position_resolver import resolve_text_span, resolve_boundary
 from .models import Finding
+import re
+from .structured_document import TextBoundary
 MOTOR_VERSION = 'E.7-runtime-cutover'
 
 @dataclass(frozen=True)
@@ -47,6 +49,14 @@ def analyze_runtime(pdf_path, docx_path, cancel=None, progress=None):
     for f in structural:
         p=next((x for x in docx.paragraphs if any(b.boundary_id==f.docx_boundary_id for b in x.boundaries)),None)
         b=next((x for x in p.boundaries if x.boundary_id==f.docx_boundary_id),None) if p else None
+        if p is None and f.docx_boundary_id is None:
+            alignment=next((x for x in alignments if x.alignment_id==f.alignment_id),None)
+            if alignment and alignment.docx and alignment.docx.unit_ids:
+                p=next((x for x in docx.paragraphs if x.paragraph_id==alignment.docx.unit_ids[0]),None)
+                if p:
+                    words=list(re.finditer(r'\S+',p.raw)); index=min(max(f.token_position-1,0),len(words)-1) if words else 0
+                    offset=words[index].end() if words else 0
+                    b=TextBoundary(f'{p.paragraph_id}-inferred-{f.token_position}','line',offset,offset,f.token_position,False,True,classification='INTENTIONAL_BREAK',classification_evidence=('alignment-boundary-position',))
         if p and b: positions[f.finding_id]=resolve_boundary(docx_path,docx,p.paragraph_id,b)
     step('Resultater klar…',95)
     diagnostics=[]
