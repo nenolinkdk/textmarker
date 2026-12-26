@@ -11,7 +11,7 @@ from textmarker.ui.pdf_docx_compare_window import PdfDocxCompareWindow
 from textmarker.ui.pdf_silent_error_window import PdfSilentErrorWindow
 
 class _Worker(QObject):
-    done=Signal(object,object,object); failed=Signal(str); cancelled=Signal(); progress=Signal(str,int)
+    done=Signal(object); failed=Signal(str); cancelled=Signal(); progress=Signal(str,int)
     def __init__(self,pdf,docx): super().__init__(); self.pdf=pdf; self.docx=docx; self.cancel_requested=False
     @Slot()
     def run(self):

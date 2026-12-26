@@ -18,3 +18,13 @@ def test_runtime_pipeline_on_example_pair():
     assert result.alignments
     assert len(result.display_findings) == len(result.text_findings) + len(result.structural_findings)
     assert all(f.confidence == 'documented' for f in (*result.text_findings, *result.structural_findings))
+
+
+def test_worker_done_signal_accepts_single_runtime_result():
+    root = Path(__file__).parents[1] / 'data' / 'pdf_docx_examples'
+    worker = _Worker(str(root / 'pdf_docx_example_original.pdf'), str(root / 'pdf_docx_example_converted.docx'))
+    received = []
+    worker.done.connect(received.append)
+    worker.run()
+    assert len(received) == 1
+    assert received[0].alignments
