@@ -3,6 +3,22 @@ from textmarker.pdf_docx_checker.structured_document import TextBoundary
 from textmarker.pdf_docx_checker.structural_integrity import analyze_structural_integrity, build_correction_plan
 
 
+def test_real_pdf_extraction_retains_sentence_like_structural_candidates(tmp_path):
+    import fitz
+    path = tmp_path / 'boundaries.pdf'
+    pdf = fitz.open()
+    page = pdf.new_page(width=600, height=400)
+    page.insert_textbox(fitz.Rect(50, 50, 550, 250),
+                        'This was a different quiet.\nA constructed one.\nA quiet that felt arranged.',
+                        fontsize=12)
+    pdf.save(path); pdf.close()
+    from textmarker.pdf_docx_checker.structured_document import extract_structured_pdf
+    document = extract_structured_pdf(path)
+    lines = [line for page in document.pdf_pages for block in page.blocks for line in block.lines]
+    assert len(lines) == 3
+    assert sum(1 for line in lines if any(b.kind == 'line' for b in line.boundaries)) == 2
+
+
 def alignment(pdf_bounds, docx_bounds, pdf_text='it did not sound like an explosion it sounded like truth'):
     pdf = AlignmentPosition('pdf', ('pdf-p1',), pdf_text, pdf_text, 0, 10, tuple(pdf_bounds))
     docx = AlignmentPosition('docx', ('docx-p1',), pdf_text, pdf_text, 0, 10, tuple(docx_bounds))

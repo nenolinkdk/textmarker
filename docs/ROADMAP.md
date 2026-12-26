@@ -38,3 +38,11 @@ Reserved for preview, approval workflow, separate corrected DOCX, change log, po
 # E.5–E.7 runtime gate
 
 E.5 projection and E.6 synthetic evaluation are implemented. E.7 remains gated until stable structured positions can be resolved to legacy DOCX run anchors without mixing old and new findings.
+# E.9 – Controlled Paragraph Formatting Normalization
+
+Planlagt efter afslutning af E.7. Funktionen skal kunne normalisere relevante
+direkte Word-afsnitseegenskaber i en separat dokumentkopi efter et eksplicit
+valg, uden at ændre tekst, tegnformatering eller typografitilknytning. Alle
+ændringer skal valideres og registreres i en ændringslog. Ingen implementering
+indgår i E.7 eller denne revision.
+

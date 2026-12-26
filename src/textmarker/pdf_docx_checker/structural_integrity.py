@@ -65,10 +65,24 @@ def analyze_structural_integrity(alignments: tuple[AlignmentResult, ...]):
             diagnostics.append((alignment.alignment_id, 'text-sequence-not-identical')); continue
         pdf_bounds, docx_bounds = _boundaries(alignment.pdf), _boundaries(alignment.docx)
         if not pdf_bounds and not docx_bounds: continue
-        if len(pdf_bounds) != len(docx_bounds):
+        if all(b.kind == 'paragraph' for b in pdf_bounds + docx_bounds) and len(pdf_bounds) != len(docx_bounds):
             category = 'MERGED_PARAGRAPHS' if len(pdf_bounds) > len(docx_bounds) else 'SPLIT_PARAGRAPH'
-            evidence = ('identical-token-sequence', f'boundary-count:{len(pdf_bounds)}:{len(docx_bounds)}')
-            findings.append(StructuralFinding(_id('STRUCT-', alignment.alignment_id, category), category, alignment.alignment_id, pdf_bounds[0].boundary_id if pdf_bounds else None, docx_bounds[0].boundary_id if docx_bounds else None, (pdf_bounds[0] if pdf_bounds else docx_bounds[0]).token_index, evidence, 'Identisk tekstsekvens med dokumenterede forskellige afsnitsgrænser.', 'documented'))
+            boundary = pdf_bounds[0] if pdf_bounds else docx_bounds[0]
+            findings.append(StructuralFinding(_id('STRUCT-', alignment.alignment_id, category), category, alignment.alignment_id, pdf_bounds[0].boundary_id if pdf_bounds else None, docx_bounds[0].boundary_id if docx_bounds else None, boundary.token_index, ('identical-token-sequence', f'boundary-count:{len(pdf_bounds)}:{len(docx_bounds)}'), 'Identisk tekstsekvens med dokumenterede forskellige afsnitsgrænser.', 'documented'))
+            continue
+        # Compare internal boundaries by token position.  Paragraph-end
+        # boundaries are not internal boundaries and must not hide a missing
+        # line break earlier in a merged paragraph.
+        pdf_internal = tuple(b for b in pdf_bounds if b.kind != 'paragraph')
+        docx_internal = tuple(b for b in docx_bounds if b.kind != 'paragraph')
+        if len(pdf_internal) != len(docx_internal):
+            category = 'MERGED_PARAGRAPHS' if len(pdf_internal) > len(docx_internal) else 'SPLIT_PARAGRAPH'
+            for index, boundary in enumerate(pdf_internal if len(pdf_internal) > len(docx_internal) else docx_internal):
+                other = (docx_internal[index] if index < len(docx_internal) else None) if category == 'MERGED_PARAGRAPHS' else (pdf_internal[index] if index < len(pdf_internal) else None)
+                if category == 'MERGED_PARAGRAPHS' and other is not None and boundary.token_index == other.token_index:
+                    continue
+                evidence = ('identical-token-sequence', f'boundary-count:{len(pdf_internal)}:{len(docx_internal)}', 'boundary-position-unmatched')
+                findings.append(StructuralFinding(_id('STRUCT-', alignment.alignment_id, category, boundary.boundary_id), category, alignment.alignment_id, boundary.boundary_id if category == 'MERGED_PARAGRAPHS' else None, other.boundary_id if other else None, boundary.token_index, evidence, 'Identisk tekstsekvens med dokumenterede forskellige tekstgrænser.', 'documented'))
             continue
         for pdf_boundary, docx_boundary in zip(pdf_bounds, docx_bounds):
             if pdf_boundary.kind != docx_boundary.kind:

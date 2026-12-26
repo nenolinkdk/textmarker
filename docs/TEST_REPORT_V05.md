@@ -225,3 +225,23 @@ Resolver targeted tests: **3 passed**. It resolves multi-run raw spans and rejec
 Adapter regression: **1 passed**. `RESOLVED` positions export to a separate DOCX; rejected positions remain diagnostic-only. Final runtime integration and TEST.exe are not claimed because exact run/character placement and native structural comments remain incomplete.
 
 Final adapter verification: **215 passed, 0 failed**. The writer now splits a run at the verified character offset, preserves the remainder and inserts a numbered marker with native structural comment; output XML validates marker and comment counts. Build from `77f7a93`: `dist/Nenolink-Text-Tools-0.5-TEST.exe`, 110,845,385 bytes, SHA-256 `7ED4A7B205C7A9BD82F50EBABC3538BF68EF2B33DF4D3AA2B4ADE27310FB4B57`. Five-second startup smoke-test passed.
+# I.8B24E.7 UAT-failure follow-up
+
+The reported UAT remains **FAIL**. The tested TEST.exe was built from the
+previous adapter build and still uses the legacy GUI analysis/export path;
+the new E.5–E.7 structural motor is not the active GUI motor. Existing
+comments saying “Mulig udeladelse” therefore originate from the legacy writer,
+not from the strict structural projection.
+
+The root cause found in the new model was also corrected: PyMuPDF visual lines
+were previously stored only as `visual_line` and then excluded by E.4. The
+structured extractor now promotes only sentence-like lines with combined
+punctuation, casing and geometry evidence to inferred `line` boundaries.
+Ordinary visual wrapping remains excluded. A real PDF fixture with the two
+reported sentence patterns now retains two structural candidates; no text
+finding is produced by the structural test path. This does not constitute
+manual Word/EXE acceptance.
+
+The planned E.9 item “Controlled Paragraph Formatting Normalization” was added
+to the roadmap only; it is not implemented.
+

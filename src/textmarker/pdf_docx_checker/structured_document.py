@@ -152,6 +152,27 @@ def _boundary(kind, boundary_id, raw, raw_offset, observed=True, inferred=False,
     return TextBoundary(boundary_id, kind, raw_offset, normalized_offset, _token_index(raw, raw_offset), observed, inferred, gap_after)
 
 
+def _semantic_line_boundary(line, next_line, block_bbox, page_width=None):
+    """Return conservative evidence for a sentence-like PDF line boundary.
+
+    PyMuPDF exposes visual lines only.  A line is promoted to a structural
+    candidate only when punctuation, next-line casing, and available geometry
+    agree.  This deliberately does not treat every visual line break as a
+    document boundary.
+    """
+    text = (line.get("text") or "".join(span.get("text", "") for span in line.get("spans", ()))).rstrip()
+    following = (next_line.get("text") or "".join(span.get("text", "") for span in next_line.get("spans", ()))).lstrip()
+    if not text or not following or not text[-1] in ".!?…:;”\")]}" or not following[:1].isupper():
+        return False
+    bbox = line.get("bbox") or ()
+    block_width = (block_bbox or (0, 0, 0, 0))[2] - (block_bbox or (0, 0, 0, 0))[0]
+    line_width = (bbox[2] - bbox[0]) if len(bbox) >= 4 else 0
+    # A short, punctuation-terminated line with a clear right-hand margin is
+    # strong evidence; punctuation/case alone is insufficient for wrapped text.
+    available_width = page_width or block_width
+    return bool(available_width and line_width <= available_width * 0.72)
+
+
 def validate_document(document: StructuredDocument) -> tuple[str, ...]:
     errors = []
     if not document.document_id or not document.source_path:
@@ -178,12 +199,16 @@ def extract_structured_pdf(path) -> StructuredDocument:
         for block_index, block in enumerate(page.get_text("dict").get("blocks", ())):
             if block.get("type") != 0: continue
             lines = []
-            for line_index, line in enumerate(block.get("lines", ())):
+            source_lines = tuple(block.get("lines", ()))
+            for line_index, line in enumerate(source_lines):
                 spans = tuple(line.get("spans", ()))
                 raw = "".join(span.get("text", "") for span in spans)
                 if not raw.strip(): continue
                 bbox = tuple(line.get("bbox", ())) or None
-                lines.append(PdfLine(f"pdf-p{page_number}-b{block_index}-l{line_index}", raw, normalize_trace(raw), bbox, spans, line_index, (_boundary("visual_line", f"pdf-p{page_number}-b{block_index}-l{line_index}-end", raw, len(raw)),)))
+                boundary = ()
+                if line_index < len(source_lines) - 1 and _semantic_line_boundary(line, source_lines[line_index + 1], block.get("bbox"), float(page.rect.width)):
+                    boundary = (_boundary("line", f"pdf-p{page_number}-b{block_index}-l{line_index}-end", raw, len(raw), True, True),)
+                lines.append(PdfLine(f"pdf-p{page_number}-b{block_index}-l{line_index}", raw, normalize_trace(raw), bbox, spans, line_index, boundary))
             if lines:
                 raw = "\n".join(line.raw for line in lines)
                 blocks.append(PdfTextBlock(f"pdf-p{page_number}-b{block_index}", raw, normalize_trace(raw), tuple(block.get("bbox", ())) or None, tuple(lines), block_index, (_boundary("block", f"pdf-p{page_number}-b{block_index}-end", raw, len(raw)),)))
