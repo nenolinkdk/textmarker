@@ -46,3 +46,22 @@ valg, uden at ændre tekst, tegnformatering eller typografitilknytning. Alle
 ændringer skal valideres og registreres i en ændringslog. Ingen implementering
 indgår i E.7 eller denne revision.
 
+## E.9-afgrænsning efter UAT-observation
+
+E.9 skal først skelne mellem faktiske tekstgrænser og layout, som Word selv
+beregner. En kort linje uden `w:br`, `w:cr` eller afsnitsgrænse må ikke
+klassificeres som et manglende linjeskift. Før en strukturel afvigelse kan
+foreslås, skal analysen undersøge:
+
+- venstre-/højreindrykning og førstelinjeindrykning;
+- effektiv tekstbredde, direkte og nedarvet afsnitsformattering;
+- `w:pPr`, `w:pStyle`, `w:spacing`, `w:tabs` og `w:jc`;
+- sektionsspecifikke margener, spalter og sektionsskift;
+- tekstbokse, rammer og andre layoutcontainere.
+
+Formateringsbetingede layoutproblemer registreres separat fra dokumenterede
+tekstgrænser. En senere normalisering skal efterligne relevante dele af
+Ctrl+Q-princippet i en separat kopi, bevare tegnformatering og typografitilknytning
+og skrive alle ændringer til en ændringslog. E.9 må ikke fjerne egenskaber
+ukritisk.
+

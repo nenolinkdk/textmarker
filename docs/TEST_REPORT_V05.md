@@ -245,3 +245,13 @@ manual Word/EXE acceptance.
 The planned E.9 item “Controlled Paragraph Formatting Normalization” was added
 to the roadmap only; it is not implemented.
 
+## Confirmed formatting observation
+
+Word formatting marks confirmed that the reported short visual lines do not
+contain manual line breaks or paragraph breaks at the wrap positions. They are
+therefore not evidence of missing DOCX boundaries. The E.9 design now requires
+inspection of paragraph indentation, effective width, inherited styles,
+section margins/columns, text boxes and frames before any structural finding is
+created. Formatting-induced layout is a separate diagnostic category; no
+automatic removal or normalization is implemented in E.7.
+
