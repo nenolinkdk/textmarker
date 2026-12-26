@@ -3,8 +3,8 @@ import sys
 from PySide6.QtCore import QObject, QThread, Signal, Slot, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QProgressBar, QTableWidget, QTableWidgetItem, QPlainTextEdit, QMessageBox, QCheckBox, QComboBox
-from textmarker.pdf_docx_checker.extract import extract_pdf, extract_docx
-from textmarker.pdf_docx_checker.analyzer import analyze_documents
+from textmarker.pdf_docx_checker.runtime import analyze_runtime, MOTOR_VERSION
+from textmarker.pdf_docx_checker.export_adapter import export_resolved_markers
 from textmarker.pdf_docx_checker.reports import export_csv, export_html
 from textmarker.pdf_docx_checker.marking import create_marked_docx_with_status, MARKED, ANCHOR_MARKED, ANCHOR_COMMENTED
 from textmarker.ui.pdf_docx_compare_window import PdfDocxCompareWindow
@@ -16,14 +16,7 @@ class _Worker(QObject):
     @Slot()
     def run(self):
         try:
-            self.progress.emit('Indlæser PDF…', 15); p=extract_pdf(self.pdf)
-            if self.cancel_requested: self.cancelled.emit(); return
-            self.progress.emit('Indlæser Word-dokument…', 40); d=extract_docx(self.docx)
-            if self.cancel_requested: self.cancelled.emit(); return
-            self.progress.emit('Sammenligner dokumenter…', 70); result=analyze_documents(p,d)
-            if self.cancel_requested: self.cancelled.emit(); return
-            self.progress.emit('Klargør resultater…', 95)
-            self.done.emit(p,d,result)
+            self.done.emit(analyze_runtime(self.pdf, self.docx, lambda: self.cancel_requested, self.progress.emit))
         except Exception as exc: self.failed.emit(str(exc))
 
 class PdfDocxQualityWindow(QDialog):
@@ -52,21 +45,22 @@ class PdfDocxQualityWindow(QDialog):
     def start(self):
         if not self.pdf_path or not self.docx_path: QMessageBox.warning(self,'Mangler filer','Vælg både en PDF og en DOCX.'); return
         self.start_btn.setEnabled(False); self.cancel_btn.setEnabled(True); self.status.setText('Forbereder analyse…'); self.progress.setValue(0); self.pending=None; self.pending_error=None; self.pending_cancelled=False; self.thread=QThread(self); self.worker=_Worker(self.pdf_path,self.docx_path); self.worker.moveToThread(self.thread); self.thread.started.connect(self.worker.run); self.worker.progress.connect(lambda message,value:(self.status.setText(message),self.progress.setValue(value))); self.worker.done.connect(self._worker_done); self.worker.failed.connect(self._worker_failed); self.worker.cancelled.connect(self._worker_cancelled); self.worker.done.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.worker.cancelled.connect(self.thread.quit); self.thread.finished.connect(self._worker_finished); self.thread.finished.connect(self.thread.deleteLater); self.thread.start()
-    def _worker_done(self,pdf,docx,findings): self.pending=(pdf,docx,findings)
+    def _worker_done(self,result): self.pending=result
     def _worker_failed(self,message): self.pending_error=message
     def _worker_cancelled(self): self.pending_cancelled=True
     def _worker_finished(self):
         if self.pending_cancelled: self.analysis_cancelled()
         elif self.pending_error is not None: self.failed(self.pending_error)
-        elif self.pending is not None: self.analysis_finished(*self.pending)
+        elif self.pending is not None: self.analysis_finished(self.pending)
     def cancel_analysis(self):
         if hasattr(self,'worker') and self.worker:
             self.worker.cancel_requested=True; self.cancel_btn.setEnabled(False); self.status.setText('Annullerer…')
         else: self.close()
     def analysis_cancelled(self):
         self.status.setText('Kontrol annulleret — ingen resultater blev publiceret.'); self.start_btn.setEnabled(True); self.cancel_btn.setEnabled(False)
-    def analysis_finished(self,pdf,docx,findings):
-        self.findings=findings; self.pdf_label.setText(f'Original PDF: {pdf.name} ({pdf.page_count} sider)'); self.docx_label.setText(f'Konverteret DOCX: {docx.name} ({docx.paragraph_count} afsnit)'); self.progress.setValue(100); self.status.setText(f'Kontrol gennemført: {len(findings)} fund · markeringer oprettes først efter valg af outputfil.'); self.table.setRowCount(0)
+    def analysis_finished(self,runtime):
+        pdf,docx,findings=runtime.pdf,runtime.docx,runtime.display_findings; self.runtime=runtime
+        self.findings=findings; self.pdf_label.setText(f'Original PDF: {pdf.document_id} ({len(pdf.pdf_pages)} sider)'); self.docx_label.setText(f'Konverteret DOCX: {docx.document_id} ({len(docx.paragraphs)} afsnit)'); self.progress.setValue(100); self.status.setText(f'{MOTOR_VERSION}: {len(findings)} dokumenterede fund · tekst: {len(runtime.text_findings)} · struktur: {len(runtime.structural_findings)}.'); self.table.setRowCount(0)
         for f in findings:
             r=self.table.rowCount(); self.table.insertRow(r); labels={'MISSING_TEXT':'Manglende tekst','EXTRA_TEXT':'Ekstra tekst','CHANGED_TEXT':'Ændret tekst','REPEATED_TEXT':'Gentaget tekst'}; mark='Kræver manuel kontrol' if not f.docx_paragraph else 'Ikke oprettet endnu'; vals=[f.pdf_page or '',f.docx_paragraph or '',labels.get(f.category,f.category),(f.pdf_excerpt or f.docx_excerpt)[:240],f.confidence,mark]
             for c,v in enumerate(vals): self.table.setItem(r,c,QTableWidgetItem(str(v)))
@@ -75,9 +69,9 @@ class PdfDocxQualityWindow(QDialog):
         if not self.docx_path: return
         target,_=QFileDialog.getSaveFileName(self,'Gem markeret DOCX','','DOCX (*.docx)')
         if target:
-            mode='none' if not self.comments_check.isChecked() else self.comment_mode.currentData(); outcomes=create_marked_docx_with_status(self.docx_path,target,self.findings,include_comments=self.comments_check.isChecked(),comment_mode=mode,security_threshold=self.comment_security.currentData()); marked=[fid for fid,o in outcomes.items() if o['status'] in (MARKED,ANCHOR_MARKED,ANCHOR_COMMENTED)]; comments=sum(bool(o.get('comment_id')) for o in outcomes.values()); self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); manual=sum(o['status']=='MANUAL_REVIEW' for o in outcomes.values()); self.status.setText(f'Markeret DOCX gemt: {len(self.findings)} fund, {len(marked)} verificerede markeringer, {comments} Word-kommentarer, {manual} til manuel kontrol.');
+            outcomes=export_resolved_markers(self.docx_path,target,self.runtime.projections,self.runtime.positions); marked=[o for o in outcomes if o.status=='EXPORTED']; self.marked_path=target; self.open_docx_btn.setEnabled(True); self.open_both_btn.setEnabled(True); self.status.setText(f'Markeret DOCX gemt: {len(self.findings)} fund, {len(marked)} verificerede markeringer.');
             for row in range(self.table.rowCount()):
-                outcome=outcomes[self.findings[row].finding_id]; self.table.item(row,5).setText(('Pink anker + Word-kommentar' if self.findings[row].category=='MISSING_TEXT' else 'Markering + Word-kommentar') if outcome['status']==ANCHOR_COMMENTED else ('Pink anker uden kommentar' if outcome['status']==ANCHOR_MARKED else ('Markeret' if outcome['status']==MARKED else 'Kræver manuel kontrol')))
+                outcome=next((o for o in outcomes if o.finding_id==self.findings[row].finding_id),None); self.table.item(row,5).setText('Markeret + native kommentar' if outcome and outcome.status=='EXPORTED' else 'Kun teknisk diagnostik')
     def open_pdf(self):
         if not self.pdf_path or not Path(self.pdf_path).exists(): QMessageBox.warning(self,'PDF mangler','Original-PDF-filen findes ikke længere.'); return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(self.pdf_path).resolve())))
