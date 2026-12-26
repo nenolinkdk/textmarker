@@ -412,3 +412,6 @@ DOCX Position Resolver: **PASS for resolver scope**. Runtime GUI/export activati
 # I.8B24E.7.2 status
 
 Export adapter slice: **PARTIAL**. It exports only resolver-approved positions and preserves originals. Final GUI/runtime integration remains blocked by exact run/character placement and native structural comment verification.
+# E.9B GUI-status
+
+Formateringsdiagnose og kontrolleret normalisering er tilgængelig fra PDF–DOCX-vinduet. Diagnosen kan køres på DOCX alene; normalisering kræver eksplicit valg og gemmer en separat `_normaliseret.docx` samt ændringslog.

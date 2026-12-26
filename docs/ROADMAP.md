@@ -65,3 +65,6 @@ Ctrl+Q-princippet i en separat kopi, bevare tegnformatering og typografitilknytn
 og skrive alle ændringer til en ændringslog. E.9 må ikke fjerne egenskaber
 ukritisk.
 
+# E.9B
+
+GUI-diagnose og kontrolleret fjernelse af direkte højreindrykning er leveret. Fysisk strukturrettelse og E.9C er ikke omfattet.

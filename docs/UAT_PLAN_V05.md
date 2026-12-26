@@ -50,3 +50,6 @@ For hvert punkt skrives `PASS`, `FAIL` eller `NOT TESTED` samt en kort bemærkni
 # E4-UAT | Strukturel integritet | Identisk tekst med dokumenteret grænseforskel giver strukturfund og plan, men ændrer ikke originalen | NOT READY UNTIL E.7/E.9
 # E7-UAT | Ny PDF–DOCX-motor i TEST.exe | Vælg tekstindhold/linjeskift, se separate tal og eksporter kun dokumenterede fund | BLOCKED PENDING POSITION RESOLVER
 # E7.1-UAT | Resolverede DOCX-positioner | Markeringspositioner skal stemme med faktisk run og tekstkontekst | NOT READY UNTIL RUNTIME INTEGRATION
+# E.9B GUI-accept
+
+Kontrollér diagnose, Vælg alle/Fravælg alle, selektiv normalisering, tekstlighed og åbning af den separate normaliserede DOCX.
