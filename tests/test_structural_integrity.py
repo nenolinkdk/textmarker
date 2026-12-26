@@ -57,3 +57,11 @@ def test_conflicting_plan_is_rejected():
     findings, _ = analyze_structural_integrity((alignment((TextBoundary('p', 'paragraph', 1, 1, 1),), (TextBoundary('d', 'paragraph', 2, 2, 2),)),))
     plan = build_correction_plan(findings)
     assert plan.valid
+
+
+def test_terminal_pdf_line_and_docx_paragraph_are_functionally_equivalent():
+    pdf = TextBoundary('pdf-line-end', 'line', 7, 7, 10)
+    docx = TextBoundary('docx-paragraph-end', 'paragraph', 7, 7, 10)
+    result = alignment((pdf,), (docx,))
+    findings, diagnostics = analyze_structural_integrity((result,))
+    assert findings == () and diagnostics == ()

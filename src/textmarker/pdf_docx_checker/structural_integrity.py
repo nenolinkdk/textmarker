@@ -51,7 +51,13 @@ def _id(prefix, *values):
 
 def _boundaries(position):
     if position is None: return ()
-    return tuple(boundary for boundary in position.boundaries if boundary.kind in ('manual_line', 'line', 'paragraph'))
+    # A boundary at the end of the current aligned unit is an alignment
+    # delimiter, not an internal structural difference.  In particular, a
+    # one-line PDF unit and a DOCX paragraph otherwise produce one false
+    # positive for every paragraph in a large document.
+    return tuple(boundary for boundary in position.boundaries
+                 if boundary.kind in ('manual_line', 'line', 'paragraph')
+                 and boundary.token_index < position.token_end)
 
 
 def analyze_structural_integrity(alignments: tuple[AlignmentResult, ...]):
